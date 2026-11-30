@@ -546,9 +546,15 @@ input[type="number"] {
 
    The slide change is a lens, not a wipe. Two circles open where a pair of
    spectacles would sit, grow until they merge, and the picture arrives
-   through them — pulling from soft to sharp as it comes, the way a lens
-   finds focus. The outgoing picture stays underneath the whole time, so it
-   is a transition rather than a reveal from nothing.
+   through them — pushing forward as it comes and pulling from soft to sharp,
+   the way a lens finds focus. The picture it replaces draws back and loses
+   its colour underneath, so the change reads as a rack focus between two
+   depths rather than as one image swapped for another.
+
+   The clip and the push are deliberately on separate elements. `clip-path`
+   is resolved in the element's own box and then transformed with it, so a
+   scale on the clipped element would drag the circles out of position as
+   they opened. Wrapper clips, image inside pushes.
 
    `clip-path: circle()` interpolates natively and runs on one layer each;
    the blur is short-lived and leaves no filter behind once it is done.
@@ -572,17 +578,34 @@ input[type="number"] {
   }
 }
 
-/* The focus pull. Desaturated and soft at the start, so the picture resolves
-   rather than merely appears. */
-@keyframes focus-pull {
+/* The focus pull, with the push built into it: soft, flat and slightly large
+   at the start, resolving to sharp at its true size. One animation rather
+   than two on the same element, so there is no question of which declaration
+   owns `transform`. */
+@keyframes lens-push {
   from {
     filter: blur(16px) saturate(0.55);
+    transform: scale(1.14);
   }
   60% {
-    filter: blur(3px) saturate(0.9);
+    filter: blur(3px) saturate(0.92);
   }
   to {
     filter: blur(0) saturate(1);
+    transform: scale(1);
+  }
+}
+
+/* The outgoing picture, getting out of the way: back a little, and most of
+   the way to grey, over roughly the time the lenses take to cover it. */
+@keyframes plate-recede {
+  from {
+    transform: scale(1);
+    filter: saturate(1) brightness(1);
+  }
+  to {
+    transform: scale(0.94);
+    filter: saturate(0.25) brightness(0.72);
   }
 }
 
@@ -628,21 +651,37 @@ input[type="number"] {
   }
 }
 
-/* The watermark initial dissolves between letters. */
-@keyframes mark-settle {
+/* The house name, a word at a time. Further to travel than a line of body
+   copy and a touch of scale with it, because at this size the words are the
+   composition — they get the longer gesture. */
+@keyframes word-set {
   from {
     opacity: 0;
     filter: blur(14px);
-    transform: scale(1.1);
+    transform: translateY(0.3em) scale(1.06);
   }
   to {
-    opacity: 0.07;
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+/* The corner initial dissolves between letters. */
+@keyframes mark-settle {
+  from {
+    opacity: 0;
+    filter: blur(20px);
+    transform: scale(1.12);
+  }
+  to {
+    opacity: 0.08;
     filter: blur(0);
     transform: scale(1);
   }
 }
 
-/* The rule under the active house in the index, which is also the clock. */
+/* The rule under the active house in the rail, which is also the clock. */
 @keyframes index-fill {
   from {
     transform: scaleX(0);
@@ -660,17 +699,28 @@ input[type="number"] {
    filter is left on the element afterwards, so nothing holds a composited
    layer open for the rest of the slide. */
 .lookbook-lens {
-  animation:
-    lens-left-open 1150ms cubic-bezier(0.65, 0, 0.2, 1) backwards,
-    focus-pull 1250ms cubic-bezier(0.33, 1, 0.68, 1) backwards;
+  /* Belt and braces: the image inside starts larger than this box, and the
+     clip circle grows past it. Either could spill past the plate on its own. */
+  overflow: hidden;
+  animation: lens-left-open 1150ms cubic-bezier(0.65, 0, 0.2, 1) backwards;
 }
 
 /* The second lens is a beat behind, so the pair reads as two eyes opening
    rather than as one circle. */
 .lookbook-lens-right {
-  animation:
-    lens-right-open 1150ms cubic-bezier(0.65, 0, 0.2, 1) 110ms backwards,
-    focus-pull 1250ms cubic-bezier(0.33, 1, 0.68, 1) 110ms backwards;
+  animation: lens-right-open 1150ms cubic-bezier(0.65, 0, 0.2, 1) 110ms backwards;
+}
+
+.lookbook-push {
+  animation: lens-push 1250ms cubic-bezier(0.33, 1, 0.68, 1) backwards;
+}
+
+.lookbook-lens-right .lookbook-push {
+  animation-delay: 110ms;
+}
+
+.lookbook-recede {
+  animation: plate-recede 1150ms cubic-bezier(0.33, 1, 0.68, 1) forwards;
 }
 
 .lookbook-ring {
@@ -703,15 +753,47 @@ input[type="number"] {
   animation-delay: var(--rise-delay, 0ms);
 }
 
+.lookbook-word {
+  animation: word-set 1050ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: var(--rise-delay, 0ms);
+}
+
 .lookbook-mark {
   /* The resting state, so the initial is there with or without the settle. */
-  opacity: 0.07;
-  animation: mark-settle 1500ms cubic-bezier(0.33, 1, 0.68, 1) backwards;
+  opacity: 0.08;
+  animation: mark-settle 1700ms cubic-bezier(0.33, 1, 0.68, 1) backwards;
 }
 
 .lookbook-index-fill {
   transform-origin: left center;
   animation: index-fill var(--slide-ms, 6000ms) linear both;
+}
+
+/* ── Pointer parallax ──
+   Two custom properties, written by the hero on pointermove and read here.
+   The plate leans into the cursor and the corner initial leans away from it,
+   which is what reads as depth between the two. The transition is the
+   smoothing: the properties land in steps, and these ease between them, so
+   nothing has to run a spring on the main thread.
+
+   The properties are unset until the first pointer move, and `0` is the
+   resting value, so this is inert on a touch screen. */
+.lookbook-tilt {
+  transform: translate3d(
+    calc(var(--pointer-x, 0) * -10px),
+    calc(var(--pointer-y, 0) * -8px),
+    0
+  );
+  transition: transform 450ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.lookbook-tilt-mark {
+  transform: translate3d(
+    calc(var(--pointer-x, 0) * 20px),
+    calc(var(--pointer-y, 0) * 14px),
+    0
+  );
+  transition: transform 650ms cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 /* Paused means paused — the clock stops with the deck. */
@@ -723,15 +805,30 @@ input[type="number"] {
 /* A phone is doing this on a smaller, cheaper GPU, and the picture fills the
    whole screen there rather than a plate. Less blur to push around. */
 @media (max-width: 1023px) {
-  @keyframes focus-pull {
+  @keyframes lens-push {
     from {
       filter: blur(9px) saturate(0.6);
+      transform: scale(1.1);
     }
     60% {
-      filter: blur(2px) saturate(0.92);
+      filter: blur(2px) saturate(0.94);
     }
     to {
       filter: blur(0) saturate(1);
+      transform: scale(1);
+    }
+  }
+
+  @keyframes word-set {
+    from {
+      opacity: 0;
+      filter: blur(8px);
+      transform: translateY(0.28em) scale(1.04);
+    }
+    to {
+      opacity: 1;
+      filter: blur(0);
+      transform: none;
     }
   }
 }
@@ -741,16 +838,25 @@ input[type="number"] {
 @media (prefers-reduced-motion: reduce) {
   .lookbook-lens,
   .lookbook-lens-right,
+  .lookbook-push,
+  .lookbook-recede,
   .lookbook-ring,
   .lookbook-line > *,
+  .lookbook-word,
   .lookbook-mark,
   .lookbook-plate-media,
   .lookbook-index-fill {
     animation: none;
   }
 
+  .lookbook-tilt,
+  .lookbook-tilt-mark {
+    transform: none;
+    transition: none;
+  }
+
   .lookbook-mark {
-    opacity: 0.07;
+    opacity: 0.08;
   }
 }
 
