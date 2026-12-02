@@ -2,7 +2,13 @@ import { Suspense } from "react";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { fallbackShuffleSeed, findProducts, shopFacets } from "@/lib/catalog";
+import {
+  asShopItems,
+  fallbackShuffleSeed,
+  findProductVariants,
+  findProducts,
+  shopFacets,
+} from "@/lib/catalog";
 import { ProductCard } from "@/components/store/ProductCard";
 import { ShopFilters } from "@/components/store/ShopFilters";
 import { ShopLayout } from "@/components/store/ShopLayout";
@@ -57,25 +63,35 @@ export default async function ShopPage({
       : fallbackShuffleSeed()
     : undefined;
 
-  const [{ products, total, page, pageCount }, facets, editorials] = await Promise.all([
-    findProducts({
-      category,
-      q: query,
-      brand: asList(sp.brand),
-      gender: asList(sp.gender),
-      shape: asList(sp.shape),
-      material: asList(sp.material),
-      colour: asList(sp.colour),
-      size: asList(sp.size),
-      frameType: asList(sp.frameType),
-      minPrice: asNumber(sp.minPrice),
-      maxPrice: asNumber(sp.maxPrice),
-      exclusive: asList(sp.exclusive).length > 0,
-      sale: asList(sp.sale).length > 0,
-      sort: Array.isArray(sp.sort) ? sp.sort[0] : sp.sort,
-      page: asNumber(sp.page),
-      shuffleSeed,
-    }),
+  // One tile per colourway, or one per frame. A shop setting, because which
+  // one reads better depends entirely on the catalogue: a house that sells
+  // one model in six finishes wants them listed, one that sells six models in
+  // black does not.
+  const splitVariants = settingOn(settings, SETTING_KEYS.shopSplitVariants);
+
+  const filters = {
+    category,
+    q: query,
+    brand: asList(sp.brand),
+    gender: asList(sp.gender),
+    shape: asList(sp.shape),
+    material: asList(sp.material),
+    colour: asList(sp.colour),
+    size: asList(sp.size),
+    frameType: asList(sp.frameType),
+    minPrice: asNumber(sp.minPrice),
+    maxPrice: asNumber(sp.maxPrice),
+    exclusive: asList(sp.exclusive).length > 0,
+    sale: asList(sp.sale).length > 0,
+    sort: Array.isArray(sp.sort) ? sp.sort[0] : sp.sort,
+    page: asNumber(sp.page),
+    shuffleSeed,
+  };
+
+  const [{ items, total, page, pageCount }, facets, editorials] = await Promise.all([
+    splitVariants
+      ? findProductVariants(filters)
+      : findProducts(filters).then((r) => ({ ...r, items: asShopItems(r.products) })),
     shopFacets(),
     db.shopEditorial.findMany({
       where: { isActive: true },
@@ -88,7 +104,7 @@ export default async function ShopPage({
   // rows, alternating sides. Only the first page is interleaved — on page four
   // the same handful of images would reappear in the same positions.
   const rowsBetween = Number(settings[SETTING_KEYS.editorialEveryRows]) || DEFAULT_ROWS_BETWEEN;
-  const cells = buildShopGrid(products, page === 1 ? editorials : [], rowsBetween);
+  const cells = buildShopGrid(items, page === 1 ? editorials : [], rowsBetween);
 
   const activeCategory = facets.categories.find((c) => c.slug === category);
   const heading = query
@@ -140,7 +156,14 @@ export default async function ShopPage({
         <div>
           <h1 className="display text-[clamp(2rem,5vw,3.25rem)]">{heading}</h1>
           <p className="label mt-3 text-ink-muted">
-            {total} {total === 1 ? "frame" : "frames"}
+            {total}{" "}
+            {splitVariants
+              ? total === 1
+                ? "colourway"
+                : "colourways"
+              : total === 1
+                ? "frame"
+                : "frames"}
           </p>
         </div>
 
@@ -154,7 +177,7 @@ export default async function ShopPage({
           activeCount={activeFilterCount}
           filters={<ShopFilters facets={facets} variant="sidebar" />}
         >
-          {products.length === 0 ? (
+          {items.length === 0 ? (
             <div className="flex flex-col items-center py-24 text-center">
               <p className="display text-3xl">Nothing here — yet.</p>
               <p className="mt-3 max-w-sm text-sm text-ink-soft">
@@ -170,8 +193,12 @@ export default async function ShopPage({
               <ul className="grid grid-cols-2 gap-x-5 gap-y-12 lg:grid-cols-3 lg:gap-x-7">
                 {cells.map((cell, i) =>
                   cell.kind === "product" ? (
-                    <li key={cell.product.id}>
-                      <ProductCard product={cell.product} priority={i < 6} />
+                    <li key={cell.item.key}>
+                      <ProductCard
+                        product={cell.item.product}
+                        variant={cell.item.variant}
+                        priority={i < 6}
+                      />
                     </li>
                   ) : (
                     <ShopEditorialTile key={cell.editorial.id} editorial={cell.editorial} />

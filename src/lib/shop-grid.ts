@@ -1,4 +1,4 @@
-import type { ProductCardData } from "@/lib/catalog";
+import type { ShopItem } from "@/lib/catalog";
 
 /** Columns the shop grid uses at its widest. Mirrors `lg:grid-cols-3`. */
 export const SHOP_COLUMNS = 3;
@@ -15,7 +15,7 @@ export type Editorial = {
 };
 
 export type Cell =
-  | { kind: "product"; product: ProductCardData }
+  | { kind: "product"; item: ShopItem }
   | { kind: "editorial"; editorial: Editorial; side: "left" | "right" };
 
 /**
@@ -37,13 +37,13 @@ export type Cell =
  * position whose column index matches the side we want.
  */
 export function buildShopGrid(
-  products: ProductCardData[],
+  products: ShopItem[],
   editorials: Editorial[],
   rowsBetween: number = DEFAULT_ROWS_BETWEEN
 ): Cell[] {
   const cells: Cell[] = [];
   if (editorials.length === 0) {
-    return products.map((product) => ({ kind: "product", product }));
+    return products.map((item) => ({ kind: "product", item }));
   }
 
   const gap = Math.max(1, rowsBetween);
@@ -51,7 +51,7 @@ export function buildShopGrid(
   let rowsSinceLast = 0;
 
   for (let i = 0; i < products.length; i++) {
-    cells.push({ kind: "product", product: products[i] });
+    cells.push({ kind: "product", item: products[i] });
 
     // A row completes every time the cell count crosses a multiple of the
     // column count.

@@ -13,6 +13,8 @@ import { HomepageControls } from "@/components/admin/HomepageControls";
 import { HomeServiceSettings } from "@/components/admin/HomeServiceSettings";
 import { ProductCopySettings } from "@/components/admin/ProductCopySettings";
 import { FooterSettings } from "@/components/admin/FooterSettings";
+import { ComingSoonSettings } from "@/components/admin/ComingSoonSettings";
+import { ShopSettings } from "@/components/admin/ShopSettings";
 import { getNavLinks } from "@/lib/nav";
 import { EXCLUSIVE_WHERE } from "@/lib/exclusive";
 import { SETTING_KEYS, getSettings } from "@/lib/settings";
@@ -152,6 +154,18 @@ export default async function BannersPage() {
         />
       </section>
 
+      {/* First, because it is the one switch on this page that decides
+          whether anybody can see the rest of it. */}
+      <section className="mt-16">
+        <h2 className="label-lg">Coming Soon</h2>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-soft">
+          Takes the shop off the air and shows visitors a holding page with your contact details.
+          The admin panel stays open, so you can always switch back.
+        </p>
+        <hr className="rule-deco mt-5 mb-6" />
+        <ComingSoonSettings settings={settings} />
+      </section>
+
       <section className="mt-16">
         <h2 className="label-lg">Homepage Settings</h2>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-soft">
@@ -160,6 +174,16 @@ export default async function BannersPage() {
         </p>
         <hr className="rule-deco mt-5 mb-6" />
         <HomepageControls settings={settings} />
+      </section>
+
+      <section className="mt-16">
+        <h2 className="label-lg">Shop Grid</h2>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-soft">
+          Whether a frame that comes in four colours is one tile or four, and whether the grid is
+          mixed so one house does not lead every page.
+        </p>
+        <hr className="rule-deco mt-5 mb-6" />
+        <ShopSettings settings={settings} />
       </section>
 
       <section className="mt-16">

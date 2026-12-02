@@ -41,7 +41,16 @@ export const productCardSelect = {
   brand: { select: { name: true, slug: true, isStoreExclusive: true } },
   category: { select: { name: true, slug: true, isBoExclusive: true } },
   images: { orderBy: { sortOrder: "asc" }, take: 2, select: { url: true, alt: true } },
-  variants: { select: { id: true, stock: true, colorHex: true, colorName: true } },
+  variants: {
+    orderBy: { createdAt: "asc" },
+    select: {
+      id: true,
+      stock: true,
+      colorHex: true,
+      colorName: true,
+      priceOverride: true,
+    },
+  },
 } satisfies Prisma.ProductSelect;
 
 export type ProductCardData = Prisma.ProductGetPayload<{ select: typeof productCardSelect }>;
@@ -60,7 +69,7 @@ function orderBy(sort?: string): Prisma.ProductOrderByWithRelationInput[] {
 }
 
 /** Build the `where` once so the grid and its result count can never disagree. */
-function buildWhere(f: ShopFilters): Prisma.ProductWhereInput {
+function buildWhere(f: ShopFilters, forVariants = false): Prisma.ProductWhereInput {
   // Sold-out frames drop off the shop on their own once the grace period is
   // up, so every listing shares one definition of "listable".
   const where: Prisma.ProductWhereInput = { status: "ACTIVE", ...listableWhere() };
@@ -76,8 +85,11 @@ function buildWhere(f: ShopFilters): Prisma.ProductWhereInput {
   if (f.shape?.length) where.shape = { in: f.shape };
   if (f.material?.length) where.material = { in: f.material };
   // Colour lives on the colourway, not the product, so a colour filter asks
-  // for products that have at least one variant in that colour.
-  if (f.colour?.length) where.variants = { some: { colorName: { in: f.colour } } };
+  // for products that have at least one variant in that colour. When the grid
+  // is split by colourway the caller applies it to the colourway itself
+  // instead — otherwise asking for Havana would return every colour of every
+  // frame that happens to come in Havana.
+  if (f.colour?.length && !forVariants) where.variants = { some: { colorName: { in: f.colour } } };
   if (f.size?.length) where.size = { in: f.size };
   if (f.frameType?.length) where.frameType = { in: f.frameType as never };
 
@@ -234,5 +246,125 @@ export async function shopFacets() {
     materials: of("MATERIAL"),
     sizes: of("SIZE"),
     colours: colourRows.map((c) => c.colorName).filter(Boolean),
+  };
+}
+
+/**
+ * One tile in the shop grid.
+ *
+ * Either a frame, or a single colourway of a frame when the shop is set to
+ * list colourways separately. Both carry the same product, so every tile
+ * renders from one component rather than two that have to be kept in step.
+ */
+export type ShopItem = {
+  /** Unique per tile — the variant where there is one, else the product. */
+  key: string;
+  product: ProductCardData;
+  /** The colourway this tile stands for, or null when the tile is the frame. */
+  variant: ProductCardData["variants"][number] | null;
+};
+
+/** The frames, as tiles. */
+export function asShopItems(products: ProductCardData[]): ShopItem[] {
+  return products.map((product) => ({ key: product.id, product, variant: null }));
+}
+
+/**
+ * The shop, one tile per colourway.
+ *
+ * Paginated over colourways rather than over frames and then expanded, which
+ * is the part that is easy to get wrong: expanding a page of twenty-four
+ * frames gives a page of however many colourways those frames happen to have,
+ * so the count under the heading stops matching the grid and the last page
+ * can come back empty. Counting and slicing the same rows the grid renders
+ * means the two cannot disagree.
+ *
+ * Ordering follows the parent frame, so the colourways of one model stay
+ * together instead of being scattered through the page. Sorting by price uses
+ * the frame's price even where a colourway overrides it — the override exists
+ * for the odd special finish, and ordering by it would need the sort pushed
+ * into SQL for a difference almost nobody would see.
+ */
+export async function findProductVariants(f: ShopFilters) {
+  const productWhere = buildWhere(f, true);
+  const where: Prisma.ProductVariantWhereInput = { product: productWhere };
+  if (f.colour?.length) where.colorName = { in: f.colour };
+
+  const page = Math.max(1, f.page ?? 1);
+  const select = {
+    id: true,
+    stock: true,
+    colorHex: true,
+    colorName: true,
+    priceOverride: true,
+    product: { select: productCardSelect },
+  } satisfies Prisma.ProductVariantSelect;
+
+  const order = (sort?: string): Prisma.ProductVariantOrderByWithRelationInput[] =>
+    [...orderBy(sort).map((o) => ({ product: o })), { colorName: "asc" as const }];
+
+  const shuffle = f.shuffleSeed != null && !f.sort;
+
+  if (shuffle) {
+    const ids = await db.productVariant.findMany({
+      where,
+      orderBy: order(undefined),
+      select: { id: true },
+    });
+
+    const shuffledIds = shuffled(ids.map((r) => r.id), f.shuffleSeed!);
+    const slice = shuffledIds.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+    const rows = await db.productVariant.findMany({ where: { id: { in: slice } }, select });
+    const byId = new Map(rows.map((r) => [r.id, r]));
+
+    return {
+      items: slice
+        .map((id) => byId.get(id))
+        .filter(Boolean)
+        .map((row) => toShopItem(row!)),
+      total: shuffledIds.length,
+      page,
+      pageCount: Math.max(1, Math.ceil(shuffledIds.length / PAGE_SIZE)),
+    };
+  }
+
+  const [rows, total] = await Promise.all([
+    db.productVariant.findMany({
+      where,
+      select,
+      orderBy: order(f.sort),
+      skip: (page - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
+    }),
+    db.productVariant.count({ where }),
+  ]);
+
+  return {
+    items: rows.map(toShopItem),
+    total,
+    page,
+    pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+  };
+}
+
+function toShopItem(row: {
+  id: string;
+  stock: number;
+  colorHex: string | null;
+  colorName: string;
+  priceOverride: number | null;
+  product: ProductCardData;
+}): ShopItem {
+  return {
+    key: row.id,
+    product: row.product,
+    variant: {
+      id: row.id,
+      stock: row.stock,
+      colorHex: row.colorHex,
+      colorName: row.colorName,
+      priceOverride: row.priceOverride,
+    },
   };
 }

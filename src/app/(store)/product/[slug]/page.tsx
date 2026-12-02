@@ -50,7 +50,13 @@ export async function generateMetadata({
   };
 }
 
-export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ProductPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) notFound();
@@ -75,6 +81,15 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       : Promise.resolve([]),
     getTrustBoxes(),
   ]);
+
+  // The colourway the shop grid linked to, when colourways are listed
+  // separately. Validated against this frame's own colourways rather than
+  // trusted, so a stale or hand-typed id falls back to the default rather
+  // than opening on nothing.
+  const variantParam = (await searchParams).variant;
+  const askedFor = Array.isArray(variantParam) ? variantParam[0] : variantParam;
+  const wantedVariant =
+    askedFor && product.variants.some((v) => v.id === askedFor) ? askedFor : null;
 
   // Where the shopper has already been. Read from the request, so the strip
   // is server-rendered with everything else rather than appearing after
@@ -126,6 +141,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           assistHeading={settings[SETTING_KEYS.productAssistHeading]}
           assistNote={settings[SETTING_KEYS.productAssistNote]}
           prescriptionNote={settings[SETTING_KEYS.productPrescriptionNote]}
+          initialVariantId={wantedVariant}
         />
 
         {copy && (

@@ -77,6 +77,8 @@ export const SETTING_KEYS = {
 
   /** Mix the shop grid so one house does not lead every page. */
   shopShuffle: "shop.shuffle",
+  /** List every colourway as its own tile in the shop rather than one per frame. */
+  shopSplitVariants: "shop.splitVariants",
 
   // ── Footer: the shop's own details ──
   footerBlurb: "footer.blurb",
@@ -91,6 +93,14 @@ export const SETTING_KEYS = {
   footerPhoneAlt: "footer.phoneAlt",
   /** The About Us paragraphs in the footer. A blank line starts a new one. */
   footerAbout: "footer.about",
+
+  // ── Coming soon ──
+  /** When on, visitors see the holding page instead of the shop. */
+  comingSoonEnabled: "site.comingSoon",
+  comingSoonHeading: "site.comingSoon.heading",
+  comingSoonMessage: "site.comingSoon.message",
+  /** Shown under the message, e.g. "Opening March 2027". Optional. */
+  comingSoonNote: "site.comingSoon.note",
 
   // ── Shipping ──
   shippingRegular: "shipping.regular",

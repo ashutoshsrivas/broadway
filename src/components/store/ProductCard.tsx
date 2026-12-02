@@ -15,25 +15,41 @@ export function ProductCard({
   product,
   priority = false,
   newDays,
+  variant = null,
 }: {
   product: ProductCardData;
   priority?: boolean;
   /** How long a frame wears the New badge. Set in the admin panel; the
       constant in product-status is only the fallback. */
   newDays?: number;
+  /** When the shop lists colourways separately, the one this tile stands for.
+      The tile then prices, names and links itself from the colourway rather
+      than from the frame. */
+  variant?: ProductCardData["variants"][number] | null;
 }) {
   const priceHiddenEarly = isPriceHidden(product);
-  const save = priceHiddenEarly ? 0 : discountPct(product.mrp, product.price);
+  const price = variant?.priceOverride ?? product.price;
+  const save = priceHiddenEarly ? 0 : discountPct(product.mrp, price);
   const exclusive = isExclusive(product);
   const fresh = isNew(product, newDays);
-  const soldOut = isSoldOut(product);
+  // A colourway tile is sold out when *that* colour is, which is a different
+  // question from whether the frame has been withdrawn. Fall back to the
+  // frame's own state when the tile is the frame.
+  const soldOut = variant ? variant.stock <= 0 : isSoldOut(product);
   const priceHidden = priceHiddenEarly;
   const [primary, secondary] = product.images;
-  const colours = product.variants.filter((v) => v.colorHex).slice(0, 4);
+  // Swatches are a way of saying "this comes in others". On a colourway tile
+  // there are no others to point at — it *is* one of them.
+  const colours = variant ? [] : product.variants.filter((v) => v.colorHex).slice(0, 4);
+
+  // The frame's page, opened on this colourway.
+  const href = variant
+    ? `/product/${product.slug}?variant=${encodeURIComponent(variant.id)}`
+    : `/product/${product.slug}`;
 
   return (
     <article className="group">
-      <Link href={`/product/${product.slug}`} className="block">
+      <Link href={href} className="block">
         <div className="relative aspect-[4/5] overflow-hidden bg-paper-sunk">
           {primary ? (
             <>
@@ -94,12 +110,25 @@ export function ProductCard({
 
         <h3 className="mt-1.5">
           <Link
-            href={`/product/${product.slug}`}
+            href={href}
             className="font-display text-lg leading-snug transition-colors hover:text-brass"
           >
             {product.name}
           </Link>
         </h3>
+
+        {variant && (
+          <p className="mt-1.5 flex items-center gap-2 text-xs text-ink-muted">
+            {variant.colorHex && (
+              <span
+                aria-hidden="true"
+                className="h-2.5 w-2.5 shrink-0 rounded-full border border-line"
+                style={{ backgroundColor: variant.colorHex }}
+              />
+            )}
+            <span className="truncate">{variant.colorName}</span>
+          </p>
+        )}
 
         {/* A store-exclusive house is listed without a price — the frames are
             browsable but only sold across the counter. */}
@@ -108,7 +137,7 @@ export function ProductCard({
         ) : (
           <div className="mt-2 flex items-baseline gap-2.5">
             <span className={`text-sm font-medium ${save > 0 ? "text-clay" : ""}`}>
-              {formatPrice(product.price)}
+              {formatPrice(price)}
             </span>
             {save > 0 && (
               <span className="text-xs text-ink-muted line-through">{formatPrice(product.mrp)}</span>

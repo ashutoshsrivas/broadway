@@ -62,6 +62,7 @@ export function ProductDetail({
   assistHeading,
   assistNote,
   prescriptionNote,
+  initialVariantId,
 }: {
   product: Product;
   whatsappNumber?: string | null;
@@ -71,14 +72,20 @@ export function ProductDetail({
   assistNote?: string | null;
   /** The prescription line, written in the admin. Falls back to the default. */
   prescriptionNote?: string | null;
+  /** The colourway to open on, from ?variant= on the link that got here. */
+  initialVariantId?: string | null;
 }) {
   // A store-exclusive house is browsable but not priced online — buying it
   // goes through WhatsApp rather than the bag.
   const priceHidden = Boolean(product.brand?.isStoreExclusive);
-  // Open on the first colourway that can actually be bought, so the default
+  // Open on the colourway the shopper arrived for — a tile in the shop grid
+  // links here with ?variant= when colourways are listed separately — and
+  // otherwise on the first one that can actually be bought, so the default
   // view isn't a sold-out one.
   const [variant, setVariant] = useState<Variant>(
-    product.variants.find((v) => v.stock > 0) ?? product.variants[0]
+    (initialVariantId && product.variants.find((v) => v.id === initialVariantId)) ||
+      product.variants.find((v) => v.stock > 0) ||
+      product.variants[0]
   );
   const [quantity, setQuantity] = useState(1);
   const [activeImage, setActiveImage] = useState(0);
