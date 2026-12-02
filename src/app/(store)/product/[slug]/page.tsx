@@ -11,6 +11,13 @@ import { SETTING_KEYS, getSettings } from "@/lib/settings";
 import { productBlocks } from "@/lib/product-copy";
 import { getTrustBoxes } from "@/lib/trust";
 import { ServiceRail } from "@/components/sections/ServiceRail";
+import { cookies } from "next/headers";
+import { RecordRecentlyViewed } from "@/components/store/RecordRecentlyViewed";
+import {
+  RECENTLY_VIEWED_COOKIE,
+  parseRecentlyViewed,
+  recentlyViewedProducts,
+} from "@/lib/recently-viewed";
 
 async function getProduct(slug: string) {
   return db.product.findFirst({
@@ -69,6 +76,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     getTrustBoxes(),
   ]);
 
+  // Where the shopper has already been. Read from the request, so the strip
+  // is server-rendered with everything else rather than appearing after
+  // hydration; this frame is excluded because they are looking at it.
+  const recentlyViewed = await recentlyViewedProducts(
+    parseRecentlyViewed((await cookies()).get(RECENTLY_VIEWED_COOKIE)?.value),
+    product.id
+  );
+
   const sameCategory =
     sameBrand.length >= RELATED_TAKE
       ? []
@@ -87,6 +102,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
+      <RecordRecentlyViewed productId={product.id} />
+
       {/* The phone buy bar is fixed over the foot of the screen, so the
           column needs room underneath it. */}
       <div className="mx-auto max-w-[1500px] px-5 pb-24 pt-10 lg:px-10 lg:pb-14 lg:pt-14">
@@ -108,6 +125,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           blocks={productBlocks(settings)}
           assistHeading={settings[SETTING_KEYS.productAssistHeading]}
           assistNote={settings[SETTING_KEYS.productAssistNote]}
+          prescriptionNote={settings[SETTING_KEYS.productPrescriptionNote]}
         />
 
         {copy && (
@@ -142,6 +160,20 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         products={related}
         tone="raised"
       />
+
+      {/* 7 — where they have already been. Two or more, or it is just the
+          last page they were on dressed up as a section. */}
+      {recentlyViewed.length >= 2 && (
+        <ProductRail
+          eyebrow="Picked up again"
+          title={
+            <>
+              Recently <em>viewed</em>
+            </>
+          }
+          products={recentlyViewed}
+        />
+      )}
     </>
   );
 }

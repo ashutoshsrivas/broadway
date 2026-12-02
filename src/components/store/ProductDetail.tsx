@@ -10,12 +10,18 @@ import { brandEnquiryLink } from "@/lib/whatsapp";
 import { Collapsible } from "@/components/store/Collapsible";
 import type { ProductBlock } from "@/lib/product-copy";
 
-/** The two ways a frame leaves the shop. Recorded, not priced — the lens is
-    quoted once an optician has seen the prescription. */
-const LENS_OPTIONS = [
-  { value: "With prescription", note: "We'll call to take your prescription and quote the lenses." },
-  { value: "Glasses only", note: "The frame as shown, with its demo lenses." },
-] as const;
+/**
+ * What the page says about prescription lenses, now that the shopper is no
+ * longer asked to choose.
+ *
+ * The choice used to be a pair of radio buttons, which made it look like a
+ * decision that changed the order — it never did: nothing was priced from it
+ * and an optician took the prescription by phone afterwards either way. A
+ * sentence and a way to get in touch says the same thing without asking for
+ * an answer the shop does not act on.
+ */
+const PRESCRIPTION_NOTE =
+  "Need prescription lenses in this frame? Contact us — an optician will take your prescription and quote the lenses.";
 
 type Variant = {
   id: string;
@@ -55,6 +61,7 @@ export function ProductDetail({
   blocks,
   assistHeading,
   assistNote,
+  prescriptionNote,
 }: {
   product: Product;
   whatsappNumber?: string | null;
@@ -62,6 +69,8 @@ export function ProductDetail({
   blocks: ProductBlock[];
   assistHeading?: string | null;
   assistNote?: string | null;
+  /** The prescription line, written in the admin. Falls back to the default. */
+  prescriptionNote?: string | null;
 }) {
   // A store-exclusive house is browsable but not priced online — buying it
   // goes through WhatsApp rather than the bag.
@@ -73,7 +82,6 @@ export function ProductDetail({
   );
   const [quantity, setQuantity] = useState(1);
   const [activeImage, setActiveImage] = useState(0);
-  const [lensOption, setLensOption] = useState<string>(LENS_OPTIONS[0].value);
   // The phone bar appears once the real buy row has scrolled past. Driven by
   // an observer rather than a scroll handler so it costs nothing while the
   // button is on screen, which is most of the time.
@@ -109,10 +117,12 @@ export function ProductDetail({
     ["Size", product.size],
     ["Lens", product.lensType],
     ["Best for", product.gender],
-    ["Country of origin", product.countryOfOrigin],
     ["Colour", variant?.colorName],
     ["Colour code", variant?.colorCode],
-    ["SKU", variant?.sku],
+    // Where it was made, in place of the SKU. Our own stock code meant
+    // nothing to a shopper; the house's colour code, just above, is the one
+    // they actually quote back to us.
+    ["Made in", product.countryOfOrigin],
   ].filter(([, value]) => Boolean(value)) as [string, string][];
 
   const handleAdd = () => {
@@ -125,7 +135,6 @@ export function ProductDetail({
         name: product.name,
         brand: product.brand?.name ?? null,
         colorName: variant.colorName,
-        lensOption,
         price,
         mrp: product.mrp,
         imageUrl: product.images[0]?.url ?? null,
@@ -316,39 +325,35 @@ export function ProductDetail({
           </div>
         </div>
 
-        {/* 3 — With prescription, or the frame on its own. */}
+        {/* 3 — How to get this frame glazed.
+            Not a choice the shopper makes here: the frame ships as shown and
+            the prescription is taken by an optician afterwards, so this is a
+            note and a way to reach us rather than a control. */}
         {!priceHidden && (
-          <fieldset className="mt-8">
-            <legend className="label">How would you like it?</legend>
-            <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
-              {LENS_OPTIONS.map((option) => {
-                const selected = lensOption === option.value;
-                return (
-                  <label
-                    key={option.value}
-                    className={`cursor-pointer border p-4 transition-colors ${
-                      selected ? "border-ink bg-paper-raised" : "border-line hover:border-ink-muted"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <input
-                        type="radio"
-                        name="lensOption"
-                        value={option.value}
-                        checked={selected}
-                        onChange={() => setLensOption(option.value)}
-                        className="h-3.5 w-3.5 accent-[#2A1F17]"
-                      />
-                      <span className="label">{option.value}</span>
-                    </span>
-                    <span className="mt-2 block text-xs leading-relaxed text-ink-muted">
-                      {option.note}
-                    </span>
-                  </label>
-                );
-              })}
+          <div className="mt-8 border-l-2 border-brass/50 bg-paper-raised px-5 py-4">
+            <p className="text-sm leading-relaxed text-ink-soft">
+              {prescriptionNote?.trim() || PRESCRIPTION_NOTE}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <Link href="/contact" className="label link-rule text-ink">
+                Contact us
+              </Link>
+              {whatsappNumber && (
+                <a
+                  href={brandEnquiryLink(
+                    `${product.brand?.name ?? "Broadway"} ${product.name}`,
+                    whatsappNumber
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="label inline-flex items-center gap-2 text-ink-soft transition-colors hover:text-ink"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  Ask on WhatsApp
+                </a>
+              )}
             </div>
-          </fieldset>
+          </div>
         )}
 
         <div ref={buyRowRef}>

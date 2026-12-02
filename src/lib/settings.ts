@@ -72,6 +72,8 @@ export const SETTING_KEYS = {
   productAfterSales: "product.afterSales",
   productAssistHeading: "product.assist.heading",
   productAssistNote: "product.assist.note",
+  /** The line that replaced the lens chooser: how to get prescription lenses. */
+  productPrescriptionNote: "product.prescriptionNote",
 
   /** Mix the shop grid so one house does not lead every page. */
   shopShuffle: "shop.shuffle",

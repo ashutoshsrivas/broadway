@@ -85,6 +85,19 @@ export function ProductCopySettings({ settings }: { settings: Settings }) {
         </label>
       </div>
 
+      <div className="border-t border-line pt-5">
+        {area(
+          SETTING_KEYS.productPrescriptionNote,
+          "Prescription lenses — the line on every product page",
+          "Need prescription lenses in this frame? Contact us \u2014 an optician will take your prescription and quote the lenses.",
+          2
+        )}
+        <p className="mt-2 text-xs leading-relaxed text-ink-muted">
+          Shown beside Contact us and Ask on WhatsApp, in place of the old
+          &ldquo;With prescription / Glasses only&rdquo; choice. Leave blank for the wording above.
+        </p>
+      </div>
+
       <div className="grid gap-4 border-t border-line pt-5 lg:grid-cols-2">
         {[
           SETTING_KEYS.productAuthenticity,

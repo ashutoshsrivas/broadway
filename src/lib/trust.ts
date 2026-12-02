@@ -21,9 +21,12 @@ export type TrustBoxData = {
  * write into a no-op.
  */
 const SEED: { id: string; icon: string; title: string; note: string }[] = [
-  { id: "trust-shipping", icon: "truck", title: "Free Shipping", note: "On every order above ₹2,000" },
+  { id: "trust-shipping", icon: "truck", title: "Free Shipping", note: "On every order" },
   { id: "trust-authentic", icon: "shield", title: "100% Authentic", note: "Brand warranty on every frame" },
-  { id: "trust-eye-test", icon: "eye", title: "Free Eye Test", note: "At all Broadway stores" },
+  // The id is historical — this slot held the free eye test before the shop
+  // asked for payment reassurance in its place. Kept as it is so a store
+  // already seeded with these ids has the box rewritten rather than doubled.
+  { id: "trust-eye-test", icon: "card", title: "Secure Payments", note: "Encrypted checkout, cards and UPI" },
   { id: "trust-returns", icon: "returns", title: "14-Day Returns", note: "Unworn frames, no questions" },
 ];
 
