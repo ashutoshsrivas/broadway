@@ -180,105 +180,82 @@ export function HeroLookbook({
       ref={sectionRef}
       className={`relative isolate flex w-full flex-col overflow-hidden bg-ink text-paper ${
         paused ? "lookbook-paused" : ""
-      } min-h-[calc(100svh-var(--marquee-h,0px))] lg:min-h-0`}
+      } min-h-[calc(100svh-var(--marquee-h,0px))]`}
       style={{ ["--slide-ms" as string]: `${duration}ms` }}
       aria-roledescription="carousel"
       aria-label="The lookbook"
     >
-      {/* ── The plate, as a phone sees it ──
-          A phone has no room for a picture beside the words, so the picture
-          is behind them and the words sit on it. Rendered separately from the
-          desktop plate rather than repositioned, because the two are
-          genuinely different compositions; the browser fetches the one image
-          once whichever is showing. */}
-      <div className="absolute inset-0 z-0 overflow-hidden lg:hidden" aria-hidden="true">
-        <div className="lookbook-plate-media h-full w-full">
-          <LensPlate
-            src={poster}
-            outgoing={outgoingPoster}
-            slideId={current.id}
-            priority={index === 0}
+      {/* ── The banner ──
+          One picture, edge to edge, at every width. There is no second
+          composition any more: the frame on the wall was a plate mounted in a
+          column, and this is the window. The type sits on it rather than
+          beside it, which is what lets the photograph be the full size of the
+          screen and the words be small.
+
+          The lens morph, the drift and the focus pull are untouched — they
+          were never about where the picture sat. */}
+      <div className="lookbook-tilt absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+        {current.mediaType === "VIDEO" ? (
+          <video
+            ref={videoRef}
+            key={`video-${current.id}`}
+            src={current.mediaUrl}
+            poster={poster}
+            muted
+            loop
+            playsInline
+            autoPlay
+            preload="metadata"
+            className="lookbook-plate-media h-full w-full object-cover"
           />
-        </div>
+        ) : (
+          <div className="lookbook-plate-media h-full w-full">
+            <LensPlate
+              src={current.mediaUrl}
+              outgoing={outgoingPoster}
+              slideId={current.id}
+              priority={index === 0}
+            />
+          </div>
+        )}
+
+        {/* The shop's own dimming, set per slide in the admin panel. */}
         <div className="absolute inset-0 bg-ink" style={{ opacity: current.overlay / 100 }} />
-        {/* Enough ground under the words to read them on any photograph. */}
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/75 to-ink/20" />
+
+        {/* Ground for the words. A phone reads bottom-up, because the copy
+            sits over the foot of the picture; a wide screen reads left to
+            right, because it sits in the left third and the rest of the
+            photograph should stay a photograph. */}
+        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/15 lg:bg-gradient-to-r lg:from-ink/90 lg:via-ink/40 lg:to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-ink/85 to-transparent" />
       </div>
 
       {/* ── The initial, in the corner ──
-          Set enormous in the top-right and allowed to bleed off two edges, so
-          it reads as a printed page number rather than as a shape behind the
-          text. It drifts the opposite way to the plate under the cursor,
-          which is what makes the corner feel like it has depth. */}
+          Smaller and fainter than it was on the mounted plate: it used to sit
+          on flat ink, and now it sits on a photograph, where the same weight
+          would read as a smudge rather than as a letter. It drifts against
+          the picture under the cursor, which is what gives the corner depth. */}
       <span
         aria-hidden="true"
-        className="lookbook-tilt-mark pointer-events-none absolute -right-[0.09em] -top-[0.3em] z-0 hidden select-none font-display leading-none lg:block"
-        style={{ fontSize: "clamp(16rem, 30vw, 34rem)" }}
+        className="lookbook-tilt-mark pointer-events-none absolute -right-[0.07em] -top-[0.22em] z-0 hidden select-none font-display leading-none lg:block"
+        style={{ fontSize: "clamp(9rem, 17vw, 19rem)" }}
       >
         <span key={`mark-${current.id}`} className="lookbook-mark block text-paper">
           {mark}
         </span>
       </span>
 
-      {/* ── The spread ──
-          Plate left and narrower than the column beside it; copy right and
-          pulled back over the plate's edge. The asymmetry is the point: the
-          two measures are 0.78 and 1.22 of the same space, so neither reads
-          as the other's partner. */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1500px] flex-1 flex-col justify-end px-5 pb-5 pt-[calc(var(--header-h,5rem)+1.5rem)] lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center lg:gap-0 lg:px-10 lg:pb-10 lg:pt-[calc(var(--header-h,7rem)+2.5rem)]">
-        {/* ── The plate, as a desktop sees it ── */}
-        <div className="lookbook-tilt relative order-1 hidden lg:block">
-          {/* Sized by height, with the width following from the 4:5 ratio.
-                The height is what is left of the screen once the header, the
-                gutters and the contents rail have taken theirs — about 23rem
-                between them — so the whole band lands inside the first screen
-                on a short laptop without being shrunk to nothing on a tall one. */}
-            <div className="relative aspect-[4/5] h-[min(calc(100svh-23rem),620px)] overflow-hidden bg-ink/40">
-            {current.mediaType === "VIDEO" ? (
-              <video
-                ref={videoRef}
-                key={`video-${current.id}`}
-                src={current.mediaUrl}
-                poster={poster}
-                muted
-                loop
-                playsInline
-                autoPlay
-                preload="metadata"
-                className="lookbook-plate-media h-full w-full object-cover"
-              />
-            ) : (
-              <div className="lookbook-plate-media h-full w-full">
-                <LensPlate src={current.mediaUrl} outgoing={outgoingPoster} slideId={current.id} />
-              </div>
-            )}
-
-            <div className="absolute inset-0 bg-ink" style={{ opacity: current.overlay / 100 }} />
-
-            {/* The name crosses this edge, so the edge has to be able to carry
-                type. A gradient to solid ink over the last third of the plate
-                means the overlap lands on ground, not on a photograph. */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-y-0 right-0 w-1/3 bg-gradient-to-r from-transparent to-ink"
-            />
-          </div>
-
-          {/* A rule set off the plate's top-left corner — the opposite corner
-              to the initial, so the two bracket the spread. */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -left-3 -top-3 h-20 w-20 border-l border-t border-brass/40"
-          />
-        </div>
-
+      {/* ── The copy ──
+          Held to the left third on a wide screen and set small, so the
+          banner behind it is the thing being looked at. */}
+      <div className="relative z-10 mx-auto flex w-full max-w-[1500px] flex-1 flex-col justify-end px-5 pb-5 pt-[calc(var(--header-h,5rem)+1.5rem)] lg:px-10 lg:pb-8 lg:pt-[calc(var(--header-h,7rem)+2rem)]">
         {/* ── Copy ── */}
-        <div className="relative order-2 min-w-0 lg:z-10 lg:pl-0">
+        <div className="relative min-w-0 lg:max-w-[46ch]">
           {/* The counter has moved up here, beside the kicker, where it reads
               as the folio of a printed page instead of as a slider's score. */}
-          <div className="flex items-baseline gap-4 lg:pl-14">
+          <div className="flex items-baseline gap-4">
             <p className="flex items-baseline gap-1.5 font-display" aria-live="polite">
-              <span className="text-xl text-brass lg:text-2xl">{roman(index + 1)}</span>
+              <span className="text-lg text-brass lg:text-xl">{roman(index + 1)}</span>
               <span className="label text-[0.5rem] text-paper/35">/ {roman(count)}</span>
             </p>
             <span aria-hidden="true" className="h-px w-8 bg-paper/20" />
@@ -288,18 +265,22 @@ export function HeroLookbook({
           </div>
 
           {current.kicker && (
-            <div className="lookbook-line mt-4 overflow-hidden lg:mt-7 lg:pl-14">
+            <div className="lookbook-line mt-4 overflow-hidden lg:mt-6">
               <p key={`kicker-${current.id}`} className="label text-brass-soft" style={delay(120)}>
                 {current.kicker}
               </p>
             </div>
           )}
 
-          {/* The house name, pulled back across the plate. Each word resolves
-              on its own beat, which is what makes a two-word house read as a
-              line being set rather than a block being faded in. */}
+          {/* The house name. Each word resolves on its own beat, which is
+              what makes a two-word house read as a line being set rather than
+              a block being faded in.
+
+              Set small on purpose: on a full-bleed banner the photograph is
+              the thing with the scale, and type at the old size competed with
+              it instead of labelling it. */}
           {words.length > 0 && (
-            <h1 className="mt-2 pb-1 text-[clamp(2.1rem,9vw,5.4rem)] leading-[1.02] lg:-ml-24 lg:mt-3 lg:max-w-[15ch]">
+            <h1 className="mt-2 pb-1 text-[clamp(1.55rem,4.4vw,2.9rem)] leading-[1.06] lg:mt-3">
               {words.map((word, i) => (
                 <span
                   key={`${current.id}-word-${i}`}
@@ -313,10 +294,10 @@ export function HeroLookbook({
           )}
 
           {current.subheading && (
-            <div className="lookbook-line mt-3 overflow-hidden pb-1 lg:mt-5 lg:pl-14">
+            <div className="lookbook-line mt-3 overflow-hidden pb-1 lg:mt-4">
               <p
                 key={`sub-${current.id}`}
-                className="max-w-md font-display text-[clamp(1.05rem,4.5vw,1.6rem)] italic leading-snug text-paper/75"
+                className="max-w-sm font-display text-[clamp(0.92rem,2.4vw,1.12rem)] italic leading-relaxed text-paper/70"
                 style={delay(200 + words.length * 110 + 60)}
               >
                 {current.subheading}
@@ -325,7 +306,7 @@ export function HeroLookbook({
           )}
 
           {current.ctaLabel && current.ctaHref && (
-            <div className="lookbook-line mt-6 overflow-hidden pb-1 lg:mt-9 lg:pl-14">
+            <div className="lookbook-line mt-5 overflow-hidden pb-1 lg:mt-7">
               <span key={`cta-${current.id}`} style={delay(200 + words.length * 110 + 160)}>
                 <Link
                   href={current.ctaHref}
