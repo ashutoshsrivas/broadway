@@ -2,7 +2,6 @@ const FALLBACK = [
   "Complimentary shipping on orders above ₹2,000",
   "Free lens fitting & frame adjustment at all stores",
   "100% authentic — every frame ships with its brand warranty",
-  "Book a free eye test in-store",
 ];
 
 /**
