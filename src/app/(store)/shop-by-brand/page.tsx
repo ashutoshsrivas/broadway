@@ -2,8 +2,6 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/PageHeader";
 import { db } from "@/lib/db";
-import { brandEnquiryLink } from "@/lib/whatsapp";
-import { SETTING_KEYS, getSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -21,19 +19,18 @@ export const metadata: Metadata = {
  * exactly where to look.
  */
 export default async function ShopByBrandPage() {
-  const [brands, settings] = await Promise.all([
-    db.brand.findMany({
-      orderBy: { name: "asc" },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        isStoreExclusive: true,
-        _count: { select: { products: { where: { status: "ACTIVE" } } } },
-      },
-    }),
-    getSettings(),
-  ]);
+  // No settings needed any more: the enquiry moved onto each house's own
+  // page, which is where the WhatsApp number is read.
+  const brands = await db.brand.findMany({
+    orderBy: { name: "asc" },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      isStoreExclusive: true,
+      _count: { select: { products: { where: { status: "ACTIVE" } } } },
+    },
+  });
 
   // Anything that does not start with a letter — a numeral, an accent — is
   // filed under # rather than creating a group of its own with one row in it.
@@ -50,14 +47,12 @@ export default async function ShopByBrandPage() {
     a === "#" ? 1 : b === "#" ? -1 : a.localeCompare(b)
   );
 
-  const whatsapp = settings[SETTING_KEYS.whatsappNumber];
-
   return (
     <>
       <PageHeader
         eyebrow="Shop by Brand"
         title="Every house we carry."
-        blurb="Listed A to Z. A house with nothing on the shelf right now goes straight to WhatsApp — we can usually order it in."
+        blurb="Listed A to Z. Every house has a page of its own; one with nothing on the shelf right now has a WhatsApp enquiry on it, and we can usually order it in."
       />
 
       {letters.length > 0 && (
@@ -99,27 +94,19 @@ export default async function ShopByBrandPage() {
                   const stocked = brand._count.products > 0;
                   return (
                     <li key={brand.id}>
-                      {stocked ? (
-                        <Link
-                          href={`/brands/${brand.slug}`}
-                          className="flex items-baseline justify-between gap-3 border-b border-line/60 py-3 transition-colors hover:text-brass"
+                      <Link
+                        href={`/brands/${brand.slug}`}
+                        className={`flex items-baseline justify-between gap-3 border-b border-line/60 py-3 transition-colors hover:text-brass ${
+                          stocked ? "" : "text-ink-muted"
+                        }`}
+                      >
+                        <span className="label text-[0.7rem]">{brand.name}</span>
+                        <span
+                          className={`label text-[0.55rem] ${stocked ? "text-ink-muted" : ""}`}
                         >
-                          <span className="label text-[0.7rem]">{brand.name}</span>
-                          <span className="label text-[0.55rem] text-ink-muted">
-                            {brand._count.products}
-                          </span>
-                        </Link>
-                      ) : (
-                        <a
-                          href={brandEnquiryLink(brand.name, whatsapp)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-baseline justify-between gap-3 border-b border-line/60 py-3 text-ink-muted transition-colors hover:text-brass"
-                        >
-                          <span className="label text-[0.7rem]">{brand.name}</span>
-                          <span className="label text-[0.55rem]">Enquire</span>
-                        </a>
-                      )}
+                          {stocked ? brand._count.products : "Enquire"}
+                        </span>
+                      </Link>
                     </li>
                   );
                 })}

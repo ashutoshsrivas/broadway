@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { productCardSelect } from "@/lib/catalog";
@@ -62,18 +62,21 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
     getSettings(),
   ]);
 
-  // A house we list but have no stock for has nothing to put on a page, so the
-  // enquiry is the page — same destination the brand wall sends them to.
-  if (products.length === 0) {
-    redirect(brandEnquiryLink(brand.name, settings[SETTING_KEYS.whatsappNumber]));
-  }
+  // A house we list but have nothing on the shelf for still gets a page: the
+  // cover, the story and a way to ask. It used to redirect straight out to
+  // WhatsApp, which threw the visitor off the site before they had seen
+  // anything, left the house with no page for a search engine to find, and
+  // made every newly listed brand a dead link.
+  const inStock = products.length > 0;
+  const enquiry = brandEnquiryLink(brand.name, settings[SETTING_KEYS.whatsappNumber]);
 
   // When the brand's own frames run out, the shop carries on underneath rather
-  // than the page simply stopping.
+  // than the page simply stopping. With nothing of theirs on the shelf it is
+  // the only grid on the page, so it is given more to show.
   const more = await db.product.findMany({
     where: { status: "ACTIVE", brandId: { not: brand.id } },
     orderBy: { createdAt: "desc" },
-    take: SHOP_TAKE,
+    take: inStock ? SHOP_TAKE : SHOP_TAKE * 2,
     select: productCardSelect,
   });
 
@@ -237,6 +240,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
       )}
 
       {/* ── Their frames ── */}
+      {inStock ? (
       <section className="mx-auto max-w-[1500px] px-5 py-16 lg:px-10 lg:py-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -264,6 +268,42 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
           ))}
         </ul>
       </section>
+      ) : (
+        /* ── Nothing on the shelf, so the ask is the page ──
+           Said plainly rather than apologised for: a shop that can order a
+           house in is more use to someone than a shop that pretends to have
+           it. The button is the same WhatsApp enquiry the A–Z sends them to,
+           which is where this page used to dump them without asking. */
+        <section className="mx-auto max-w-2xl px-5 py-16 text-center lg:py-24">
+          <span
+            className={`mx-auto block h-0.5 w-12 ${backdrop ? "bg-[var(--brand)]" : "bg-brass"}`}
+            aria-hidden="true"
+          />
+          <h2 className="display mt-6 text-[clamp(1.6rem,3.5vw,2.4rem)] leading-[1.15]">
+            Not on the shelf <em>today.</em>
+          </h2>
+          <p className="mx-auto mt-5 max-w-md text-[0.95rem] leading-relaxed text-ink-soft">
+            We carry {brand.name} to order rather than in stock. Tell us what you are after —
+            a shape, a colour, a model number — and we will tell you what we can get and how
+            long it will take.
+          </p>
+
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <a
+              href={enquiry}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="label inline-block px-10 py-4 text-paper transition-opacity hover:opacity-85"
+              style={{ backgroundColor: backdrop ?? "var(--color-ink)" }}
+            >
+              Ask about {brand.name}
+            </a>
+            <Link href="/shop-by-brand" className="btn-outline label inline-block px-10 py-4">
+              Every House We Carry
+            </Link>
+          </div>
+        </section>
+      )}
 
       {/* ── …and the shop carries on ── */}
       {more.length > 0 && (
@@ -271,9 +311,17 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
           <div className="mx-auto max-w-[1500px] px-5 py-16 lg:px-10 lg:py-20">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="label text-brass">Keep Looking</p>
+                <p className="label text-brass">{inStock ? "Keep Looking" : "In the Meantime"}</p>
                 <h2 className="display mt-3 text-[clamp(1.6rem,3.5vw,2.5rem)]">
-                  More from the <em>shop</em>
+                  {inStock ? (
+                    <>
+                      More from the <em>shop</em>
+                    </>
+                  ) : (
+                    <>
+                      On the shelf <em>now</em>
+                    </>
+                  )}
                 </h2>
               </div>
               <Link href="/shop" className="label link-rule pb-1 text-ink-soft">
