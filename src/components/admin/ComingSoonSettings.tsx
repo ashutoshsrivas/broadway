@@ -113,7 +113,7 @@ export function ComingSoonSettings({ settings }: { settings: Settings }) {
         {field(
           SETTING_KEYS.comingSoonMessage,
           "The paragraph under it",
-          "Broadway Opticals is putting the finishing touches to its new shop…",
+          "Broadway Opticians is putting the finishing touches to its new shop…",
           3
         )}
         {field(SETTING_KEYS.comingSoonNote, "A line in brass underneath (optional)", "Opening March 2027")}

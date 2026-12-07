@@ -206,7 +206,7 @@ export function CheckoutForm({
       key: data.keyId,
       amount: data.amount,
       currency: "INR",
-      name: "Broadway Opticals",
+      name: "Broadway Opticians",
       description: `Order ${data.orderNumber}`,
       order_id: data.razorpayOrderId,
       prefill: { name: payload.name, email: payload.email, contact: payload.phone },

@@ -45,7 +45,7 @@ export async function generateMetadata({
     title: label,
     description:
       product.description?.slice(0, 160) ??
-      `${label} — available at Broadway Opticals with free lens fitting.`,
+      `${label} — available at Broadway Opticians with free lens fitting.`,
     openGraph: { images: product.images[0] ? [product.images[0].url] : [] },
   };
 }

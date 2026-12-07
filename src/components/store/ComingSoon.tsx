@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Instagram, Facebook } from "@/components/Icons";
+import { LogoLockup } from "@/components/Logo";
 import type { ShopContact } from "@/lib/contact";
 
 const DEFAULT_HEADING = "Something worth the wait.";
 const DEFAULT_MESSAGE =
-  "Broadway Opticals is putting the finishing touches to its new shop. Until then our doors on The Mall are open seven days a week, and we are a phone call away.";
+  "Broadway Opticians is putting the finishing touches to its new shop. Until then our doors on The Mall are open seven days a week, and we are a phone call away.";
 
 /**
  * The holding page, shown in place of the whole storefront while the shop is
@@ -35,11 +36,8 @@ export function ComingSoon({
   return (
     <main className="flex min-h-svh flex-col items-center justify-center bg-ink px-6 py-20 text-paper">
       <div className="w-full max-w-xl text-center">
-        <Link href="/" className="inline-block">
-          <span className="display block text-[clamp(1.6rem,6vw,2.4rem)] leading-none tracking-[0.18em]">
-            BROADWAY
-          </span>
-          <span className="label mt-2 block text-[0.6rem] text-brass">Opticals</span>
+        <Link href="/" className="inline-block" aria-label="Broadway Opticians">
+          <LogoLockup className="mx-auto h-9 w-auto text-paper sm:h-11" />
         </Link>
 
         <span aria-hidden="true" className="mx-auto mt-10 block h-px w-16 bg-brass/50" />

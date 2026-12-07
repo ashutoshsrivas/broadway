@@ -11,6 +11,6 @@ const DEFAULT_NUMBER = "919810012345";
 export function brandEnquiryLink(brandName: string, number?: string | null): string {
   // wa.me wants digits only — no +, spaces or dashes.
   const digits = (number || DEFAULT_NUMBER).replace(/\D/g, "");
-  const text = `Hi Broadway Opticals — do you carry ${brandName}? I'd like to enquire about their frames.`;
+  const text = `Hi Broadway Opticians — do you carry ${brandName}? I'd like to enquire about their frames.`;
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }

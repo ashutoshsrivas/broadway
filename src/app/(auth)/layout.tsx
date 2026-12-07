@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogoMark } from "@/components/Logo";
+import { LogoLockup } from "@/components/Logo";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -7,9 +7,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       {/* Editorial panel — dropped on phones, where it would push the form
           below the fold for no benefit. */}
       <aside className="relative hidden overflow-hidden bg-forest text-paper grain lg:flex lg:w-[45%] lg:flex-col lg:justify-between lg:p-14">
-        <Link href="/" className="flex items-center gap-3">
-          <LogoMark className="h-6 w-auto text-paper" />
-          <span className="display text-lg tracking-[0.08em]">BROADWAY</span>
+        <Link href="/" className="flex items-center">
+          <LogoLockup className="h-8 w-auto text-paper" />
         </Link>
 
         <div>
@@ -30,10 +29,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
       <main className="flex flex-1 items-center justify-center px-5 py-14">
         <div className="w-full max-w-sm">
-          <Link href="/" className="mb-10 flex flex-col items-center lg:hidden">
-            <LogoMark className="h-5 w-auto" />
-            <span className="display mt-2 text-lg tracking-[0.06em]">BROADWAY</span>
-            <span className="label mt-1 text-[0.5rem] text-brass">Opticals</span>
+          <Link href="/" className="mb-10 flex items-center justify-center lg:hidden">
+            <LogoLockup className="h-8 w-auto" />
           </Link>
           {children}
         </div>

@@ -1,5 +1,5 @@
 /**
- * Seed the Broadway Opticals catalogue.
+ * Seed the Broadway Opticians catalogue.
  *
  * Idempotent: every write is an upsert keyed on a slug or SKU, so running it
  * twice refreshes the demo data instead of duplicating it.
@@ -561,7 +561,7 @@ async function main() {
     "exclusive.label": "BO Exclusive",
     "exclusive.title": "A Broadway Exclusive",
     "exclusive.message":
-      "Held exclusively by Broadway Opticals. Numbers are limited and every piece is fitted in store by our own opticians \u2014 talk to us before you buy and we'll make sure it sits right on your face.",
+      "Held exclusively by Broadway Opticians. Numbers are limited and every piece is fitted in store by our own opticians \u2014 talk to us before you buy and we'll make sure it sits right on your face.",
     "exclusive.ctaLabel": "Talk to an optician",
     "exclusive.ctaHref": "/contact",
     "promo.enabled": "1",

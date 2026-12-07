@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Search, User, Menu, X, ChevronRight, ChevronDown } from "lucide-react";
 import { useSession, signOut } from "next-auth/react";
-import { LogoMark } from "@/components/Logo";
+import { LogoLockup } from "@/components/Logo";
 import { SearchOverlay } from "@/components/layout/SearchOverlay";
 import { BagButton } from "@/components/store/BagButton";
 
@@ -140,23 +140,21 @@ export function Header({
               </nav>
             </div>
 
-            {/* Centre — wordmark */}
+            {/* Centre — the logo.
+                The shop's own lockup rather than type set to look like it, so
+                the header matches the signage. One drawing, filled with
+                `currentColor`: brown on the cream header, cream while it is
+                floating over the hero. */}
             <Link
               href="/"
-              className={`flex shrink-0 flex-col items-center transition-all duration-300 ${
+              className={`flex shrink-0 items-center transition-all duration-300 ${
                 scrolled ? "py-2.5" : "py-4"
               }`}
-              aria-label="Broadway Opticals, home"
+              aria-label="Broadway Opticians, home"
             >
-              <LogoMark className={`w-auto text-ink transition-all ${scrolled ? "h-4" : "h-5"}`} />
-              <span
-                className={`display mt-1.5 leading-none tracking-[0.06em] transition-all ${
-                  scrolled ? "text-base" : "text-lg md:text-xl"
-                }`}
-              >
-                BROADWAY
-              </span>
-              <span className="label mt-1 text-[0.5rem] text-brass">Opticals</span>
+              <LogoLockup
+                className={`w-auto transition-all ${scrolled ? "h-7" : "h-9 md:h-11"}`}
+              />
             </Link>
 
             {/* Right — utilities */}

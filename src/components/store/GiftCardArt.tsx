@@ -84,7 +84,7 @@ export function GiftCardArt({
           <div>
             <p className="display text-lg leading-none tracking-[0.08em]">BROADWAY</p>
             <p className="label mt-1 text-[0.5rem]" style={{ color: "#E8C98A" }}>
-              Opticals
+              Opticians
             </p>
           </div>
           <p className="label text-[0.55rem]" style={{ color: "#E8C98A" }}>

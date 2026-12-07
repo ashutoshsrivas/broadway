@@ -167,7 +167,7 @@ export function ProductDetail({
             />
           ) : (
             <div className="flex h-full items-center justify-center">
-              <span className="label text-ink-muted">Broadway Opticals</span>
+              <span className="label text-ink-muted">Broadway Opticians</span>
             </div>
           )}
 

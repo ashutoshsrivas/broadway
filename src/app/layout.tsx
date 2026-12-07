@@ -23,8 +23,8 @@ const jost = Jost({
 
 export const metadata: Metadata = {
   title: {
-    default: "Broadway Opticals — Luxury Eyewear, Seen Clearly",
-    template: "%s · Broadway Opticals",
+    default: "Broadway Opticians — Luxury Eyewear, Seen Clearly",
+    template: "%s · Broadway Opticians",
   },
   description:
     "Designer sunglasses, eyeglasses and contact lenses from the world's finest houses. Expert eye care and precision lens craft since 1974.",

@@ -40,7 +40,7 @@ export default function AboutPage() {
             Fifty years of <em>looking closer.</em>
           </>
         }
-        blurb="Broadway Opticals has fitted eyewear in New Delhi since 1974. The instruments have changed. The standard hasn't."
+        blurb="Broadway Opticians has fitted eyewear in New Delhi since 1974. The instruments have changed. The standard hasn't."
       />
 
       <div className="mx-auto max-w-[1500px] px-5 lg:px-10">
@@ -48,7 +48,7 @@ export default function AboutPage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="https://images.unsplash.com/photo-1534078477103-9f6a18b3a5e2?w=1800&q=80&auto=format&fit=crop"
-            alt="A wall of eyewear frames in the Broadway Opticals showroom"
+            alt="A wall of eyewear frames in the Broadway Opticians showroom"
             className="h-full w-full object-cover"
           />
         </div>

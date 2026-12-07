@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 
 export const metadata: Metadata = {
   title: "Contact Us",
-  description: "Talk to a Broadway Opticals optician about frames, lenses or an existing order.",
+  description: "Talk to a Broadway Opticians optician about frames, lenses or an existing order.",
 };
 
 const CHANNELS = [

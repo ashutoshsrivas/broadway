@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Shop by Brand",
-  description: "Every house Broadway Opticals carries, listed A to Z.",
+  description: "Every house Broadway Opticians carries, listed A to Z.",
 };
 
 /**

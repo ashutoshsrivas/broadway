@@ -5,7 +5,7 @@ import { STORES } from "@/lib/stores";
 
 export const metadata: Metadata = {
   title: "Find a Store",
-  description: "Six Broadway Opticals stores across Delhi NCR. Free eye tests and fittings at all of them.",
+  description: "Six Broadway Opticians stores across Delhi NCR. Free eye tests and fittings at all of them.",
 };
 
 export default function StoresPage() {
@@ -60,7 +60,7 @@ export default function StoresPage() {
 
             <a
               href={`https://maps.google.com/?q=${encodeURIComponent(
-                `Broadway Opticals ${store.address}`
+                `Broadway Opticians ${store.address}`
               )}`}
               target="_blank"
               rel="noopener noreferrer"

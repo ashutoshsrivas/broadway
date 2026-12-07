@@ -9,7 +9,7 @@ export default function LoginPage() {
   return (
     <>
       <h1 className="display text-4xl">Welcome back</h1>
-      <p className="mt-3 text-sm text-ink-soft">Sign in to your Broadway Opticals account.</p>
+      <p className="mt-3 text-sm text-ink-soft">Sign in to your Broadway Opticians account.</p>
       <hr className="rule-deco my-8" />
 
       <Suspense fallback={<div className="h-64" />}>

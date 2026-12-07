@@ -43,7 +43,7 @@ export async function generateMetadata({
     title: brand.name,
     description:
       brand.description?.slice(0, 160) ??
-      `${brand.name} eyewear at Broadway Opticals — fitted by our own opticians.`,
+      `${brand.name} eyewear at Broadway Opticians — fitted by our own opticians.`,
   };
 }
 

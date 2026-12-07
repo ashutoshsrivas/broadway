@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { LogoMark } from "@/components/Logo";
+import { LogoLockup } from "@/components/Logo";
 
 export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-5 text-center">
-      <LogoMark className="h-8 w-auto text-ink" />
+      <LogoLockup className="h-9 w-auto text-ink" />
       <p className="label mt-10 text-brass">Error 404</p>
       <h1 className="display mt-4 text-[clamp(2.5rem,8vw,5rem)]">
         Out of <em>focus.</em>

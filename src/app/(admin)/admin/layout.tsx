@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth, isAdmin } from "@/lib/auth";
 import { AdminNav } from "@/components/admin/AdminNav";
-import { LogoMark } from "@/components/Logo";
+import { LogoLockup } from "@/components/Logo";
 
 export const dynamic = "force-dynamic";
 
@@ -18,9 +18,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="flex min-h-screen flex-col lg:flex-row">
       <aside className="border-b border-paper/10 bg-ink text-paper lg:w-60 lg:shrink-0 lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between gap-3 px-6 py-5 lg:block">
-          <Link href="/admin" className="flex items-center gap-3">
-            <LogoMark className="h-5 w-auto text-paper" />
-            <span className="display text-base tracking-[0.08em]">BROADWAY</span>
+          <Link href="/admin" className="flex items-center">
+            <LogoLockup className="h-6 w-auto text-paper" />
           </Link>
           <p className="label mt-0 text-[0.55rem] text-brass lg:mt-2">Admin</p>
         </div>

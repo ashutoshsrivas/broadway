@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogoMark } from "@/components/Logo";
+import { LogoLockup } from "@/components/Logo";
 import { Instagram, Facebook } from "@/components/Icons";
 import { NewsletterForm } from "@/components/layout/NewsletterForm";
 import type { ShopContact } from "@/lib/contact";
@@ -36,7 +36,7 @@ export function Footer({ contact }: { contact: ShopContact }) {
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1.2fr_1fr] lg:gap-10">
           {/* ── About ── */}
           <div>
-            <LogoMark className="h-6 w-auto text-paper" />
+            <LogoLockup className="h-8 w-auto text-paper" />
             <h2 className="label mt-6 text-brass">About Us</h2>
             <div className="mt-5 max-w-sm space-y-4 text-sm leading-relaxed text-paper/65">
               {contact.about.split(/\n{2,}/).map((para, i) => (

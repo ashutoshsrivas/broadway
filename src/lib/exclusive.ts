@@ -41,7 +41,7 @@ export function exclusiveCopy(
     title: settings[SETTING_KEYS.exclusiveTitle] || "A Broadway Exclusive",
     message:
       settings[SETTING_KEYS.exclusiveMessage] ||
-      "This piece is held exclusively by Broadway Opticals. Numbers are limited and each one is fitted in store by our own opticians — talk to us before you buy and we'll make sure it's right for your face.",
+      "This piece is held exclusively by Broadway Opticians. Numbers are limited and each one is fitted in store by our own opticians — talk to us before you buy and we'll make sure it's right for your face.",
     ctaLabel: settings[SETTING_KEYS.exclusiveCtaLabel] || null,
     ctaHref: settings[SETTING_KEYS.exclusiveCtaHref] || null,
   };

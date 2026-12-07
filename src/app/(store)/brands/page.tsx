@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Our Brands",
   description:
-    "Every eyewear house Broadway Opticals carries — from Ray-Ban and Oakley to Tom Ford, Gucci and Prada. Can't see one? We can usually order it in.",
+    "Every eyewear house Broadway Opticians carries — from Ray-Ban and Oakley to Tom Ford, Gucci and Prada. Can't see one? We can usually order it in.",
 };
 
 export default async function BrandsPage() {
