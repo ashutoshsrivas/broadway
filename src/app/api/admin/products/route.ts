@@ -5,6 +5,27 @@ import { requireAdmin } from "@/lib/admin-guard";
 import { slugify } from "@/lib/utils";
 import { resolveValue } from "@/lib/attributes";
 
+/**
+ * A photograph, and the colourway it belongs to.
+ *
+ * The colourway is given as an index into this payload's own `variants` list,
+ * not as an id: when a frame is created its colourways have no ids yet, and
+ * the form that posts this has none to send. Null means the photo belongs to
+ * every colourway. A bare string is still accepted so anything posting the
+ * old shape keeps working — a photo with no colourway named is a shared one.
+ */
+const imageSchema = z.union([
+  z
+    .string()
+    .trim()
+    .min(1)
+    .transform((url) => ({ url, variantIndex: null as number | null })),
+  z.object({
+    url: z.string().trim().min(1),
+    variantIndex: z.number().int().min(0).nullable().default(null),
+  }),
+]);
+
 const variantSchema = z.object({
   id: z.string().optional(),
   // Blank is fine — one is generated below. Requiring it here was why a
@@ -40,9 +61,25 @@ export const productSchema = z.object({
   isLimitedEdition: z.boolean().optional(),
   isBoExclusive: z.boolean().optional(),
   isPreviewOnly: z.boolean().optional(),
-  images: z.array(z.string().trim().min(1)).max(8),
+  images: z.array(imageSchema).max(8),
   variants: z.array(variantSchema).min(1, "Add at least one colour"),
 });
+
+/**
+ * The colourway id a photo's index points at.
+ *
+ * An index with no colourway behind it — the row was deleted in the same save
+ * that the photo was tagged — makes the photo a shared one rather than an
+ * error. Losing the tag is recoverable in one click; refusing the whole save
+ * and dropping the editor's other work is not.
+ */
+export function resolveVariantId(
+  variantIndex: number | null,
+  variantIds: string[]
+): string | null {
+  if (variantIndex === null) return null;
+  return variantIds[variantIndex] ?? null;
+}
 
 /**
  * A readable SKU from the product and colour, for when none is given.
@@ -104,30 +141,58 @@ export async function POST(req: NextRequest) {
   ]);
 
   try {
-    const product = await db.product.create({
-      data: {
-        ...fields,
-        gender: gender ?? "Unisex",
-        shape,
-        material,
-        size,
-        countryOfOrigin: origin,
-        description: fields.description || null,
-        brandId: fields.brandId || null,
-        slug: await uniqueSlug(fields.name),
-        images: { create: images.map((url, i) => ({ url, sortOrder: i })) },
-        variants: {
-          create: variants.map((v, i) => ({
+    const slug = await uniqueSlug(fields.name);
+
+    const product = await db.$transaction(async (tx) => {
+      const created = await tx.product.create({
+        data: {
+          ...fields,
+          gender: gender ?? "Unisex",
+          shape,
+          material,
+          size,
+          countryOfOrigin: origin,
+          description: fields.description || null,
+          brandId: fields.brandId || null,
+          slug,
+        },
+      });
+
+      // Written one at a time, in the order they were sent, so each index in
+      // the payload can be matched to the id the database just handed back.
+      // A nested create returns the rows in no particular order, and the
+      // photos below need to know exactly which colourway is which.
+      const variantIds: string[] = [];
+      for (const [i, v] of variants.entries()) {
+        const row = await tx.productVariant.create({
+          data: {
+            productId: created.id,
             sku: v.sku?.trim() || skuFor(fields.name, v.colorName, i),
             colorName: v.colorName,
             colorCode: v.colorCode || null,
             colorHex: v.colorHex || null,
             priceOverride: v.priceOverride ?? null,
             stock: v.stock,
+          },
+          select: { id: true },
+        });
+        variantIds.push(row.id);
+      }
+
+      if (images.length) {
+        await tx.productImage.createMany({
+          data: images.map((image, i) => ({
+            productId: created.id,
+            url: image.url,
+            sortOrder: i,
+            variantId: resolveVariantId(image.variantIndex, variantIds),
           })),
-        },
-      },
+        });
+      }
+
+      return created;
     });
+
     return NextResponse.json({ product }, { status: 201 });
   } catch (err) {
     if (typeof err === "object" && err !== null && (err as { code?: string }).code === "P2002") {

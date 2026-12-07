@@ -12,6 +12,10 @@ const STATUSES = ["DRAFT", "ACTIVE", "ARCHIVED"];
 
 type VariantDraft = {
   id?: string;
+  /** Stable while the form is open, so a photo can point at a colourway that
+      the database has never seen. An existing colourway uses its own id; a
+      freshly added row gets a thrown-away one. Never sent to the server. */
+  key: string;
   sku: string;
   colorName: string;
   colorCode: string;
@@ -41,8 +45,15 @@ export type ProductFormValues = {
   isLimitedEdition: boolean;
   isBoExclusive: boolean;
   isPreviewOnly: boolean;
-  images: string[];
+  images: ImageDraft[];
   variants: VariantDraft[];
+};
+
+/** A photograph and the colourway it shows, by that colourway's form key.
+    Null is a photo every colourway shows. */
+export type ImageDraft = {
+  url: string;
+  variantKey: string | null;
 };
 
 export const BLANK_PRODUCT: ProductFormValues = {
@@ -66,8 +77,13 @@ export const BLANK_PRODUCT: ProductFormValues = {
   isBoExclusive: false,
   isPreviewOnly: false,
   images: [],
-  variants: [{ sku: "", colorName: "", colorCode: "", colorHex: "#2A1F17", priceOverride: "", stock: "1" }],
+  variants: [blankVariant("first")],
 };
+
+/** A colourway row with nothing filled in. */
+function blankVariant(key: string): VariantDraft {
+  return { key, sku: "", colorName: "", colorCode: "", colorHex: "#2A1F17", priceOverride: "", stock: "1" };
+}
 
 export function ProductForm({
   initial,
@@ -86,6 +102,12 @@ export function ProductForm({
 
   const set = <K extends keyof ProductFormValues>(key: K, value: ProductFormValues[K]) =>
     setValues((prev) => ({ ...prev, [key]: value }));
+
+  const setImage = (index: number, patch: Partial<ImageDraft>) =>
+    setValues((prev) => ({
+      ...prev,
+      images: prev.images.map((image, i) => (i === index ? { ...image, ...patch } : image)),
+    }));
 
   const setVariant = (index: number, patch: Partial<VariantDraft>) =>
     setValues((prev) => ({
@@ -108,7 +130,12 @@ export function ProductForm({
         toast.error(data.error ?? `Could not upload ${file.name}`);
         continue;
       }
-      setValues((prev) => ({ ...prev, images: [...prev.images, data.url] }));
+      // A new photo starts shared. Tagging it to one colourway is a decision
+      // the shop makes deliberately, not a default it has to undo.
+      setValues((prev) => ({
+        ...prev,
+        images: [...prev.images, { url: data.url, variantKey: null }],
+      }));
     }
 
     setUploading(false);
@@ -141,7 +168,18 @@ export function ProductForm({
       isLimitedEdition: values.isLimitedEdition,
       isBoExclusive: values.isBoExclusive,
       isPreviewOnly: values.isPreviewOnly,
-      images: values.images,
+      // The server knows colourways by position, not by this form's keys — it
+      // has no ids to give for rows it hasn't written yet. A photo pointing at
+      // a colourway that has since been removed becomes a shared one.
+      images: values.images.map((image) => ({
+        url: image.url,
+        variantIndex: image.variantKey
+          ? (() => {
+              const at = values.variants.findIndex((v) => v.key === image.variantKey);
+              return at === -1 ? null : at;
+            })()
+          : null,
+      })),
       variants: values.variants.map((v) => ({
         id: v.id,
         sku: v.sku.trim(),
@@ -351,51 +389,87 @@ export function ProductForm({
       </Section>
 
       {/* ── Images ── */}
-      <Section title="Images" note="The header image is what shows on the shop grid and at the top of the product page. Hover any other image to promote it.">
+      <Section
+        title="Images"
+        note="The header image is what shows on the shop grid and at the top of the product page. Hover any other image to promote it. Under each one, say which colourway it shows — leave it on All colours for shots that suit every frame, like the case or the hinge."
+      >
         {values.images.length > 0 && (
           <ul className="mb-5 grid grid-cols-3 gap-3 sm:grid-cols-5">
-            {values.images.map((url, i) => (
-              <li
-                key={url}
-                className={`group relative aspect-square overflow-hidden bg-paper-sunk ${
-                  i === 0 ? "ring-2 ring-brass" : ""
-                }`}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={url} alt="" className="h-full w-full object-cover" />
-
-                {i === 0 ? (
-                  <span className="label absolute left-1.5 top-1.5 bg-brass px-2 py-1 text-[0.5rem] text-ink">
-                    Header
-                  </span>
-                ) : (
-                  // The header is simply the first image, so choosing one is
-                  // moving it to the front — the storefront needs no extra
-                  // field to read, and the order stays the single source.
-                  <button
-                    type="button"
-                    onClick={() =>
-                      set("images", [url, ...values.images.filter((_, index) => index !== i)])
-                    }
-                    title="Use as header image"
-                    className="label absolute inset-x-1.5 bottom-1.5 bg-ink/85 py-1.5 text-[0.5rem] text-paper opacity-0 transition-opacity group-hover:opacity-100"
+            {values.images.map((image, i) => {
+              const tagged = values.variants.find((v) => v.key === image.variantKey);
+              return (
+                <li key={`${image.url}-${i}`}>
+                  <div
+                    className={`group relative aspect-square overflow-hidden bg-paper-sunk ${
+                      i === 0 ? "ring-2 ring-brass" : ""
+                    }`}
                   >
-                    Set as header
-                  </button>
-                )}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={image.url} alt="" className="h-full w-full object-cover" />
 
-                <button
-                  type="button"
-                  onClick={() =>
-                    set("images", values.images.filter((_, index) => index !== i))
-                  }
-                  className="absolute right-1.5 top-1.5 bg-ink/80 p-1.5 text-paper opacity-0 transition-opacity group-hover:opacity-100"
-                  aria-label="Remove image"
-                >
-                  <X className="h-3 w-3" strokeWidth={2} />
-                </button>
-              </li>
-            ))}
+                    {i === 0 ? (
+                      <span className="label absolute left-1.5 top-1.5 bg-brass px-2 py-1 text-[0.5rem] text-ink">
+                        Header
+                      </span>
+                    ) : (
+                      // The header is simply the first image, so choosing one is
+                      // moving it to the front — the storefront needs no extra
+                      // field to read, and the order stays the single source.
+                      <button
+                        type="button"
+                        onClick={() =>
+                          set("images", [image, ...values.images.filter((_, index) => index !== i)])
+                        }
+                        title="Use as header image"
+                        className="label absolute inset-x-1.5 bottom-1.5 bg-ink/85 py-1.5 text-[0.5rem] text-paper opacity-0 transition-opacity group-hover:opacity-100"
+                      >
+                        Set as header
+                      </button>
+                    )}
+
+                    {/* The swatch of the colourway this photo is tagged to, so
+                        a wrongly sorted shot is visible without opening the
+                        dropdown. */}
+                    {tagged && (
+                      <span
+                        aria-hidden="true"
+                        title={tagged.colorName || "Colourway"}
+                        className="absolute right-1.5 bottom-1.5 h-3.5 w-3.5 rounded-full border border-paper shadow-[0_0_0_1px_rgba(42,31,23,0.35)]"
+                        style={{ backgroundColor: tagged.colorHex }}
+                      />
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        set("images", values.images.filter((_, index) => index !== i))
+                      }
+                      className="absolute right-1.5 top-1.5 bg-ink/80 p-1.5 text-paper opacity-0 transition-opacity group-hover:opacity-100"
+                      aria-label="Remove image"
+                    >
+                      <X className="h-3 w-3" strokeWidth={2} />
+                    </button>
+                  </div>
+
+                  {/* A photo tagged to a colourway that has since been removed
+                      falls back to All colours here, which is what the save
+                      will do with it anyway. */}
+                  <select
+                    value={tagged ? tagged.key : ""}
+                    onChange={(e) => setImage(i, { variantKey: e.target.value || null })}
+                    aria-label={`Colourway shown in image ${i + 1}`}
+                    className="field-box mt-1.5 w-full truncate px-2 py-1 text-[0.7rem]"
+                  >
+                    <option value="">All colours</option>
+                    {values.variants.map((variant, n) => (
+                      <option key={variant.key} value={variant.key}>
+                        {variant.colorName.trim() || `Colourway ${n + 1}`}
+                      </option>
+                    ))}
+                  </select>
+                </li>
+              );
+            })}
           </ul>
         )}
 
@@ -419,7 +493,7 @@ export function ProductForm({
       >
         <ul className="space-y-4">
           {values.variants.map((variant, i) => (
-            <li key={i} className="border border-line bg-paper p-5">
+            <li key={variant.key} className="border border-line bg-paper p-5">
               <div className="grid gap-4 sm:grid-cols-[1fr_1fr_1fr_auto_1fr_1fr_auto] sm:items-end">
                 <Label text="SKU" hint="Generated if blank">
                   <input
@@ -515,7 +589,7 @@ export function ProductForm({
           onClick={() =>
             set("variants", [
               ...values.variants,
-              { sku: "", colorName: "", colorCode: "", colorHex: "#2A1F17", priceOverride: "", stock: "1" },
+              blankVariant(crypto.randomUUID()),
             ])
           }
           className="label mt-4 flex items-center gap-2 text-brass"

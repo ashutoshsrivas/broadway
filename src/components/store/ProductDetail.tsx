@@ -8,6 +8,7 @@ import { useCartStore } from "@/lib/store";
 import { formatPrice, discountPct, titleCase } from "@/lib/utils";
 import { productEnquiryLink } from "@/lib/whatsapp";
 import { isPriceHidden } from "@/lib/product-status";
+import { imagesForVariant } from "@/lib/variant-images";
 import { Collapsible } from "@/components/store/Collapsible";
 import type { ProductBlock } from "@/lib/product-copy";
 
@@ -53,7 +54,7 @@ type Product = {
   isPreviewOnly?: boolean | null;
   category: { name: string; gstPercent?: number | null; isBoExclusive?: boolean | null };
   brand: { name: string; slug?: string; description?: string | null; isStoreExclusive?: boolean | null } | null;
-  images: { url: string; alt: string | null }[];
+  images: { url: string; alt: string | null; variantId?: string | null }[];
   variants: Variant[];
 };
 
@@ -121,6 +122,11 @@ export function ProductDetail({
     whatsappNumber
   );
   const [activeImage, setActiveImage] = useState(0);
+  // The photos of the colourway on show. Picking a swatch sends activeImage
+  // back to 0 (see the swatch buttons), but a stale index is still clamped
+  // here rather than left to render a blank square.
+  const gallery = imagesForVariant(product.images, variant?.id);
+  const shown = gallery[activeImage] ?? gallery[0];
   // The phone bar appears once the real buy row has scrolled past. Driven by
   // an observer rather than a scroll handler so it costs nothing while the
   // button is on screen, which is most of the time.
@@ -176,7 +182,7 @@ export function ProductDetail({
         colorName: variant.colorName,
         price,
         mrp: product.mrp,
-        imageUrl: product.images[0]?.url ?? null,
+        imageUrl: gallery[0]?.url ?? null,
         stock: variant.stock,
       },
       quantity
@@ -190,11 +196,11 @@ export function ProductDetail({
       {/* ── Gallery ── */}
       <div className="lg:sticky lg:top-[124px] lg:self-start">
         <div className="relative aspect-[4/5] overflow-hidden bg-paper-sunk">
-          {product.images[activeImage] ? (
+          {shown ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={product.images[activeImage].url}
-              alt={product.images[activeImage].alt ?? product.name}
+              src={shown.url}
+              alt={shown.alt ?? `${product.name}${variant ? ` — ${variant.colorName}` : ""}`}
               className="h-full w-full object-cover"
             />
           ) : (
@@ -210,15 +216,16 @@ export function ProductDetail({
           )}
         </div>
 
-        {product.images.length > 1 && (
+        {gallery.length > 1 && (
           <ul className="mt-3 grid grid-cols-5 gap-3">
-            {product.images.map((image, i) => (
+            {gallery.map((image, i) => (
               <li key={image.url}>
                 <button
                   onClick={() => setActiveImage(i)}
-                  aria-label={`View image ${i + 1}`}
+                  aria-label={`View image ${i + 1} of ${gallery.length}`}
+                  aria-current={image === shown}
                   className={`block aspect-square w-full overflow-hidden border bg-paper-sunk transition-colors ${
-                    i === activeImage ? "border-brass" : "border-transparent hover:border-line"
+                    image === shown ? "border-brass" : "border-transparent hover:border-line"
                   }`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -303,8 +310,12 @@ export function ProductDetail({
                       onClick={() => {
                         setVariant(option);
                         setQuantity(1);
+                        // This colourway has its own photographs, and the
+                        // index into the old list means nothing in the new one.
+                        setActiveImage(0);
                       }}
                       title={soldOut ? `${option.colorName} — sold out` : option.colorName}
+                      aria-label={soldOut ? `${option.colorName} — sold out` : option.colorName}
                       aria-pressed={selected}
                       className={`relative flex h-11 w-11 items-center justify-center border transition-colors ${
                         selected ? "border-ink" : "border-line hover:border-ink-muted"

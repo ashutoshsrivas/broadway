@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatPrice, discountPct } from "@/lib/utils";
 import { isExclusive } from "@/lib/exclusive";
 import { isNew, isSoldOut, isPriceHidden } from "@/lib/product-status";
+import { imagesForVariant } from "@/lib/variant-images";
 import type { ProductCardData } from "@/lib/catalog";
 
 /**
@@ -37,7 +38,10 @@ export function ProductCard({
   // frame's own state when the tile is the frame.
   const soldOut = variant ? variant.stock <= 0 : isSoldOut(product);
   const priceHidden = priceHiddenEarly;
-  const [primary, secondary] = product.images;
+  // A colourway tile shows that colourway's own photographs. Before photos
+  // could be tagged, a Gunmetal tile showed whatever the frame's first photo
+  // happened to be — usually the gold one.
+  const [primary, secondary] = imagesForVariant(product.images, variant?.id);
   // Swatches are a way of saying "this comes in others". On a colourway tile
   // there are no others to point at — it *is* one of them.
   const colours = variant ? [] : product.variants.filter((v) => v.colorHex).slice(0, 4);

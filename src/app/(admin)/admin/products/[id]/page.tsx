@@ -51,9 +51,15 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           isLimitedEdition: product.isLimitedEdition,
           isBoExclusive: product.isBoExclusive,
           isPreviewOnly: product.isPreviewOnly,
-          images: product.images.map((image) => image.url),
+          // A saved colourway's form key is its own id, so the photos tagged
+          // to it line up without a lookup table.
+          images: product.images.map((image) => ({
+            url: image.url,
+            variantKey: image.variantId,
+          })),
           variants: product.variants.map((variant) => ({
             id: variant.id,
+            key: variant.id,
             sku: variant.sku,
             colorName: variant.colorName,
             colorCode: variant.colorCode ?? "",

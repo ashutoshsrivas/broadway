@@ -41,7 +41,14 @@ export const productCardSelect = {
   soldOutAt: true,
   brand: { select: { name: true, slug: true, isStoreExclusive: true } },
   category: { select: { name: true, slug: true, isBoExclusive: true } },
-  images: { orderBy: { sortOrder: "asc" }, take: 2, select: { url: true, alt: true } },
+  // Eight is the admin's own cap on photos per frame, so this is the whole
+  // list. The tile needs more than the first two because a colourway tile
+  // shows that colourway's photos, which may sit anywhere in the order.
+  images: {
+    orderBy: { sortOrder: "asc" },
+    take: 8,
+    select: { url: true, alt: true, variantId: true },
+  },
   variants: {
     orderBy: { createdAt: "asc" },
     select: {

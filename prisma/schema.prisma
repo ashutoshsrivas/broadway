@@ -292,7 +292,20 @@ model ProductImage {
   alt       String?
   sortOrder Int     @default(0)
 
+  /// The colourway this photo shows, or null for a photo that belongs to all
+  /// of them -- the case, the hinge, the lens etching. A colourway's gallery
+  /// is its own photos followed by the shared ones, so a shop can tag only
+  /// the frames that actually differ and leave the rest alone.
+  ///
+  /// Untagged is the resting state: a frame nobody has sorted yet has every
+  /// photo shared, so every colourway shows the whole set, exactly as before
+  /// this field existed. Removing a colourway sets this back to null rather
+  /// than deleting the photograph.
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
   @@index([productId])
+  @@index([variantId])
 }
 
 /// One row per colourway. Stock lives here, never on Product — a frame is
@@ -312,6 +325,9 @@ model ProductVariant {
   /// Overrides Product.price for this colourway only. Null = use the product price.
   priceOverride Float?
   stock         Int     @default(0)
+
+  /// Photos tagged to this colourway. See ProductImage.variantId.
+  images ProductImage[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
