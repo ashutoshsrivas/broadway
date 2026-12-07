@@ -37,6 +37,7 @@ export type BrandRow = {
   showInNewArrivals: boolean;
   showInBrandStrip: boolean;
   isStoreExclusive: boolean;
+  isListed: boolean;
   accentHex: string | null;
   showInLogoRow: boolean;
   showInMenuTop: boolean;
@@ -267,6 +268,12 @@ export function BrandManager({ initial }: { initial: BrandRow[] }) {
             </div>
 
             <div className="mt-4 space-y-2.5 border-t border-line pt-4">
+              <Toggle
+                label="List in Shop by Brand"
+                hint="Off keeps the house and its frames, just unlisted"
+                checked={brand.isListed}
+                onChange={(v) => void patch(brand.id, { isListed: v })}
+              />
               <Toggle
                 label="Brand strip"
                 hint={!brand.tileUrl ? "Needs a strip photo" : undefined}

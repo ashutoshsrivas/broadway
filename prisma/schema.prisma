@@ -187,6 +187,14 @@ model Brand {
   showInMenuTop     Boolean @default(false)
   /// Listed under "Exclusive luxury" in those same menus — three or four.
   showInMenuLuxury  Boolean @default(false)
+  /// Whether the house appears in the A–Z on Shop by Brand.
+  ///
+  /// Off is not deletion: the house keeps its products, its page and every
+  /// link already pointing at it, and simply stops being listed. That is what
+  /// the shop wants for a name it has stopped carrying but does not want to
+  /// lose, and it is the safe answer to "take this one off the list" — a
+  /// delete would take the frames with it.
+  isListed          Boolean @default(true)
   /// Backdrop colour for the brand — used behind the logo on the brand page
   /// when there is no poster, and behind a homepage brand block. Hex, with
   /// the hash ("#8B1D24"). Null falls back to the house cream.

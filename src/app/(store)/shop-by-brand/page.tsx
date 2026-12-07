@@ -22,6 +22,7 @@ export default async function ShopByBrandPage() {
   // No settings needed any more: the enquiry moved onto each house's own
   // page, which is where the WhatsApp number is read.
   const brands = await db.brand.findMany({
+    where: { isListed: true },
     orderBy: { name: "asc" },
     select: {
       id: true,

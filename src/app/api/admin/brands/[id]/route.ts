@@ -13,6 +13,7 @@ const schema = z.object({
   showInNewArrivals: z.boolean().optional(),
   showInBrandStrip: z.boolean().optional(),
   isStoreExclusive: z.boolean().optional(),
+  isListed: z.boolean().optional(),
   posterHasLogo: z.boolean().optional(),
   isPremium: z.boolean().optional(),
   story: z.string().trim().max(8000).nullable().optional(),
