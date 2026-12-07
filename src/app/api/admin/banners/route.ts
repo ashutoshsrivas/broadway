@@ -27,6 +27,10 @@ export const bannerSchema = z.object({
   // long enough that most visitors will have scrolled past regardless.
   durationMs: z.number().int().min(1000).max(30000).default(5000),
 
+  // Which band of the picture survives when the hero crops it to the screen:
+  // 0 holds the top edge, 100 the bottom.
+  focusY: z.number().int().min(0).max(100).default(40),
+
   // Finished artwork carries its own headline and wordmark. When this is set
   // the storefront adds none of its own: no caption, no ink veil, no corner
   // initial, and the picture is shown whole rather than cropped to fill.

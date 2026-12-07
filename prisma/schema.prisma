@@ -352,6 +352,13 @@ model Banner {
   /// picked the photo knows which.
   overlay Int @default(35)
 
+  /// Which band of the picture to keep when the hero has to crop it to fit
+  /// the screen. 0 holds the top edge, 100 the bottom, 50 the middle. It
+  /// matters because these layouts put the wording wherever the designer
+  /// liked: Miu Miu's sits in the top eighth, Maybach's in the lower third,
+  /// and one setting cannot serve both.
+  focusY Int @default(40)
+
   /// The artwork already carries its own headline and wordmark, so the
   /// storefront adds none of its own: no caption, no veil, no watermark
   /// initial. A finished banner from a house is a finished banner — cream

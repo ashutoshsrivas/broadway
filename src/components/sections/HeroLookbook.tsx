@@ -13,6 +13,9 @@ export type LookbookSlide = {
   posterUrl: string | null;
   /** The artwork carries its own words, so the storefront adds none. */
   artworkOnly?: boolean;
+  /** Which band of the picture to keep when it is cropped to the screen:
+   *  0 holds the top edge, 100 the bottom. */
+  focusY?: number | null;
   kicker: string | null;
   heading: string | null;
   indexLabel: string | null;
@@ -201,10 +204,13 @@ export function HeroLookbook({
             // and a picture that crept upward as you scrolled would read as
             // a fault. The fallbacks are the measured resting heights, for
             // the first paint before the header has published anything.
-            "pt-[var(--header-h-rest,6.5rem)] lg:pt-[var(--header-h-rest,8.75rem)]"
+            "h-[calc(100svh-var(--marquee-h,0px))] pt-[var(--header-h-rest,6.5rem)] lg:pt-[var(--header-h-rest,8.75rem)]"
           : "min-h-[calc(100svh-var(--marquee-h,0px))]"
       }`}
-      style={{ ["--slide-ms" as string]: `${duration}ms` }}
+      style={{
+        ["--slide-ms" as string]: `${duration}ms`,
+        ["--focus-y" as string]: `${current.focusY ?? 40}%`,
+      }}
       aria-roledescription="carousel"
       aria-label="The lookbook"
     >
@@ -222,15 +228,8 @@ export function HeroLookbook({
           else it is the ground the whole section is built on, and the
           wrapper steps out of the way (`contents`) so the positioning below
           still resolves against the section. */}
-      <div className={artwork ? "relative w-full" : "contents"}>
-      <div
-        className={`lookbook-tilt z-0 overflow-hidden ${
-          artwork
-            ? "relative aspect-[9/16] w-full sm:aspect-[4/5] lg:aspect-[16/9]"
-            : "absolute inset-0"
-        }`}
-        aria-hidden="true"
-      >
+      <div className={artwork ? "relative min-h-0 w-full flex-1" : "contents"}>
+      <div className="lookbook-tilt absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
         {current.mediaType === "VIDEO" ? (
           <video
             ref={videoRef}
@@ -395,7 +394,7 @@ export function HeroLookbook({
           the other. The rule under the active house is still the clock. */}
       <div
         className={`relative z-10 mx-auto w-full max-w-[1500px] px-5 pb-7 lg:px-10 lg:pb-10 ${
-          artwork ? "pt-4 lg:pt-6" : ""
+          artwork ? "shrink-0 pt-4 lg:pt-6" : ""
         }`}
       >
         <div className="flex items-end gap-5 border-t border-paper/15 pt-4 lg:gap-8 lg:pt-5">

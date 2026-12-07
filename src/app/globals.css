@@ -817,6 +817,14 @@ input[type="number"] {
   transition: none;
 }
 
+/* The picture is cropped to whatever the screen has left, so which band of
+   it survives has to be the slide's own choice: Miu Miu puts its wording in
+   the top eighth and Maybach in the lower third, and no single rule serves
+   both. Set per slide in the admin panel; 40% is a sensible middle. */
+.lookbook-artwork .lookbook-tilt img {
+  object-position: 50% var(--focus-y, 40%);
+}
+
 @keyframes lens-focus {
   from {
     filter: blur(16px) saturate(0.55);

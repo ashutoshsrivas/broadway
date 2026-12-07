@@ -21,6 +21,7 @@ type Banner = {
   ctaHref: string | null;
   align: "LEFT" | "CENTRE" | "RIGHT";
   overlay: number;
+  focusY: number;
   artworkOnly: boolean;
   durationMs: number;
   sortOrder: number;
@@ -43,6 +44,7 @@ type Draft = {
   ctaHref: string;
   align: Banner["align"];
   overlay: number;
+  focusY: number;
   artworkOnly: boolean;
   durationMs: number;
 };
@@ -61,6 +63,7 @@ const BLANK: Draft = {
   ctaHref: "",
   align: "LEFT",
   overlay: 35,
+  focusY: 40,
   artworkOnly: false,
   durationMs: 5000,
 };
@@ -286,6 +289,33 @@ export function BannerManager({ initial }: { initial: Banner[] }) {
                           Artwork carries its own words
                         </span>
                       </label>
+
+                      {/* Only an artwork slide is ever shown whole-and-then-
+                          cropped; a photographic slide is cropped to the
+                          screen regardless and has nothing to protect. */}
+                      {banner.artworkOnly && (
+                        <label className="block">
+                          <span
+                            className="label text-[0.55rem] text-ink-muted"
+                            title="0 holds the top of the picture, 100 the bottom."
+                          >
+                            Keep in view %
+                          </span>
+                          <NumberField
+                            value={String(banner.focusY)}
+                            decimals={false}
+                            min={0}
+                            max={100}
+                            onCommit={(val) => {
+                              const n = Number(val);
+                              if (Number.isFinite(n) && n !== banner.focusY) {
+                                void patch(banner.id, { focusY: n });
+                              }
+                            }}
+                            className="field-box mt-1 w-20"
+                          />
+                        </label>
+                      )}
                     </div>
                   )}
                 </div>
@@ -516,6 +546,26 @@ function NewBanner({
                   </span>
                 </span>
               </label>
+
+              {v.artworkOnly && (
+                <label className="mt-4 block">
+                  <span className="label text-ink-muted">Keep in view — {v.focusY}%</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={5}
+                    value={v.focusY}
+                    onChange={(e) => set("focusY", Number(e.target.value))}
+                    className="mt-2 w-full accent-[#2A1F17]"
+                  />
+                  <span className="mt-2 block text-[11px] leading-tight text-ink-muted">
+                    The banner is cropped to fill the screen. This is the part held in view:
+                    0 keeps the top of the picture, 100 the bottom. Set it to wherever the
+                    wording sits.
+                  </span>
+                </label>
+              )}
             </>
           )}
 

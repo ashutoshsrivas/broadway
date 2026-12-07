@@ -54,7 +54,7 @@ export default async function HomePage() {
         id: true, mediaUrl: true, mediaUrlMobile: true, mediaType: true, posterUrl: true,
         eyebrow: true, kicker: true, heading: true, indexLabel: true,
         subheading: true, ctaLabel: true, ctaHref: true, align: true,
-        overlay: true, durationMs: true, artworkOnly: true,
+        overlay: true, durationMs: true, artworkOnly: true, focusY: true,
       },
     }),
     db.product.findMany({
