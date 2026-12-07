@@ -7,8 +7,12 @@ import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 export type LookbookSlide = {
   id: string;
   mediaUrl: string;
+  /** The 9:16 crop, used below the desktop breakpoint. Null = use mediaUrl. */
+  mediaUrlMobile?: string | null;
   mediaType: "IMAGE" | "VIDEO";
   posterUrl: string | null;
+  /** The artwork carries its own words, so the storefront adds none. */
+  artworkOnly?: boolean;
   kicker: string | null;
   heading: string | null;
   indexLabel: string | null;
@@ -175,12 +179,31 @@ export function HeroLookbook({
   /** Where each line of copy comes in, in sequence. */
   const delay = (ms: number) => ({ ["--rise-delay" as string]: `${ms}ms` });
 
+  // A deck of finished artwork behaves differently from a deck of
+  // photographs: the words are already in the picture, so the storefront adds
+  // none, and the picture is shown whole rather than cropped to the screen.
+  // Decided by the deck, not by the slide — a height that changed between
+  // slides would make the page jump every few seconds, and a veil that came
+  // and went would look like a fault.
+  const artwork = slides.some((s) => s.artworkOnly);
+
   return (
     <section
       ref={sectionRef}
       className={`relative isolate flex w-full flex-col overflow-hidden bg-ink text-paper ${
         paused ? "lookbook-paused" : ""
-      } min-h-[calc(100svh-var(--marquee-h,0px))]`}
+      } ${artwork ? "lookbook-artwork" : ""} ${
+        artwork
+          ? // Room at the top for the chrome to sit on ink rather than on the
+            // artwork: the header is cream type, and half of these layouts
+            // have a white ground. --header-h-rest rather than --header-h
+            // because the latter shrinks when the header tightens on scroll,
+            // and a picture that crept upward as you scrolled would read as
+            // a fault. The fallbacks are the measured resting heights, for
+            // the first paint before the header has published anything.
+            "pt-[var(--header-h-rest,6.5rem)] lg:pt-[var(--header-h-rest,8.75rem)]"
+          : "min-h-[calc(100svh-var(--marquee-h,0px))]"
+      }`}
       style={{ ["--slide-ms" as string]: `${duration}ms` }}
       aria-roledescription="carousel"
       aria-label="The lookbook"
@@ -194,7 +217,20 @@ export function HeroLookbook({
 
           The lens morph, the drift and the focus pull are untouched — they
           were never about where the picture sat. */}
-      <div className="lookbook-tilt absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+      {/* In artwork mode the picture is a block in the flow with a shape of
+          its own, and the chrome sits above and below it on ink. Everywhere
+          else it is the ground the whole section is built on, and the
+          wrapper steps out of the way (`contents`) so the positioning below
+          still resolves against the section. */}
+      <div className={artwork ? "relative w-full" : "contents"}>
+      <div
+        className={`lookbook-tilt z-0 overflow-hidden ${
+          artwork
+            ? "relative aspect-[9/16] w-full sm:aspect-[4/5] lg:aspect-[16/9]"
+            : "absolute inset-0"
+        }`}
+        aria-hidden="true"
+      >
         {current.mediaType === "VIDEO" ? (
           <video
             ref={videoRef}
@@ -212,22 +248,42 @@ export function HeroLookbook({
           <div className="lookbook-plate-media h-full w-full">
             <LensPlate
               src={current.mediaUrl}
+              mobileSrc={current.mediaUrlMobile}
               outgoing={outgoingPoster}
+              outgoingMobile={outgoing?.mediaUrlMobile}
               slideId={current.id}
               priority={index === 0}
             />
           </div>
         )}
 
-        {/* The shop's own dimming, set per slide in the admin panel. */}
-        <div className="absolute inset-0 bg-ink" style={{ opacity: current.overlay / 100 }} />
+        {!artwork && (
+          <>
+            {/* The shop's own dimming, set per slide in the admin panel. */}
+            <div className="absolute inset-0 bg-ink" style={{ opacity: current.overlay / 100 }} />
 
-        {/* Ground for the words. A phone reads bottom-up, because the copy
-            sits over the foot of the picture; a wide screen reads left to
-            right, because it sits in the left third and the rest of the
-            photograph should stay a photograph. */}
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/15 lg:bg-gradient-to-r lg:from-ink/90 lg:via-ink/40 lg:to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-ink/85 to-transparent" />
+            {/* Ground for the words. A phone reads bottom-up, because the copy
+                sits over the foot of the picture; a wide screen reads left to
+                right, because it sits in the left third and the rest of the
+                photograph should stay a photograph. */}
+            <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/15 lg:bg-gradient-to-r lg:from-ink/90 lg:via-ink/40 lg:to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-ink/85 to-transparent" />
+          </>
+        )}
+
+      </div>
+
+      {/* Over finished artwork there is no call-to-action button to press,
+          because there is no caption to put one in — so the picture itself
+          is the link. It covers the picture and nothing else, which is why
+          the wrapper above exists. */}
+      {artwork && current.ctaHref && (
+        <Link
+          href={current.ctaHref}
+          aria-label={current.ctaLabel || current.heading || "View this collection"}
+          className="absolute inset-0 z-[5]"
+        />
+      )}
       </div>
 
       {/* ── The initial, in the corner ──
@@ -237,7 +293,9 @@ export function HeroLookbook({
           the picture under the cursor, which is what gives the corner depth. */}
       <span
         aria-hidden="true"
-        className="lookbook-tilt-mark pointer-events-none absolute -right-[0.07em] -top-[0.22em] z-0 hidden select-none font-display leading-none lg:block"
+        className={`lookbook-tilt-mark pointer-events-none absolute -right-[0.07em] -top-[0.22em] z-0 hidden select-none font-display leading-none ${
+          artwork ? "" : "lg:block"
+        }`}
         style={{ fontSize: "clamp(9rem, 17vw, 19rem)" }}
       >
         <span key={`mark-${current.id}`} className="lookbook-mark block text-paper">
@@ -247,10 +305,16 @@ export function HeroLookbook({
 
       {/* ── The copy ──
           Held to the left third on a wide screen and set small, so the
-          banner behind it is the thing being looked at. */}
+          banner behind it is the thing being looked at. Absent entirely over
+          finished artwork, where every word is already in the picture. */}
+      {!artwork && (
       <div className="relative z-10 mx-auto flex w-full max-w-[1500px] flex-1 flex-col justify-end px-5 pb-5 pt-[calc(var(--header-h,5rem)+1.5rem)] lg:px-10 lg:pb-8 lg:pt-[calc(var(--header-h,7rem)+2rem)]">
-        {/* ── Copy ── */}
-        <div className="relative min-w-0 lg:max-w-[46ch]">
+        {/* ── Copy ──
+            Hidden entirely over finished artwork: the headline and the
+            wordmark are already in the picture, and a second set in the
+            shop's own type would collide with them. The whole slide is still
+            a link where the banner names one — see the overlay below. */}
+        <div className={`relative min-w-0 lg:max-w-[46ch] ${artwork ? "hidden" : ""}`}>
           {/* The counter has moved up here, beside the kicker, where it reads
               as the folio of a printed page instead of as a slider's score. */}
           <div className="flex items-baseline gap-4">
@@ -322,13 +386,18 @@ export function HeroLookbook({
           )}
         </div>
       </div>
+      )}
 
       {/* ── The contents rail ──
           What used to be a column down the right edge now runs along the foot
           of the page, where a contents list belongs: the houses in order, the
           controls at one end, and what is coming next as a plate of its own at
           the other. The rule under the active house is still the clock. */}
-      <div className="relative z-10 mx-auto w-full max-w-[1500px] px-5 pb-7 lg:px-10 lg:pb-10">
+      <div
+        className={`relative z-10 mx-auto w-full max-w-[1500px] px-5 pb-7 lg:px-10 lg:pb-10 ${
+          artwork ? "pt-4 lg:pt-6" : ""
+        }`}
+      >
         <div className="flex items-end gap-5 border-t border-paper/15 pt-4 lg:gap-8 lg:pt-5">
           {/* Controls, at the head of the rail. */}
           <div className="flex shrink-0 items-center gap-0.5">
@@ -428,7 +497,9 @@ export function HeroLookbook({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   key={`peek-${nextSlide.id}`}
-                  src={nextSlide.posterUrl ?? nextSlide.mediaUrl}
+                  // A portrait thumbnail, so the phone crop is the better
+                  // source when there is one: it was composed tall.
+                  src={nextSlide.posterUrl ?? nextSlide.mediaUrlMobile ?? nextSlide.mediaUrl}
                   alt=""
                   loading="lazy"
                   className="h-full w-full object-cover opacity-60 grayscale transition-all duration-500 group-hover:scale-105 group-hover:opacity-100 group-hover:grayscale-0"
@@ -467,23 +538,27 @@ export function HeroLookbook({
  */
 function LensPlate({
   src,
+  mobileSrc,
   outgoing,
+  outgoingMobile,
   slideId,
   priority = false,
 }: {
   src: string;
+  /** The portrait crop, chosen by the browser below 1024px. */
+  mobileSrc?: string | null;
   outgoing: string | null;
+  outgoingMobile?: string | null;
   slideId: string;
   priority?: boolean;
 }) {
   return (
     <div className="relative h-full w-full overflow-hidden">
       {outgoing && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Plate
           key={`under-${outgoing}-${slideId}`}
           src={outgoing}
-          alt=""
+          mobileSrc={outgoingMobile}
           className="lookbook-recede absolute inset-0 h-full w-full object-cover"
         />
       )}
@@ -498,12 +573,11 @@ function LensPlate({
         aria-hidden="true"
         className="lookbook-lens absolute inset-0 block"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Plate
           key={`lens-l-${slideId}`}
           src={src}
-          alt=""
-          fetchPriority={priority ? "high" : "auto"}
+          mobileSrc={mobileSrc}
+          priority={priority}
           className="lookbook-push h-full w-full object-cover"
         />
       </span>
@@ -513,11 +587,10 @@ function LensPlate({
         aria-hidden="true"
         className="lookbook-lens lookbook-lens-right absolute inset-0 block"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Plate
           key={`lens-r-${slideId}`}
           src={src}
-          alt=""
+          mobileSrc={mobileSrc}
           className="lookbook-push h-full w-full object-cover"
         />
       </span>
@@ -527,5 +600,44 @@ function LensPlate({
       <span key={`ring-l-${slideId}`} aria-hidden="true" className="lookbook-ring" />
       <span key={`ring-r-${slideId}`} aria-hidden="true" className="lookbook-ring lookbook-ring-right" />
     </div>
+  );
+}
+
+/**
+ * One picture, in whichever crop fits the screen.
+ *
+ * `<picture>` rather than `srcset`, because this is art direction and not
+ * resolution: the two files are laid out separately, with the wordmark moved
+ * and the frame reshot into a portrait field. A single image scaled to both
+ * shapes would either letterbox or cut the words off. The browser picks one
+ * source and fetches only that, so the phone never pays for the wide crop.
+ *
+ * The class goes on the <img>, where the animation needs it; <picture> is a
+ * wrapper the layout never sees.
+ */
+function Plate({
+  src,
+  mobileSrc,
+  className,
+  priority = false,
+}: {
+  src: string;
+  mobileSrc?: string | null;
+  className?: string;
+  priority?: boolean;
+}) {
+  return (
+    <picture>
+      {mobileSrc && <source media="(min-width: 1024px)" srcSet={src} />}
+      {/* next/image is not used anywhere in this hero: the slides are
+          arbitrary uploads at unknown dimensions, and the optimiser would
+          re-encode finished artwork the houses supplied. */}
+      <img
+        src={mobileSrc || src}
+        alt=""
+        fetchPriority={priority ? "high" : "auto"}
+        className={className}
+      />
+    </picture>
   );
 }

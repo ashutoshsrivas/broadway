@@ -5,6 +5,11 @@ import { requireAdmin } from "@/lib/admin-guard";
 
 export const bannerSchema = z.object({
   mediaUrl: z.string().trim().min(1, "Upload an image or video"),
+  // The same picture cropped tall, for phones. Art direction rather than
+  // resizing: a 16:9 banner cropped to a phone's shape loses whichever edge
+  // the designer put the type on, so the tall crop is a separate file.
+  // Absent means "use mediaUrl at every width".
+  mediaUrlMobile: z.string().trim().max(500).nullable().optional(),
   mediaType: z.enum(["IMAGE", "VIDEO"]).default("IMAGE"),
   posterUrl: z.string().trim().max(500).nullable().optional(),
 
@@ -21,6 +26,11 @@ export const bannerSchema = z.object({
   // One second is below the point where a slide can be read at all; ten is
   // long enough that most visitors will have scrolled past regardless.
   durationMs: z.number().int().min(1000).max(30000).default(5000),
+
+  // Finished artwork carries its own headline and wordmark. When this is set
+  // the storefront adds none of its own: no caption, no ink veil, no corner
+  // initial, and the picture is shown whole rather than cropped to fill.
+  artworkOnly: z.boolean().default(false),
 
   sortOrder: z.number().int().min(0).max(999).default(0),
   isActive: z.boolean().default(true),

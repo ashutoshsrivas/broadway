@@ -796,6 +796,56 @@ input[type="number"] {
   transition: transform 650ms cubic-bezier(0.33, 1, 0.68, 1);
 }
 
+/* ── Finished artwork ──
+   A supplied banner is a composition, not a photograph to be panned across.
+   Every scale in the choreography above crops it, and these layouts put the
+   wordmark within a few per cent of the edge — the slow drift to 1.07 alone
+   takes 3.5% off each side, which is enough to eat the last letter of a
+   house's name. The pointer lean has the same problem here, because in this
+   mode the leaning element is the picture's own box rather than an oversized
+   plate behind it, so a lean would drag ink in at the edges.
+
+   So the gesture survives and the zoom does not: the lenses still open, the
+   picture still pulls from soft to sharp, and the outgoing one still drains
+   of colour underneath. Nothing moves the frame. */
+.lookbook-artwork .lookbook-plate-media {
+  animation: none;
+}
+
+.lookbook-artwork .lookbook-tilt {
+  transform: none;
+  transition: none;
+}
+
+@keyframes lens-focus {
+  from {
+    filter: blur(16px) saturate(0.55);
+  }
+  60% {
+    filter: blur(3px) saturate(0.92);
+  }
+  to {
+    filter: blur(0) saturate(1);
+  }
+}
+
+@keyframes plate-fade {
+  from {
+    filter: saturate(1) brightness(1);
+  }
+  to {
+    filter: saturate(0.25) brightness(0.72);
+  }
+}
+
+.lookbook-artwork .lookbook-push {
+  animation-name: lens-focus;
+}
+
+.lookbook-artwork .lookbook-recede {
+  animation-name: plate-fade;
+}
+
 /* Paused means paused — the clock stops with the deck. */
 .lookbook-paused .lookbook-plate-media,
 .lookbook-paused .lookbook-index-fill {
@@ -816,6 +866,18 @@ input[type="number"] {
     to {
       filter: blur(0) saturate(1);
       transform: scale(1);
+    }
+  }
+
+  @keyframes lens-focus {
+    from {
+      filter: blur(9px) saturate(0.6);
+    }
+    60% {
+      filter: blur(2px) saturate(0.94);
+    }
+    to {
+      filter: blur(0) saturate(1);
     }
   }
 
@@ -845,7 +907,10 @@ input[type="number"] {
   .lookbook-word,
   .lookbook-mark,
   .lookbook-plate-media,
-  .lookbook-index-fill {
+  .lookbook-index-fill,
+  .lookbook-artwork .lookbook-push,
+  .lookbook-artwork .lookbook-recede,
+  .lookbook-artwork .lookbook-plate-media {
     animation: none;
   }
 

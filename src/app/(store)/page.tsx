@@ -51,10 +51,10 @@ export default async function HomePage() {
       where: { isActive: true },
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
       select: {
-        id: true, mediaUrl: true, mediaType: true, posterUrl: true,
+        id: true, mediaUrl: true, mediaUrlMobile: true, mediaType: true, posterUrl: true,
         eyebrow: true, kicker: true, heading: true, indexLabel: true,
         subheading: true, ctaLabel: true, ctaHref: true, align: true,
-        overlay: true, durationMs: true,
+        overlay: true, durationMs: true, artworkOnly: true,
       },
     }),
     db.product.findMany({

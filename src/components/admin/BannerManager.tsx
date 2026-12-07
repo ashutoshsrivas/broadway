@@ -9,6 +9,7 @@ import { NumberField } from "@/components/admin/NumberField";
 type Banner = {
   id: string;
   mediaUrl: string;
+  mediaUrlMobile: string | null;
   mediaType: "IMAGE" | "VIDEO";
   posterUrl: string | null;
   eyebrow: string | null;
@@ -20,6 +21,7 @@ type Banner = {
   ctaHref: string | null;
   align: "LEFT" | "CENTRE" | "RIGHT";
   overlay: number;
+  artworkOnly: boolean;
   durationMs: number;
   sortOrder: number;
   isActive: boolean;
@@ -29,6 +31,7 @@ type Banner = {
  *  stay the full unions — `as const` would pin them to their initial value. */
 type Draft = {
   mediaUrl: string;
+  mediaUrlMobile: string;
   mediaType: Banner["mediaType"];
   posterUrl: string;
   eyebrow: string;
@@ -40,11 +43,13 @@ type Draft = {
   ctaHref: string;
   align: Banner["align"];
   overlay: number;
+  artworkOnly: boolean;
   durationMs: number;
 };
 
 const BLANK: Draft = {
   mediaUrl: "",
+  mediaUrlMobile: "",
   mediaType: "IMAGE",
   posterUrl: "",
   eyebrow: "",
@@ -56,6 +61,7 @@ const BLANK: Draft = {
   ctaHref: "",
   align: "LEFT",
   overlay: 35,
+  artworkOnly: false,
   durationMs: 5000,
 };
 
@@ -63,6 +69,25 @@ export function BannerManager({ initial }: { initial: Banner[] }) {
   const router = useRouter();
   const [banners, setBanners] = useState(initial);
   const [adding, setAdding] = useState(initial.length === 0);
+
+  // Sends one file to the image store and hands back its URL. The same
+  // endpoint the new-slide form uses; lifted up here because an existing
+  // slide needs it too, to take a phone crop after the fact.
+  const uploadFile = async (files: FileList | null): Promise<string | null> => {
+    const file = files?.[0];
+    if (!file) return null;
+
+    const body = new FormData();
+    body.append("file", file);
+    const res = await fetch("/api/upload", { method: "POST", body });
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      toast.error(data.error ?? "Upload failed.");
+      return null;
+    }
+    return data.url as string;
+  };
 
   const patch = async (id: string, data: Partial<Banner>) => {
     // Applied locally first so toggles and reordering feel instant; the server
@@ -151,7 +176,13 @@ export function BannerManager({ initial }: { initial: Banner[] }) {
                 {/* Details */}
                 <div className="min-w-0 flex-1">
                   <p className="font-display text-lg leading-snug">
-                    {banner.heading || <span className="text-ink-muted">Untitled slide</span>}
+                    {/* A slide whose words are baked into the artwork has no
+                        heading of its own, so the name in the contents rail
+                        stands in — otherwise a whole deck of them reads as
+                        "Untitled slide" five times over. */}
+                    {banner.heading || banner.indexLabel || (
+                      <span className="text-ink-muted">Untitled slide</span>
+                    )}
                   </p>
                   {banner.eyebrow && <p className="label mt-1 text-brass">{banner.eyebrow}</p>}
                   {banner.subheading && (
@@ -207,6 +238,56 @@ export function BannerManager({ initial }: { initial: Banner[] }) {
                       </select>
                     </label>
                   </div>
+
+                  {/* The two settings that decide how the picture is shown.
+                      On the row rather than only on the new-slide form,
+                      because a slide added before the shop had a phone crop
+                      should not have to be deleted and built again. */}
+                  {banner.mediaType === "IMAGE" && (
+                    <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-4">
+                      <label className="label flex cursor-pointer items-center gap-2 text-[0.55rem] text-ink-muted transition-colors hover:text-brass">
+                        <Upload className="h-3 w-3" strokeWidth={1.5} />
+                        {banner.mediaUrlMobile ? "Replace phone crop" : "Add a phone crop"}
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp,image/avif"
+                          onChange={async (e) => {
+                            const url = await uploadFile(e.target.files);
+                            e.target.value = "";
+                            if (url) {
+                              await patch(banner.id, { mediaUrlMobile: url });
+                              toast.success("Phone crop saved");
+                            }
+                          }}
+                          className="sr-only"
+                        />
+                      </label>
+
+                      {banner.mediaUrlMobile && (
+                        <button
+                          type="button"
+                          onClick={() => void patch(banner.id, { mediaUrlMobile: null })}
+                          className="label text-[0.55rem] text-ink-muted underline underline-offset-4 transition-colors hover:text-clay"
+                        >
+                          Use the wide image everywhere
+                        </button>
+                      )}
+
+                      <label className="flex cursor-pointer items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={banner.artworkOnly}
+                          onChange={(e) =>
+                            void patch(banner.id, { artworkOnly: e.target.checked })
+                          }
+                          className="h-3.5 w-3.5 accent-[#2A1F17]"
+                        />
+                        <span className="label text-[0.55rem] text-ink-muted">
+                          Artwork carries its own words
+                        </span>
+                      </label>
+                    </div>
+                  )}
                 </div>
 
                 {/* Actions */}
@@ -294,7 +375,10 @@ function NewBanner({
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setV((prev) => ({ ...prev, [key]: value }));
 
-  const upload = async (files: FileList | null, slot: "mediaUrl" | "posterUrl") => {
+  const upload = async (
+    files: FileList | null,
+    slot: "mediaUrl" | "mediaUrlMobile" | "posterUrl"
+  ) => {
     const file = files?.[0];
     if (!file) return;
 
@@ -320,6 +404,8 @@ function NewBanner({
         mediaUrl: data.url,
         mediaType: file.type.startsWith("video/") ? "VIDEO" : "IMAGE",
       }));
+    } else if (slot === "mediaUrlMobile") {
+      set("mediaUrlMobile", data.url);
     } else {
       set("posterUrl", data.url);
     }
@@ -339,6 +425,7 @@ function NewBanner({
       body: JSON.stringify({
         ...v,
         posterUrl: v.posterUrl || null,
+        mediaUrlMobile: v.mediaUrlMobile || null,
         eyebrow: v.eyebrow || null,
         kicker: v.kicker || null,
         indexLabel: v.indexLabel || null,
@@ -395,6 +482,42 @@ function NewBanner({
           <p className="mt-2 text-[11px] leading-tight text-ink-muted">
             Images up to 5 MB, video up to 64 MB. Landscape, at least 1920px wide.
           </p>
+
+          {v.mediaType === "IMAGE" && (
+            <>
+              <label className="label mt-3 flex cursor-pointer items-center justify-center gap-2.5 border border-dashed border-line py-3 text-ink-muted transition-colors hover:border-brass hover:text-brass">
+                <Upload className="h-3.5 w-3.5" strokeWidth={1.5} />
+                {v.mediaUrlMobile ? "Phone crop set — replace" : "Phone crop (optional)"}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  onChange={(e) => void upload(e.target.files, "mediaUrlMobile")}
+                  className="sr-only"
+                />
+              </label>
+              <p className="mt-2 text-[11px] leading-tight text-ink-muted">
+                Portrait, 1080&times;1920. The same banner laid out for a phone, with the wording
+                moved. Leave it empty and the wide image is used at every width.
+              </p>
+
+              <label className="mt-4 flex cursor-pointer items-start gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={v.artworkOnly}
+                  onChange={(e) => set("artworkOnly", e.target.checked)}
+                  className="mt-0.5 h-3.5 w-3.5 accent-[#2A1F17]"
+                />
+                <span className="min-w-0">
+                  <span className="label block">Artwork carries its own words</span>
+                  <span className="mt-1 block text-[11px] leading-tight text-ink-muted">
+                    For a finished banner from a house. The shop adds no caption, no veil and no
+                    watermark initial, and shows the picture whole rather than cropping it to the
+                    screen. Fill in the link below to make the banner clickable.
+                  </span>
+                </span>
+              </label>
+            </>
+          )}
 
           {v.mediaType === "VIDEO" && (
             <label className="label mt-3 flex cursor-pointer items-center justify-center gap-2.5 border border-dashed border-line py-3 text-ink-muted transition-colors hover:border-brass hover:text-brass">

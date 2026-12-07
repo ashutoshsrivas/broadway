@@ -51,7 +51,15 @@ export function Header({
 
     const publish = () => {
       const root = document.documentElement;
-      root.style.setProperty("--header-h", `${headerRef.current?.offsetHeight ?? 0}px`);
+      const height = headerRef.current?.offsetHeight ?? 0;
+      root.style.setProperty("--header-h", `${height}px`);
+
+      // The height the header has *at rest*, which is what a section sitting
+      // beneath it has to reserve. Recorded only while the page is at the
+      // top, because the header tightens once you scroll — a reserved band
+      // that shrank with it would pull the page up under the reader's thumb.
+      if (window.scrollY <= 24) root.style.setProperty("--header-h-rest", `${height}px`);
+
       root.style.setProperty("--marquee-h", `${marquee?.offsetHeight ?? 0}px`);
     };
 

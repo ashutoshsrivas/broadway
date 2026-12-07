@@ -321,12 +321,18 @@ enum BannerAlign {
 /// Managed entirely from /admin/banners — the storefront renders whatever is
 /// active, in sortOrder, so the shop can run a campaign without a deploy.
 model Banner {
-  id        String      @id @default(cuid())
-  mediaUrl  String
-  mediaType BannerMedia @default(IMAGE)
+  id             String      @id @default(cuid())
+  mediaUrl       String
+  /// The same banner cropped for a phone — 9:16 against the 16:9 above.
+  /// Art direction, not resizing: these are laid out by hand with the type
+  /// repositioned, so a single image scaled to both shapes would either
+  /// letterbox or cut the wordmark off. Null means the one image is used at
+  /// every width.
+  mediaUrlMobile String?
+  mediaType      BannerMedia @default(IMAGE)
   /// Still shown while a video loads, and the fallback if it cannot play.
   /// Also what a data-saver browser gets instead of downloading the video.
-  posterUrl String?
+  posterUrl      String?
 
   eyebrow    String?
   /// A short place or label above the name — "Berlin", "Paris", "New Delhi".
@@ -345,6 +351,13 @@ model Banner {
   /// A bright photo needs more than a moody one, and only the person who
   /// picked the photo knows which.
   overlay Int @default(35)
+
+  /// The artwork already carries its own headline and wordmark, so the
+  /// storefront adds none of its own: no caption, no veil, no watermark
+  /// initial. A finished banner from a house is a finished banner — cream
+  /// type over it would collide with the words that are already there, and
+  /// on light artwork would not be readable at all.
+  artworkOnly Boolean @default(false)
 
   /// How long this slide holds, in milliseconds, before advancing.
   durationMs Int @default(5000)
@@ -441,18 +454,18 @@ model InstagramPost {
 /// for a season or swap in Kids without a migration. The storefront lays out
 /// whatever is active in sortOrder.
 model DiscoverPanel {
-  id        String  @id @default(cuid())
-  eyebrow   String?
-  heading   String
+  id          String  @id @default(cuid())
+  eyebrow     String?
+  heading     String
   /// Video is optional: a panel is perfectly good as a still, and a shop
   /// without footage should not be left with an empty black rectangle.
-  mediaUrl  String?
+  mediaUrl    String?
   /// Shown while the video loads, and the whole panel when there is none.
   /// Required, so a panel is never blank at first paint.
-  posterUrl String
+  posterUrl   String
   /// Where clicking the panel goes, e.g. /shop?gender=Men
-  href      String
-  overlay   Int     @default(30)
+  href        String
+  overlay     Int     @default(30)
   /// Backdrop behind the photograph — the colour that shows through where a
   /// cut-out portrait does not cover the panel. Hex, with the hash.
   backdropHex String?
@@ -651,20 +664,20 @@ model Order {
   /// retried payment callback can never deduct the same order twice.
   stockDeducted Boolean @default(false)
 
-  subtotal     Float
-  shipping     Float   @default(0)
+  subtotal       Float
+  shipping       Float   @default(0)
   /// "STANDARD" or "EXPRESS", as chosen at checkout. Recorded so the shop
   /// knows which promise it made when the parcel is packed.
-  shippingMethod String @default("STANDARD")
+  shippingMethod String  @default("STANDARD")
   /// Money off the subtotal, in rupees. Always computed server-side from the
   /// configured percentage — never taken from the browser.
-  discount     Float   @default(0)
+  discount       Float   @default(0)
   /// The code that earned it, kept so the shop can see what was redeemed.
-  discountCode String?
+  discountCode   String?
   /// A gift card spent on this order, and how much of it went.
   giftCardCode   String?
   giftCardAmount Float   @default(0)
-  total        Float
+  total          Float
 
   notes String? @db.Text
 
