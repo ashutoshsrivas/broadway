@@ -50,6 +50,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           isNewArrival: product.isNewArrival,
           isLimitedEdition: product.isLimitedEdition,
           isBoExclusive: product.isBoExclusive,
+          isPreviewOnly: product.isPreviewOnly,
           images: product.images.map((image) => image.url),
           variants: product.variants.map((variant) => ({
             id: variant.id,

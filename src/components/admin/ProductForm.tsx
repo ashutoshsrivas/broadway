@@ -40,6 +40,7 @@ export type ProductFormValues = {
   isNewArrival: boolean;
   isLimitedEdition: boolean;
   isBoExclusive: boolean;
+  isPreviewOnly: boolean;
   images: string[];
   variants: VariantDraft[];
 };
@@ -63,6 +64,7 @@ export const BLANK_PRODUCT: ProductFormValues = {
   isNewArrival: false,
   isLimitedEdition: false,
   isBoExclusive: false,
+  isPreviewOnly: false,
   images: [],
   variants: [{ sku: "", colorName: "", colorCode: "", colorHex: "#2A1F17", priceOverride: "", stock: "1" }],
 };
@@ -138,6 +140,7 @@ export function ProductForm({
       isNewArrival: values.isNewArrival,
       isLimitedEdition: values.isLimitedEdition,
       isBoExclusive: values.isBoExclusive,
+      isPreviewOnly: values.isPreviewOnly,
       images: values.images,
       variants: values.variants.map((v) => ({
         id: v.id,
@@ -575,6 +578,26 @@ export function ProductForm({
                 className="h-4 w-4 accent-[#B08D4F]"
               />
               BO Exclusive
+            </label>
+
+            {/* Set apart from the badges above it, because this one changes
+                what the shopper can do rather than what they are told. */}
+            <label className="mt-1 flex items-start gap-3 border-t border-line pt-4 text-sm text-ink-soft">
+              <input
+                type="checkbox"
+                checked={values.isPreviewOnly}
+                onChange={(e) => set("isPreviewOnly", e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-[#B08D4F]"
+              />
+              <span className="min-w-0">
+                <span className="block text-ink">Preview only</span>
+                <span className="mt-1 block text-xs leading-relaxed text-ink-muted">
+                  Shown but not sold. The frame keeps its photographs, specs and colourways;
+                  the price, the bag and the checkout go, and in their place is a WhatsApp
+                  enquiry carrying this frame&rsquo;s name, colour and link. The same can be
+                  set for a whole house under Categories &amp; Brands.
+                </span>
+              </span>
             </label>
           </div>
         </div>

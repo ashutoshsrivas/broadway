@@ -142,6 +142,10 @@ export default async function ProductPage({
           assistNote={settings[SETTING_KEYS.productAssistNote]}
           prescriptionNote={settings[SETTING_KEYS.productPrescriptionNote]}
           initialVariantId={wantedVariant}
+          // The canonical origin, so a WhatsApp enquiry can carry this page's
+          // address even before the browser has hydrated. NEXTAUTH_URL is
+          // already the one address the deployment has to know about itself.
+          pageUrl={process.env.NEXTAUTH_URL ?? null}
         />
 
         {copy && (

@@ -39,6 +39,7 @@ export const productSchema = z.object({
   isNewArrival: z.boolean(),
   isLimitedEdition: z.boolean().optional(),
   isBoExclusive: z.boolean().optional(),
+  isPreviewOnly: z.boolean().optional(),
   images: z.array(z.string().trim().min(1)).max(8),
   variants: z.array(variantSchema).min(1, "Add at least one colour"),
 });

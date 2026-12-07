@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import toast from "react-hot-toast";
 import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Check, MessageCircle } from "lucide-react";
 import { useCartStore } from "@/lib/store";
 import { formatPrice, discountPct, titleCase } from "@/lib/utils";
-import { brandEnquiryLink } from "@/lib/whatsapp";
+import { productEnquiryLink } from "@/lib/whatsapp";
+import { isPriceHidden } from "@/lib/product-status";
 import { Collapsible } from "@/components/store/Collapsible";
 import type { ProductBlock } from "@/lib/product-copy";
 
@@ -49,11 +50,15 @@ type Product = {
   lensType: string | null;
   isLimitedEdition: boolean;
   isBoExclusive: boolean;
+  isPreviewOnly?: boolean | null;
   category: { name: string; gstPercent?: number | null; isBoExclusive?: boolean | null };
   brand: { name: string; slug?: string; description?: string | null; isStoreExclusive?: boolean | null } | null;
   images: { url: string; alt: string | null }[];
   variants: Variant[];
 };
+
+/** A subscribe that never fires. The value it guards cannot change. */
+const NEVER_CHANGES = () => () => {};
 
 export function ProductDetail({
   product,
@@ -63,6 +68,7 @@ export function ProductDetail({
   assistNote,
   prescriptionNote,
   initialVariantId,
+  pageUrl,
 }: {
   product: Product;
   whatsappNumber?: string | null;
@@ -74,10 +80,12 @@ export function ProductDetail({
   prescriptionNote?: string | null;
   /** The colourway to open on, from ?variant= on the link that got here. */
   initialVariantId?: string | null;
+  /** This page's own address, so an enquiry can carry it. */
+  pageUrl?: string | null;
 }) {
-  // A store-exclusive house is browsable but not priced online — buying it
-  // goes through WhatsApp rather than the bag.
-  const priceHidden = Boolean(product.brand?.isStoreExclusive);
+  // Shown but not sold — set on this frame or on its whole house. Browsable
+  // in full, with no price and no bag; buying goes through WhatsApp.
+  const priceHidden = isPriceHidden(product);
   // Open on the colourway the shopper arrived for — a tile in the shop grid
   // links here with ?variant= when colourways are listed separately — and
   // otherwise on the first one that can actually be bought, so the default
@@ -88,6 +96,30 @@ export function ProductDetail({
       product.variants[0]
   );
   const [quantity, setQuantity] = useState(1);
+
+  // The address to put in a WhatsApp enquiry. The server hands down the
+  // canonical one; once hydrated the browser's own is preferred, because it
+  // is right even when the site is reached by a name the server does not
+  // know it answers to. Falls back to nothing rather than to a guess — a
+  // half-built URL in the message is worse than no URL.
+  // Read as external state rather than stored in one: the origin is a fact
+  // about the browser, it never changes while the page is open — hence the
+  // no-op subscribe — and the server snapshot is the canonical URL, so the
+  // markup matches on both sides and there is no hydration mismatch.
+  const base = useSyncExternalStore(
+    NEVER_CHANGES,
+    () => window.location.origin,
+    () => pageUrl ?? ""
+  );
+  const enquiry = productEnquiryLink(
+    {
+      name: product.name,
+      brandName: product.brand?.name,
+      colour: variant?.colorName,
+      url: base ? `${base.replace(/\/+$/, "")}/product/${product.slug}` : null,
+    },
+    whatsappNumber
+  );
   const [activeImage, setActiveImage] = useState(0);
   // The phone bar appears once the real buy row has scrolled past. Driven by
   // an observer rather than a scroll handler so it costs nothing while the
@@ -312,10 +344,7 @@ export function ProductDetail({
           </p>
           <div className="mt-4 flex flex-wrap gap-2.5">
             <a
-              href={brandEnquiryLink(
-                `${product.brand?.name ?? "Broadway"} ${product.name}`,
-                whatsappNumber
-              )}
+              href={enquiry}
               target="_blank"
               rel="noopener noreferrer"
               className="label flex items-center gap-2 border border-ink px-5 py-3 transition-colors hover:bg-ink hover:text-paper"
@@ -347,10 +376,7 @@ export function ProductDetail({
               </Link>
               {whatsappNumber && (
                 <a
-                  href={brandEnquiryLink(
-                    `${product.brand?.name ?? "Broadway"} ${product.name}`,
-                    whatsappNumber
-                  )}
+                  href={enquiry}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="label inline-flex items-center gap-2 text-ink-soft transition-colors hover:text-ink"
@@ -366,10 +392,7 @@ export function ProductDetail({
         <div ref={buyRowRef}>
         {priceHidden ? (
           <a
-            href={brandEnquiryLink(
-              `${product.brand?.name ?? "Broadway"} ${product.name}`,
-              whatsappNumber
-            )}
+            href={enquiry}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-ink label mt-8 flex w-full items-center justify-center gap-2.5 py-4"
@@ -490,10 +513,7 @@ export function ProductDetail({
 
             {priceHidden ? (
               <a
-                href={brandEnquiryLink(
-                  `${product.brand?.name ?? "Broadway"} ${product.name}`,
-                  whatsappNumber
-                )}
+                href={enquiry}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-ink label shrink-0 px-6 py-3.5"

@@ -255,6 +255,14 @@ model Product {
   /// set OR its category is — see `isExclusive` in lib/exclusive.ts, which is
   /// the only place that rule should live.
   isBoExclusive    Boolean       @default(false)
+  /// Shown but not sold. The frame is browsable in full — photographs, specs,
+  /// colourways — with no price, no bag and no checkout; buying goes through
+  /// WhatsApp instead. For a piece the shop will not put a number against on
+  /// a public page, or one it only sells fitted and in person.
+  ///
+  /// The same effect can be set for a whole house with `Brand.isStoreExclusive`.
+  /// `isPriceHidden` in lib/product-status.ts is the only place that rule lives.
+  isPreviewOnly    Boolean       @default(false)
   /// When every colourway last hit zero stock. Set by the stock logic, not by
   /// hand. Drives the "Sold Out" badge for a while and then the automatic
   /// delisting — null means the product has stock.

@@ -61,9 +61,16 @@ export function listableWhere(): Prisma.ProductWhereInput {
   return { OR: [{ soldOutAt: null }, { soldOutAt: { gt: cutoff } }] };
 }
 
-/** Price is hidden for store-exclusive houses — enquiry only. */
+/**
+ * Shown but not sold: no price, no bag, no checkout — the enquiry instead.
+ *
+ * Set either on the frame itself or on its house, and true if either says so.
+ * Both exist because the shop needs both: a house it only sells in person,
+ * and a single piece it will not put a number against on a public page.
+ */
 export function isPriceHidden(product: {
+  isPreviewOnly?: boolean | null;
   brand?: { isStoreExclusive?: boolean | null } | null;
 }): boolean {
-  return Boolean(product.brand?.isStoreExclusive);
+  return Boolean(product.isPreviewOnly || product.brand?.isStoreExclusive);
 }

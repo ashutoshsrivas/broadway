@@ -36,6 +36,7 @@ export const productCardSelect = {
   shape: true,
   isNewArrival: true,
   isBoExclusive: true,
+  isPreviewOnly: true,
   createdAt: true,
   soldOutAt: true,
   brand: { select: { name: true, slug: true, isStoreExclusive: true } },
