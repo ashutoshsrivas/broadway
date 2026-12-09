@@ -52,7 +52,6 @@ export async function getNavLinks(): Promise<NavItem[]> {
     { label: "Sale", href: "/shop?sale=1", sortOrder: 5, highlight: true },
     { label: "Kids", href: "/shop?gender=Kids", sortOrder: 6, highlight: false },
     { label: "About Us", href: "/about", sortOrder: 7, highlight: false },
-    { label: "Our Brands", href: "/brands", sortOrder: 8, highlight: false },
     // The Ray-Ban Meta smart glasses. A search rather than a category,
     // because the shop files them under whichever department they arrive
     // in — repoint it in the admin if that changes.

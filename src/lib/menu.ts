@@ -72,7 +72,7 @@ export async function getMenu(): Promise<MenuItem[]> {
     links.map((l) => categorySlugOf(l.href)).filter((s): s is string => Boolean(s))
   );
   const wantsShop = links.some((l) => isExactly(l.href, "/shop"));
-  const wantsBrands = links.some((l) => isExactly(l.href, "/brands"));
+  const wantsBrands = links.some((l) => isExactly(l.href, "/shop-by-brand"));
 
   // One round for the whole menu. It runs on every page in the store, so it
   // reads flags and names, never counts of anything large.
@@ -97,10 +97,14 @@ export async function getMenu(): Promise<MenuItem[]> {
         _count: { select: { products: { where: { status: "ACTIVE" } } } },
       },
     }),
-    // Every house, for the Our Brands panel — logos only, since that panel
-    // is a wall of marks rather than a list of names.
+    // Every listed house, for the Shop by Brand panel — names only, in
+    // alphabetical order. The panel is a list of names; the logos belong to
+    // the page it opens, which is the whole point of the split. `isListed`
+    // is honoured here so a house the shop has taken off the list drops out
+    // of the menu and the A–Z together rather than lingering in one of them.
     wantsBrands
       ? db.brand.findMany({
+          where: { isListed: true },
           orderBy: { name: "asc" },
           select: {
             name: true,
@@ -168,7 +172,12 @@ export async function getMenu(): Promise<MenuItem[]> {
     : null;
 
   const brandsPanel: MenuPanel | null = wantsBrands
-    ? { kind: "brands", title: "Our Brands", brands: allBrands.map(asMenuBrand), allHref: "/brands" }
+    ? {
+        kind: "brands",
+        title: "Shop by Brand",
+        brands: allBrands.map(asMenuBrand),
+        allHref: "/shop-by-brand",
+      }
     : null;
 
   return links.map((link) => {
@@ -178,7 +187,9 @@ export async function getMenu(): Promise<MenuItem[]> {
       return panel ? { ...link, panel } : link;
     }
     if (shopPanel && isExactly(link.href, "/shop")) return { ...link, panel: shopPanel };
-    if (brandsPanel && isExactly(link.href, "/brands")) return { ...link, panel: brandsPanel };
+    if (brandsPanel && isExactly(link.href, "/shop-by-brand")) {
+      return { ...link, panel: brandsPanel };
+    }
     return link;
   });
 }

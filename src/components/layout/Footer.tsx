@@ -17,7 +17,6 @@ const SHOP_LINKS = [
   { label: "Sunglasses", href: "/shop?category=sunglasses" },
   { label: "Optical Frames", href: "/shop?category=eyeglasses" },
   { label: "Shop by Brand", href: "/shop-by-brand" },
-  { label: "Our Brands", href: "/brands" },
   { label: "Broadway at Home", href: "/broadway-at-home" },
   { label: "Gift Cards", href: "/gift-cards" },
 ];

@@ -59,7 +59,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         </p>
       )}
       {announcementOn && <AnnouncementBar notices={notices} />}
-      <Header navLinks={navLinks} whatsapp={settings[SETTING_KEYS.whatsappNumber]} />
+      <Header navLinks={navLinks} />
       <main className="flex-1">{children}</main>
       <Footer contact={getContact(settings)} />
       <CartDrawer />

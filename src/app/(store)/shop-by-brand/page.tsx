@@ -1,26 +1,30 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { MessageCircle } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
+import { BrandLogo } from "@/components/BrandLogo";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Shop by Brand",
-  description: "Every house Broadway Opticians carries, listed A to Z.",
+  description: "Every eyewear house Broadway Opticians carries, listed A to Z.",
 };
 
 /**
- * Every brand, grouped by first letter.
+ * Every house we carry, as their own marks, grouped A–Z.
  *
- * Deliberately flat: no featured row, no ordering by how much we like a
- * house. The shop said the current list was confusing, and the fix is that
- * the list is only ever alphabetical, so a shopper looking for one name knows
- * exactly where to look.
+ * There used to be two of these: an "Our Brands" wall of logos and a separate
+ * "Shop by Brand" list of names, which meant two menu entries, two pages and
+ * two answers to the same question. The shop asked for one. So the names now
+ * live in the dropdown — quick to scan, alphabetical — and this page, the one
+ * the dropdown opens, is where the logos get the room to be looked at.
+ *
+ * Every house is clickable whether or not there is stock behind it. A house
+ * with an empty shelf still has a page, and that page does the asking.
  */
 export default async function ShopByBrandPage() {
-  // No settings needed any more: the enquiry moved onto each house's own
-  // page, which is where the WhatsApp number is read.
   const brands = await db.brand.findMany({
     where: { isListed: true },
     orderBy: { name: "asc" },
@@ -28,7 +32,7 @@ export default async function ShopByBrandPage() {
       id: true,
       name: true,
       slug: true,
-      isStoreExclusive: true,
+      logoUrl: true,
       _count: { select: { products: { where: { status: "ACTIVE" } } } },
     },
   });
@@ -47,6 +51,8 @@ export default async function ShopByBrandPage() {
   const letters = [...groups.keys()].sort((a, b) =>
     a === "#" ? 1 : b === "#" ? -1 : a.localeCompare(b)
   );
+
+  const withoutLogo = brands.filter((b) => !b.logoUrl).length;
 
   return (
     <>
@@ -86,36 +92,93 @@ export default async function ShopByBrandPage() {
             <div
               key={letter}
               id={`letter-${letter === "#" ? "other" : letter}`}
-              className="mb-12 scroll-mt-32 last:mb-0"
+              className="mb-14 scroll-mt-32 last:mb-0"
             >
               <h2 className="display border-b border-line pb-3 text-3xl text-brass">{letter}</h2>
 
-              <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-3 lg:grid-cols-4">
-                {groups.get(letter)!.map((brand) => {
-                  const stocked = brand._count.products > 0;
-                  return (
-                    <li key={brand.id}>
-                      <Link
-                        href={`/brands/${brand.slug}`}
-                        className={`flex items-baseline justify-between gap-3 border-b border-line/60 py-3 transition-colors hover:text-brass ${
-                          stocked ? "" : "text-ink-muted"
-                        }`}
-                      >
-                        <span className="label text-[0.7rem]">{brand.name}</span>
-                        <span
-                          className={`label text-[0.55rem] ${stocked ? "text-ink-muted" : ""}`}
-                        >
-                          {stocked ? brand._count.products : "Enquire"}
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
+              {/* Each cell carries its own border rather than the grid being
+                  one sheet of rule-colour showing through the gaps: a letter
+                  group rarely fills its last row, and that trick leaves a
+                  grey block sitting where the missing houses would be. */}
+              <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                {groups.get(letter)!.map((brand) => (
+                  <li key={brand.id}>
+                    <BrandCell brand={brand} count={brand._count.products} />
+                  </li>
+                ))}
               </ul>
             </div>
           ))
         )}
+
+        <p className="mt-10 text-center text-xs text-ink-muted">
+          Don&rsquo;t see a house you&rsquo;re after? Message us — we can usually order it in.
+        </p>
+
+        {withoutLogo > 0 && (
+          // Said out loud rather than left as a page of grey wordmarks nobody
+          // can explain. The shop sees this; a shopper reads it as a list.
+          <p className="label mt-4 text-center text-[0.55rem] text-ink-muted">
+            Placeholder — {withoutLogo} house{withoutLogo === 1 ? "" : "s"} shown by name
+            because no logo has been uploaded yet. Add one under Categories &amp; Brands.
+          </p>
+        )}
       </section>
     </>
+  );
+}
+
+/**
+ * One house on the wall.
+ *
+ * The logo sits at reduced opacity and comes up to full on hover, which evens
+ * out a wall of marks drawn at wildly different weights. A house with nothing
+ * on the shelf is marked "Enquire" but still opens its own page — the asking
+ * happens there, not in a link that throws the visitor off the site.
+ */
+function BrandCell({
+  brand,
+  count,
+}: {
+  brand: { name: string; slug: string; logoUrl: string | null };
+  count: number;
+}) {
+  const stocked = count > 0;
+
+  return (
+    <Link
+      href={`/brands/${brand.slug}`}
+      title={stocked ? `Shop ${brand.name}` : `Enquire about ${brand.name}`}
+      className="group relative flex aspect-[3/2] items-center justify-center border border-line bg-paper p-6 transition-colors hover:border-brass/40 hover:bg-paper-sunk"
+    >
+      {brand.logoUrl ? (
+        <BrandLogo
+          src={brand.logoUrl}
+          name={brand.name}
+          className="h-14 w-[70%] opacity-70 transition-opacity duration-300 group-hover:opacity-100"
+        />
+      ) : (
+        // No logo uploaded yet — the name set in the house face reads as a
+        // deliberate wordmark rather than a missing image.
+        <span className="label-lg px-4 text-center text-ink-soft transition-colors duration-300 group-hover:text-ink">
+          {brand.name}
+        </span>
+      )}
+
+      <span
+        className={`label absolute bottom-3 right-3 flex items-center gap-1.5 text-[0.5rem] transition-colors ${
+          stocked ? "text-ink-muted" : "text-ink-muted group-hover:text-brass"
+        }`}
+      >
+        {stocked ? (
+          count
+        ) : (
+          <>
+            <MessageCircle className="h-3 w-3" strokeWidth={1.5} />
+            Enquire
+          </>
+        )}
+      </span>
+    </Link>
   );
 }

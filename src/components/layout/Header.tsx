@@ -10,7 +10,6 @@ import { SearchOverlay } from "@/components/layout/SearchOverlay";
 import { BagButton } from "@/components/store/BagButton";
 
 import type { MenuBrand, MenuColumn, MenuItem, MenuPanel } from "@/lib/menu";
-import { brandEnquiryLink } from "@/lib/whatsapp";
 
 function subscribeToScroll(onChange: () => void) {
   window.addEventListener("scroll", onChange, { passive: true });
@@ -27,11 +26,8 @@ const AUDIENCES = [
 
 export function Header({
   navLinks,
-  whatsapp,
 }: {
   navLinks: MenuItem[];
-  /** For houses we list but do not stock — the menu sends them to WhatsApp. */
-  whatsapp?: string | null;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [drawerRoute, setDrawerRoute] = useState<string | null>(null);
@@ -222,7 +218,7 @@ export function Header({
 
           {navLinks.map((link) =>
             link.panel && openPanel === link.id ? (
-              <DesktopPanel key={link.id} panel={link.panel} whatsapp={whatsapp} />
+              <DesktopPanel key={link.id} panel={link.panel} />
             ) : null
           )}
         </div>
@@ -275,7 +271,7 @@ export function Header({
                           />
                         </button>
                         {openDrawerPanel === link.id && (
-                          <DrawerPanel panel={link.panel} whatsapp={whatsapp} />
+                          <DrawerPanel panel={link.panel} />
                         )}
                       </>
                     ) : (
@@ -333,11 +329,6 @@ export function Header({
                   </Link>
                 </li>
                 <li>
-                  <Link href="/brands" className="label-lg text-ink-soft">
-                    Our Brands
-                  </Link>
-                </li>
-                <li>
                   <Link href="/stores" className="label-lg text-ink-soft">
                     Find a Store
                   </Link>
@@ -368,7 +359,7 @@ export function Header({
 
 /** The destination line at the foot of a panel, in that panel's own words. */
 function panelFooterLabel(panel: MenuPanel): string {
-  if (panel.kind === "brands") return "See the brand wall →";
+  if (panel.kind === "brands") return "See every house, with their marks →";
   if (panel.kind === "shop") return "Shop everything →";
   return `Shop all ${panel.title.toLowerCase()} →`;
 }
@@ -404,62 +395,52 @@ function columnsOf(panel: MenuPanel): MenuColumn[] {
 }
 
 /**
- * Where a house in the menu should send someone.
+ * Where a house in the menu should send someone: its own page, always.
  *
- * A brand we list but have nothing on the shelf for has no page worth
- * opening, so it goes straight to WhatsApp — the same rule the brand wall
- * and the A–Z list already follow.
+ * A house with nothing on the shelf used to be thrown straight out to
+ * WhatsApp from here. The shop asked for the opposite — every brand clickable,
+ * and the asking done on the brand's own page, which already carries the
+ * enquiry, the house's colours and the shop underneath it. Throwing a visitor
+ * off the site before they had seen anything lost the sale the enquiry was
+ * meant to win.
  */
-function brandHref(brand: MenuBrand, whatsapp?: string | null): string {
-  return brand.stocked ? `/brands/${brand.slug}` : brandEnquiryLink(brand.name, whatsapp);
+function brandHref(brand: MenuBrand): string {
+  return `/brands/${brand.slug}`;
 }
 
-/** The wall of logos under Our Brands. */
-function BrandWall({
+/**
+ * Every house as plain text, alphabetically — what drops out of Shop by Brand.
+ *
+ * Names, not logos. A wall of marks in a dropdown is slow to read and slower
+ * to scan for one name, and sixty logos is a lot of weight to pull down on
+ * every hover. The logos are the reward for clicking through, which is where
+ * they can be given the room they need.
+ */
+function BrandNameList({
   brands,
-  whatsapp,
   compact = false,
 }: {
   brands: MenuBrand[];
-  whatsapp?: string | null;
   compact?: boolean;
 }) {
   return (
     <ul
-      className={`grid gap-x-6 gap-y-6 ${
-        compact ? "grid-cols-3" : "grid-cols-4 xl:grid-cols-6"
+      className={`grid gap-x-8 gap-y-0.5 ${
+        compact ? "grid-cols-2" : "grid-cols-4 xl:grid-cols-6"
       }`}
     >
-      {brands.map((brand) => {
-        const href = brandHref(brand, whatsapp);
-        const external = !brand.stocked;
-        return (
-          <li key={brand.slug}>
-            <Link
-              href={href}
-              {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-              aria-label={
-                external ? `${brand.name} — enquire on WhatsApp` : brand.name
-              }
-              className="group flex h-11 items-center justify-center"
-            >
-              {brand.logoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={brand.logoUrl}
-                  alt=""
-                  loading="lazy"
-                  className="max-h-full w-auto max-w-full object-contain opacity-55 grayscale transition-all duration-300 group-hover:opacity-100 group-hover:grayscale-0"
-                />
-              ) : (
-                <span className="label text-center text-[0.6rem] text-ink-muted transition-colors group-hover:text-ink">
-                  {brand.name}
-                </span>
-              )}
-            </Link>
-          </li>
-        );
-      })}
+      {brands.map((brand) => (
+        <li key={brand.slug}>
+          <Link
+            href={brandHref(brand)}
+            className={`label block py-1.5 text-[0.65rem] transition-colors hover:text-brass ${
+              brand.stocked ? "text-ink-soft" : "text-ink-muted"
+            }`}
+          >
+            {brand.name}
+          </Link>
+        </li>
+      ))}
     </ul>
   );
 }
@@ -471,13 +452,7 @@ function BrandWall({
  * everyone. A column with nothing in it is left out rather than printed as an
  * empty heading.
  */
-function DesktopPanel({
-  panel,
-  whatsapp,
-}: {
-  panel: MenuPanel;
-  whatsapp?: string | null;
-}) {
+function DesktopPanel({ panel }: { panel: MenuPanel }) {
   const columns = columnsOf(panel);
 
   return (
@@ -487,7 +462,7 @@ function DesktopPanel({
           <>
             <p className="label text-brass">Every house we carry</p>
             <div className="mt-6">
-              <BrandWall brands={panel.brands} whatsapp={whatsapp} />
+              <BrandNameList brands={panel.brands} />
             </div>
           </>
         ) : (
@@ -533,13 +508,7 @@ function DesktopPanel({
  * Shapes and brands are laid out as tappable chips: a phone menu of forty
  * underlined links is a scroll nobody finishes.
  */
-function DrawerPanel({
-  panel,
-  whatsapp,
-}: {
-  panel: MenuPanel;
-  whatsapp?: string | null;
-}) {
+function DrawerPanel({ panel }: { panel: MenuPanel }) {
   const groups = columnsOf(panel);
 
   return (
@@ -548,7 +517,7 @@ function DrawerPanel({
         <>
           <p className="label text-[0.55rem] text-brass">Every house we carry</p>
           <div className="mt-3">
-            <BrandWall brands={panel.brands} whatsapp={whatsapp} compact />
+            <BrandNameList brands={panel.brands} compact />
           </div>
         </>
       ) : (
