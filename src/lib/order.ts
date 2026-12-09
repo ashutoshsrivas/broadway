@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { shippingFor, type ShippingMethod } from "@/lib/shipping";
 import { toRupees } from "@/lib/utils";
 import { syncSoldOut } from "@/lib/stock-status";
+import { commitGiftCard } from "@/lib/gift-card";
 
 /**
  * Next human-facing order reference, "BO-2026-0001".
@@ -210,4 +211,41 @@ export async function deductStock(orderId: string): Promise<void> {
 
     await syncSoldOut(tx, items.map((i) => i.productId));
   });
+}
+
+/**
+ * Mark an order paid and run the side effects that follow from it.
+ *
+ * Two different things call this and they race by design: the shopper's
+ * browser posts back when the Razorpay modal closes, and Razorpay's webhook
+ * arrives independently a moment later. Either may be first, both may arrive,
+ * and on a bad connection only the webhook ever does.
+ *
+ * The claim is the `updateMany` with `paymentStatus: { not: "PAID" }` in its
+ * where clause: whichever caller wins moves the row, and the loser's count
+ * comes back zero. Only the winner goes on to the side effects, so stock is
+ * never decremented twice for one payment. `deductStock` and `commitGiftCard`
+ * hold claims of their own as well, which is belt and braces, but a payment is
+ * the wrong place to rely on someone else's care.
+ *
+ * Returns whether this call was the one that settled the order.
+ */
+export async function settleOrderPaid(
+  orderId: string,
+  razorpayPaymentId: string
+): Promise<boolean> {
+  const claimed = await db.order.updateMany({
+    where: { id: orderId, paymentStatus: { not: "PAID" } },
+    data: {
+      paymentStatus: "PAID",
+      status: "CONFIRMED",
+      razorpayPaymentId,
+    },
+  });
+
+  if (claimed.count === 0) return false;
+
+  await deductStock(orderId);
+  await commitGiftCard(orderId);
+  return true;
 }

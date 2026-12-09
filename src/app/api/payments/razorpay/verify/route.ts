@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { deductStock } from "@/lib/order";
-import { commitGiftCard } from "@/lib/gift-card";
+import { settleOrderPaid } from "@/lib/order";
 import { verifyPaymentSignature } from "@/lib/razorpay";
 
 const schema = z.object({
@@ -63,16 +62,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Payment could not be verified." }, { status: 400 });
   }
 
-  await db.order.update({
-    where: { id: order.id },
-    data: {
-      paymentStatus: "PAID",
-      status: "CONFIRMED",
-      razorpayPaymentId: parsed.data.razorpay_payment_id,
-    },
-  });
-  await deductStock(order.id);
-  await commitGiftCard(order.id);
+  // Shared with the webhook, which may be racing this call. Whichever arrives
+  // first settles the order; the other gets `false` and does nothing, so the
+  // stock is never decremented twice for one payment.
+  await settleOrderPaid(order.id, parsed.data.razorpay_payment_id);
 
   return NextResponse.json({ ok: true, orderNumber: order.orderNumber });
 }
