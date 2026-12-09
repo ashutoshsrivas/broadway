@@ -39,6 +39,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Order not found" }, { status: 404 });
   }
 
+  // Settled already, by an earlier delivery of this callback. Answered before
+  // the signature is looked at, and that order matters: this endpoint takes no
+  // authentication, so whoever knows an order id could otherwise post a
+  // deliberately wrong signature and have a paid order marked FAILED and
+  // CANCELLED underneath a customer who has already been charged. Money that
+  // has moved is not something an unsigned request gets to undo.
+  if (order.paymentStatus === "PAID") {
+    return NextResponse.json({ ok: true, orderNumber: order.orderNumber });
+  }
+
   const valid = verifyPaymentSignature({
     razorpayOrderId: parsed.data.razorpay_order_id,
     razorpayPaymentId: parsed.data.razorpay_payment_id,
@@ -51,12 +61,6 @@ export async function POST(req: NextRequest) {
       data: { paymentStatus: "FAILED", status: "CANCELLED" },
     });
     return NextResponse.json({ error: "Payment could not be verified." }, { status: 400 });
-  }
-
-  // Already settled by an earlier delivery of this callback — reply success
-  // without re-running the side effects.
-  if (order.paymentStatus === "PAID") {
-    return NextResponse.json({ ok: true, orderNumber: order.orderNumber });
   }
 
   await db.order.update({
