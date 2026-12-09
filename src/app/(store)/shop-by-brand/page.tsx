@@ -92,9 +92,16 @@ export default async function ShopByBrandPage() {
             <div
               key={letter}
               id={`letter-${letter === "#" ? "other" : letter}`}
-              className="mb-14 scroll-mt-32 last:mb-0"
+              className="mb-10 scroll-mt-32 last:mb-0"
             >
-              <h2 className="display border-b border-line pb-3 text-3xl text-brass">{letter}</h2>
+              {/* The letter itself is not drawn. The shop wanted the groups
+                  kept — the order, and the break between one letter and the
+                  next — without a row of large initials marching down the
+                  page. The rule carries the break on its own. The heading
+                  stays for screen readers and for the jump bar's anchors,
+                  which would otherwise land on an unlabelled block. */}
+              <h2 className="sr-only">{letter === "#" ? "Other" : letter}</h2>
+              <hr className="border-0 border-t border-line" aria-hidden="true" />
 
               {/* Each cell carries its own border rather than the grid being
                   one sheet of rule-colour showing through the gaps: a letter
