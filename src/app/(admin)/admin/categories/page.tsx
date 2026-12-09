@@ -57,6 +57,7 @@ export default async function AdminCategoriesPage() {
             isStoreExclusive: b.isStoreExclusive,
             isListed: b.isListed,
             accentHex: b.accentHex,
+            surfaceHex: b.surfaceHex,
             showInLogoRow: b.showInLogoRow,
             showInMenuTop: b.showInMenuTop,
             showInMenuLuxury: b.showInMenuLuxury,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { brandTheme } from "@/lib/brand-theme";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Upload, Plus, Trash2, X } from "lucide-react";
@@ -25,6 +26,19 @@ const BRAND_SWATCHES = [
   { name: "Stone", hex: "#6F6A61" },
 ] as const;
 
+/**
+ * Canvases. Almost every eyewear house's own website is one of these five —
+ * near-black, white, or a warm off-white — so the shop should be picking from
+ * a shelf rather than hunting in a colour wheel.
+ */
+const CANVAS_SWATCHES = [
+  { name: "Black", hex: "#141414" },
+  { name: "Charcoal", hex: "#2A2A33" },
+  { name: "White", hex: "#FFFFFF" },
+  { name: "Off-white", hex: "#F2EFEA" },
+  { name: "Sand", hex: "#E7DFD3" },
+] as const;
+
 export type BrandRow = {
   id: string;
   name: string;
@@ -39,6 +53,7 @@ export type BrandRow = {
   isStoreExclusive: boolean;
   isListed: boolean;
   accentHex: string | null;
+  surfaceHex: string | null;
   showInLogoRow: boolean;
   showInMenuTop: boolean;
   showInMenuLuxury: boolean;
@@ -97,6 +112,7 @@ export function BrandManager({ initial }: { initial: BrandRow[] }) {
         showInBrandStrip: false,
         showInNewArrivals: false,
         accentHex: null,
+        surfaceHex: null,
         showInLogoRow: false,
         showInMenuTop: false,
         showInMenuLuxury: false,
@@ -265,6 +281,85 @@ export function BrandManager({ initial }: { initial: BrandRow[] }) {
                 placeholder="#8B1D24"
                 className="field-box mt-2.5 !text-xs"
               />
+
+              {/* The canvas. The brand colour alone gets you an accent; this
+                  is what actually makes the page read as the house, because
+                  most of them are black or white and we are cream. There is
+                  no text-colour field on purpose — it is worked out from
+                  this one, so the pair can never come out unreadable. */}
+              <div className="mt-5 border-t border-line pt-4">
+                <div className="flex items-start justify-between gap-3">
+                  <span>
+                    <span className="label text-ink-muted">Page colour</span>
+                    <span className="mt-1 block text-[0.65rem] leading-relaxed text-ink-muted">
+                      The background of this house&rsquo;s page. Blank leaves it on our cream.
+                    </span>
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      value={brand.surfaceHex ?? "#141414"}
+                      onChange={(e) => void patch(brand.id, { surfaceHex: e.target.value })}
+                      aria-label={`${brand.name} page colour`}
+                      className="h-9 w-12 cursor-pointer border border-line bg-paper p-0.5"
+                    />
+                    {brand.surfaceHex && (
+                      <button
+                        type="button"
+                        onClick={() => void patch(brand.id, { surfaceHex: null })}
+                        title="Clear the page colour"
+                        className="p-1.5 text-ink-muted transition-colors hover:text-clay"
+                      >
+                        <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+                      </button>
+                    )}
+                  </span>
+                </div>
+
+                <ul className="mt-3 flex flex-wrap gap-1.5">
+                  {CANVAS_SWATCHES.map((swatch) => {
+                    const chosen =
+                      brand.surfaceHex?.toLowerCase() === swatch.hex.toLowerCase();
+                    return (
+                      <li key={swatch.hex}>
+                        <button
+                          type="button"
+                          onClick={() => void patch(brand.id, { surfaceHex: swatch.hex })}
+                          title={`${swatch.name} · ${swatch.hex}`}
+                          aria-label={swatch.name}
+                          className={`h-6 w-6 border transition-transform hover:scale-110 ${
+                            chosen ? "border-ink ring-1 ring-ink ring-offset-1" : "border-line"
+                          }`}
+                          style={{ backgroundColor: swatch.hex }}
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                <input
+                  defaultValue={brand.surfaceHex ?? ""}
+                  key={brand.surfaceHex ?? "blank-surface"}
+                  onBlur={(e) => {
+                    const value = e.target.value.trim();
+                    if (value === (brand.surfaceHex ?? "")) return;
+                    if (!value) return void patch(brand.id, { surfaceHex: null });
+                    if (!/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(value)) {
+                      toast.error("Use a hex colour like #141414");
+                      return;
+                    }
+                    void patch(brand.id, { surfaceHex: value });
+                  }}
+                  placeholder="#141414"
+                  className="field-box mt-2.5 !text-xs"
+                />
+
+                <BrandColourPreview
+                  name={brand.name}
+                  accentHex={brand.accentHex}
+                  surfaceHex={brand.surfaceHex}
+                />
+              </div>
             </div>
 
             <div className="mt-4 space-y-2.5 border-t border-line pt-4">
@@ -485,5 +580,47 @@ function Toggle({
         className="h-3.5 w-3.5 accent-[#B08D4F]"
       />
     </label>
+  );
+}
+
+/**
+ * What the two colours actually look like together.
+ *
+ * Driven by the same `brandTheme` the storefront uses, so this is the real
+ * answer rather than a drawing of it — including the case where the house's
+ * accent is too close to its own canvas to be legible and the storefront
+ * quietly substitutes the text colour. Seeing that happen here is the point:
+ * otherwise the shop picks black-on-black, saves it, and never looks again.
+ */
+function BrandColourPreview({
+  name,
+  accentHex,
+  surfaceHex,
+}: {
+  name: string;
+  accentHex: string | null;
+  surfaceHex: string | null;
+}) {
+  if (!accentHex && !surfaceHex) return null;
+
+  const theme = brandTheme({ accentHex, surfaceHex });
+
+  return (
+    <div className="mt-3">
+      <span className="label text-[0.55rem] text-ink-muted">How the page will read</span>
+      <div
+        style={theme.style}
+        className="mt-1.5 border border-line bg-[var(--brand-surface)] px-4 py-3.5"
+      >
+        <p className="label text-[0.5rem] text-[var(--brand)]">The House</p>
+        <p className="mt-1 text-sm text-[var(--brand-ink)]">{name}</p>
+        <p className="mt-1 text-[0.65rem] leading-relaxed text-[var(--brand-ink-soft)]">
+          Heavy acetate, decided shapes, and the plaque where the room can see it.
+        </p>
+        <span className="label mt-2.5 inline-block bg-[var(--brand)] px-4 py-1.5 text-[0.5rem] text-[var(--brand-surface)]">
+          Ask about {name}
+        </span>
+      </div>
+    </div>
   );
 }

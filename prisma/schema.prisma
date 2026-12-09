@@ -199,6 +199,15 @@ model Brand {
   /// when there is no poster, and behind a homepage brand block. Hex, with
   /// the hash ("#8B1D24"). Null falls back to the house cream.
   accentHex         String?
+  /// The house's own page colour: the canvas its website sits on. Most houses
+  /// are near-black or near-white, and getting that one decision right is
+  /// most of what makes a brand page read as that brand rather than as ours.
+  /// Hex with the hash. Null leaves the page on the shop's own cream.
+  ///
+  /// There is deliberately no field for the text colour. It is worked out
+  /// from this one, so the shop cannot save a pair nobody can read — see
+  /// lib/brand-theme.ts.
+  surfaceHex        String?
   sortOrder         Int     @default(0)
 
   createdAt DateTime @default(now())

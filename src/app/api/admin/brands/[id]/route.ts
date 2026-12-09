@@ -29,6 +29,13 @@ const schema = z.object({
     .regex(/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, "Use a hex colour like #8B1D24")
     .nullable()
     .optional(),
+  /// The house's page colour. Same rule as the accent.
+  surfaceHex: z
+    .string()
+    .trim()
+    .regex(/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, "Use a hex colour like #141414")
+    .nullable()
+    .optional(),
   sortOrder: z.number().int().min(0).max(999).optional(),
 });
 

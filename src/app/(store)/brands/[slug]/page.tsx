@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { productCardSelect } from "@/lib/catalog";
 import { ProductCard } from "@/components/store/ProductCard";
+import { BrandLogo } from "@/components/BrandLogo";
+import { brandTheme } from "@/lib/brand-theme";
 import { SETTING_KEYS, getSettings } from "@/lib/settings";
 import { brandEnquiryLink } from "@/lib/whatsapp";
 
@@ -22,6 +24,7 @@ async function getBrand(slug: string) {
       tileUrl: true,
       description: true,
       accentHex: true,
+      surfaceHex: true,
       posterHasLogo: true,
       isPremium: true,
       story: true,
@@ -47,6 +50,20 @@ export async function generateMetadata({
   };
 }
 
+/**
+ * One house's page, dressed in that house's own colours.
+ *
+ * The shop asked for each brand page to take its cues from the brand's own
+ * website, and the two colours it sets in the admin — the signature colour and
+ * the canvas — carry the whole page: the cover, the rules, the headings, the
+ * buttons. See lib/brand-theme.ts for why the text colour is derived from
+ * those rather than being a third thing to choose.
+ *
+ * The frames themselves stay on the shop's own paper. A grid of photographs,
+ * prices and Save badges laid over a house's near-black canvas stops being
+ * readable, and these are Broadway's prices on Broadway's terms — the brand
+ * dresses its own story, not our till.
+ */
 export default async function BrandPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const brand = await getBrand(slug);
@@ -85,27 +102,16 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
   // already carries the logo is left alone — printing ours over the top of
   // theirs is the one thing a brand will notice.
   const poster = brand.bannerUrl ?? brand.tileUrl;
-  const backdrop = brand.accentHex?.trim() || null;
-
-  // The house colour, published once as a custom property on the page root.
-  // Everything below that should follow the brand — rules, the eyebrow, the
-  // buttons — reads it from there rather than each taking its own copy, so
-  // changing the colour in the admin changes the page in one place.
-  const theme = backdrop
-    ? ({ ["--brand" as string]: backdrop } as React.CSSProperties)
-    : undefined;
-  // Without a colour the page keeps the house palette, so a brand nobody has
-  // themed still looks like Broadway rather than like a mistake.
-  const brandInk = backdrop ? "text-[var(--brand)]" : "text-brass";
-  const brandRule = backdrop ? "border-[var(--brand)]" : "border-brass";
+  const theme = brandTheme(brand);
+  const coverFill = brand.accentHex?.trim() || brand.surfaceHex?.trim() || null;
   const showLogoOverPoster = Boolean(brand.logoUrl) && !brand.posterHasLogo;
 
   return (
-    <div style={theme}>
+    <div style={theme.style} className="bg-[var(--brand-surface)] text-[var(--brand-ink)]">
       {/* ── Cover ── */}
       <section
         className="relative isolate h-[46svh] min-h-[20rem] overflow-hidden bg-ink lg:h-[58svh]"
-        style={!poster && backdrop ? { backgroundColor: backdrop } : undefined}
+        style={!poster && coverFill ? { backgroundColor: coverFill } : undefined}
       >
         {poster && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -127,14 +133,12 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
         {/* No poster: the logo sits centred on the house colour, large. */}
         {!poster && brand.logoUrl && (
           <div className="absolute inset-0 flex items-center justify-center px-8">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <BrandLogo
               src={brand.logoUrl}
-              alt={brand.name}
-              fetchPriority="high"
-              className={`max-h-24 w-auto max-w-[min(26rem,80vw)] object-contain lg:max-h-32 ${
-                backdrop ? "brightness-0 invert" : ""
-              }`}
+              name={brand.name}
+              priority
+              invert={Boolean(coverFill)}
+              className="h-24 w-[min(26rem,80vw)] lg:h-32"
             />
           </div>
         )}
@@ -145,19 +149,19 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
               Home
             </Link>
             <span className="mx-2 text-brass">/</span>
-            <Link href="/shop" className="hover:text-paper">
-              Shop
+            <Link href="/shop-by-brand" className="hover:text-paper">
+              Brands
             </Link>
             <span className="mx-2 text-brass">/</span>
             <span className="text-paper">{brand.name}</span>
           </nav>
 
           {poster && showLogoOverPoster ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <BrandLogo
               src={brand.logoUrl!}
-              alt={brand.name}
-              className="h-14 w-auto max-w-[16rem] object-contain object-left lg:h-20"
+              name={brand.name}
+              align="left"
+              className="h-14 w-[16rem] lg:h-20"
             />
           ) : poster || !brand.logoUrl ? (
             <h1 className="display text-[clamp(2.5rem,7vw,5rem)] text-paper">{brand.name}</h1>
@@ -171,14 +175,14 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
 
       {/* ── About the house ── */}
       {brand.description && (
-        <section className="border-b border-line bg-paper-raised">
+        <section className="border-b border-[var(--brand-rule)]">
           <div className="mx-auto max-w-3xl px-5 py-16 text-center lg:py-20">
-            <p className={`label ${brandInk}`}>The House</p>
+            <p className="label text-[var(--brand)]">The House</p>
             <hr
-              className={`mx-auto mt-5 w-16 border-0 border-t-2 ${brandRule}`}
+              className="mx-auto mt-5 w-16 border-0 border-t-2 border-[var(--brand)]"
               aria-hidden="true"
             />
-            <p className="mt-6 whitespace-pre-line text-[1.05rem] leading-relaxed text-ink-soft">
+            <p className="mt-6 whitespace-pre-line text-[1.05rem] leading-relaxed text-[var(--brand-ink-soft)]">
               {brand.description}
             </p>
           </div>
@@ -187,12 +191,9 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
 
       {/* ── The long read, for the premium houses ── */}
       {brand.isPremium && (
-        <section
-          className="border-b border-line text-paper grain"
-          style={{ backgroundColor: backdrop ?? "var(--color-ink)" }}
-        >
+        <section className="border-b border-[var(--brand-rule)] grain">
           <div className="mx-auto grid max-w-[1500px] gap-10 px-5 py-16 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-10 lg:py-24">
-            <div className="deco-frame relative aspect-[4/5] overflow-hidden bg-paper-sunk/10 lg:order-last">
+            <div className="deco-frame relative aspect-[4/5] overflow-hidden bg-[var(--brand-rule)] lg:order-last">
               {brand.storyImageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -202,7 +203,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <span className="label absolute inset-0 flex items-center justify-center px-6 text-center text-[0.6rem] leading-relaxed text-paper/45">
+                <span className="label absolute inset-0 flex items-center justify-center px-6 text-center text-[0.6rem] leading-relaxed text-[var(--brand-ink-soft)]">
                   Placeholder — upload a photograph for this house under
                   Categories &amp; Brands
                 </span>
@@ -210,19 +211,19 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
             </div>
 
             <div>
-              <p className="label-lg text-brass-soft">The House</p>
+              <p className="label-lg text-[var(--brand)]">The House</p>
               <h2 className="display mt-4 text-[clamp(1.8rem,4.5vw,3rem)] leading-[1.1]">
                 {brand.name}
               </h2>
 
               {brand.story ? (
-                <div className="mt-6 space-y-4 text-[0.95rem] leading-relaxed text-paper/75">
+                <div className="mt-6 space-y-4 text-[0.95rem] leading-relaxed text-[var(--brand-ink-soft)]">
                   {brand.story.split(/\n{2,}/).map((para, i) => (
                     <p key={i}>{para}</p>
                   ))}
                 </div>
               ) : (
-                <p className="label mt-6 max-w-md border border-dashed border-paper/25 px-5 py-4 text-[0.55rem] leading-relaxed text-paper/55">
+                <p className="label mt-6 max-w-md border border-dashed border-[var(--brand-rule)] px-5 py-4 text-[0.55rem] leading-relaxed text-[var(--brand-ink-soft)]">
                   Placeholder — the story for this house has not arrived yet.
                   Paste it under Categories &amp; Brands and it appears here.
                 </p>
@@ -230,7 +231,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
 
               <Link
                 href={`/shop?brand=${brand.slug}`}
-                className="label mt-9 inline-block border border-paper/60 px-10 py-4 text-paper transition-colors hover:bg-paper hover:text-ink"
+                className="label mt-9 inline-block border border-[var(--brand)] px-10 py-4 text-[var(--brand)] transition-opacity hover:opacity-70"
               >
                 Shop the Collection
               </Link>
@@ -239,50 +240,48 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
         </section>
       )}
 
-      {/* ── Their frames ── */}
       {inStock ? (
-      <section className="mx-auto max-w-[1500px] px-5 py-16 lg:px-10 lg:py-20">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <span
-              className={`block h-0.5 w-12 ${backdrop ? "bg-[var(--brand)]" : "bg-brass"}`}
-              aria-hidden="true"
-            />
-            <h2 className="display mt-4 text-[clamp(1.6rem,3.5vw,2.5rem)]">
-              {brand.name} <em>frames</em>
-            </h2>
-          </div>
-          <Link
-            href={`/shop?brand=${brand.slug}`}
-            className={`label link-rule pb-1 ${backdrop ? "text-[var(--brand)]" : "text-ink-soft"}`}
-          >
-            Filter &amp; sort all {brand.name} →
-          </Link>
-        </div>
+        /* ── Their frames ──
+           On the shop's own paper: a grid of photographs and prices has to
+           stay legible, whatever colour the house's canvas is. */
+        <section className="bg-paper text-ink">
+          <div className="mx-auto max-w-[1500px] px-5 py-16 lg:px-10 lg:py-20">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <span className="block h-0.5 w-12 bg-[var(--brand)]" aria-hidden="true" />
+                <h2 className="display mt-4 text-[clamp(1.6rem,3.5vw,2.5rem)]">
+                  {brand.name} <em>frames</em>
+                </h2>
+              </div>
+              <Link
+                href={`/shop?brand=${brand.slug}`}
+                className="label link-rule pb-1 text-[var(--brand)]"
+              >
+                Filter &amp; sort all {brand.name} →
+              </Link>
+            </div>
 
-        <ul className="mt-10 grid grid-cols-2 gap-x-5 gap-y-12 lg:grid-cols-4 lg:gap-x-7">
-          {products.map((product, i) => (
-            <li key={product.id}>
-              <ProductCard product={product} priority={i < 4} />
-            </li>
-          ))}
-        </ul>
-      </section>
+            <ul className="mt-10 grid grid-cols-2 gap-x-5 gap-y-12 lg:grid-cols-4 lg:gap-x-7">
+              {products.map((product, i) => (
+                <li key={product.id}>
+                  <ProductCard product={product} priority={i < 4} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
       ) : (
         /* ── Nothing on the shelf, so the ask is the page ──
            Said plainly rather than apologised for: a shop that can order a
            house in is more use to someone than a shop that pretends to have
-           it. The button is the same WhatsApp enquiry the A–Z sends them to,
-           which is where this page used to dump them without asking. */
+           it. This one stays in the house's colours — it is still their
+           page, and there is nothing here that needs the shop's palette. */
         <section className="mx-auto max-w-2xl px-5 py-16 text-center lg:py-24">
-          <span
-            className={`mx-auto block h-0.5 w-12 ${backdrop ? "bg-[var(--brand)]" : "bg-brass"}`}
-            aria-hidden="true"
-          />
+          <span className="mx-auto block h-0.5 w-12 bg-[var(--brand)]" aria-hidden="true" />
           <h2 className="display mt-6 text-[clamp(1.6rem,3.5vw,2.4rem)] leading-[1.15]">
             Not on the shelf <em>today.</em>
           </h2>
-          <p className="mx-auto mt-5 max-w-md text-[0.95rem] leading-relaxed text-ink-soft">
+          <p className="mx-auto mt-5 max-w-md text-[0.95rem] leading-relaxed text-[var(--brand-ink-soft)]">
             We carry {brand.name} to order rather than in stock. Tell us what you are after —
             a shape, a colour, a model number — and we will tell you what we can get and how
             long it will take.
@@ -293,21 +292,25 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
               href={enquiry}
               target="_blank"
               rel="noopener noreferrer"
-              className="label inline-block px-10 py-4 text-paper transition-opacity hover:opacity-85"
-              style={{ backgroundColor: backdrop ?? "var(--color-ink)" }}
+              className="label inline-block bg-[var(--brand)] px-10 py-4 text-[var(--brand-surface)] transition-opacity hover:opacity-85"
             >
               Ask about {brand.name}
             </a>
-            <Link href="/shop-by-brand" className="btn-outline label inline-block px-10 py-4">
+            <Link
+              href="/shop-by-brand"
+              className="label inline-block border border-[var(--brand-rule)] px-10 py-4 text-[var(--brand-ink)] transition-colors hover:border-[var(--brand)]"
+            >
               Every House We Carry
             </Link>
           </div>
         </section>
       )}
 
-      {/* ── …and the shop carries on ── */}
+      {/* ── …and the shop carries on ──
+          Back on Broadway's paper, which is the point: the house's page has
+          ended and this is the rest of the shop. */}
       {more.length > 0 && (
-        <section className="border-t border-line bg-paper-raised">
+        <section className="border-t border-line bg-paper-raised text-ink">
           <div className="mx-auto max-w-[1500px] px-5 py-16 lg:px-10 lg:py-20">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -338,11 +341,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
             </ul>
 
             <div className="mt-12 text-center">
-              <Link
-                href="/shop"
-                className="label inline-block px-12 py-4 text-paper transition-opacity hover:opacity-85"
-                style={{ backgroundColor: backdrop ?? "var(--color-ink)" }}
-              >
+              <Link href="/shop" className="btn-ink label inline-block px-12 py-4">
                 Shop All Eyewear
               </Link>
             </div>
