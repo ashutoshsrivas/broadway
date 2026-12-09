@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export type LogoRowBrand = {
   id: string;
@@ -51,17 +52,15 @@ export function BrandLogoRow({
           {brands.map((brand) => (
             <li key={brand.id}>
               <Link
-                href={brand.stocked ? `/brands/${brand.slug}` : `/shop-by-brand`}
+                href={`/brands/${brand.slug}`}
                 aria-label={brand.name}
                 className="group flex h-14 items-center justify-center lg:h-16"
               >
                 {brand.logoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <BrandLogo
                     src={brand.logoUrl}
-                    alt=""
-                    loading="lazy"
-                    className="max-h-full w-auto max-w-full object-contain opacity-55 grayscale transition-all duration-300 group-hover:opacity-100 group-hover:grayscale-0"
+                    name={brand.name}
+                    className="h-full w-full opacity-55 grayscale transition-all duration-300 group-hover:opacity-100 group-hover:grayscale-0"
                   />
                 ) : (
                   <span className="label text-center text-[0.65rem] text-ink-muted transition-colors group-hover:text-ink">

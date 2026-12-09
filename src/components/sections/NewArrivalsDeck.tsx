@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ProductCard } from "@/components/store/ProductCard";
@@ -171,12 +172,10 @@ export function NewArrivalsDeck({
                 }`}
               >
                 {showLogo && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <BrandLogo
                     src={brand.logoUrl!}
-                    alt=""
-                    loading="lazy"
-                    className={`h-6 w-auto max-w-[7rem] object-contain transition-all lg:h-7 ${
+                    name={brand.name}
+                    className={`h-6 w-[7rem] transition-all lg:h-7 ${
                       selected
                         ? "opacity-100"
                         : "opacity-45 grayscale group-hover:opacity-80 group-hover:grayscale-0"

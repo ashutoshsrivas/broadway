@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { BlockProduct, BrandBlockData } from "@/lib/home-blocks";
 import { brandEnquiryLink } from "@/lib/whatsapp";
 import { formatPrice, discountPct } from "@/lib/utils";
+import { BrandLogo } from "@/components/BrandLogo";
 
 /**
  * A brand block: the house's own logo on its own colour, one line of copy and
@@ -58,20 +59,17 @@ export function BrandBlock({
           </p>
         )}
 
-        {/* The logo, held to a band of fixed height so brands with very
-            different artwork proportions still line up down the page. */}
+        {/* The logo, held to a band of fixed size so brands with very
+            different artwork proportions still line up down the page. The box
+            is definite rather than shrink-to-fit: see BrandLogo for why. */}
         {brand.logoUrl ? (
-          <div className="mt-5 flex h-16 items-center justify-center lg:h-20">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={brand.logoUrl}
-              alt={brand.name}
-              loading="lazy"
-              className={`max-h-full w-auto max-w-[min(18rem,70vw)] object-contain ${
-                onColour ? "brightness-0 invert" : ""
-              }`}
-            />
-          </div>
+          <BrandLogo
+            src={brand.logoUrl}
+            name={brand.name}
+            invert={onColour}
+            align={split ? "left" : "center"}
+            className="mt-5 h-16 w-[min(18rem,70vw)] lg:h-20"
+          />
         ) : (
           // No logo uploaded yet. Say so plainly rather than silently showing
           // the name as if that were the design.
