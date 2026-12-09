@@ -22,6 +22,11 @@ const jost = Jost({
 });
 
 export const metadata: Metadata = {
+  // Where the site lives, so Next can turn a relative path into the absolute
+  // URL that a canonical link or a shared preview needs. Read from the
+  // environment rather than written here, because the address differs
+  // between a laptop, the bare IP and the real domain.
+  metadataBase: new URL(process.env.NEXTAUTH_URL ?? "http://localhost:3000"),
   title: {
     default: "Broadway Opticians — Luxury Eyewear, Seen Clearly",
     template: "%s · Broadway Opticians",
