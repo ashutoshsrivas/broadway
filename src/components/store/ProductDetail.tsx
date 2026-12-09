@@ -304,6 +304,10 @@ export function ProductDetail({
               {product.variants.map((option) => {
                 const selected = option.id === variant?.id;
                 const soldOut = option.stock === 0;
+                // The colourway's own hero photograph. A shopper choosing
+                // between two blacks learns far more from the frame than from
+                // a dot: the finish, the temple, where the light catches.
+                const thumb = imagesForVariant(product.images, option.id)[0];
                 return (
                   <li key={option.id}>
                     <button
@@ -317,19 +321,34 @@ export function ProductDetail({
                       title={soldOut ? `${option.colorName} — sold out` : option.colorName}
                       aria-label={soldOut ? `${option.colorName} — sold out` : option.colorName}
                       aria-pressed={selected}
-                      className={`relative flex h-11 w-11 items-center justify-center border transition-colors ${
+                      className={`relative flex h-14 w-14 items-center justify-center overflow-hidden border transition-colors ${
                         selected ? "border-ink" : "border-line hover:border-ink-muted"
                       }`}
                     >
-                      <span
-                        className="h-7 w-7 rounded-full border border-line/60"
-                        style={{ backgroundColor: option.colorHex ?? "#DED4C2" }}
-                      />
-                      {selected && (
-                        <Check
-                          className="absolute h-3.5 w-3.5 text-paper mix-blend-difference"
-                          strokeWidth={3}
+                      {thumb ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={thumb.url}
+                          alt=""
+                          loading="lazy"
+                          className="h-full w-full object-cover"
                         />
+                      ) : (
+                        // No photograph tagged to this colourway yet, so the
+                        // dot stands in. It is the old swatch, kept for the
+                        // case it was always really for.
+                        <span
+                          className="h-7 w-7 rounded-full border border-line/60"
+                          style={{ backgroundColor: option.colorHex ?? "#DED4C2" }}
+                        />
+                      )}
+                      {selected && (
+                        // A scrim under the tick: mix-blend-difference reads
+                        // well on a flat colour and badly on a photograph,
+                        // which is now what is usually underneath it.
+                        <span className="absolute inset-0 flex items-center justify-center bg-ink/45">
+                          <Check className="h-4 w-4 text-paper" strokeWidth={3} />
+                        </span>
                       )}
                       {soldOut && (
                         <span className="absolute inset-0 flex items-center justify-center bg-paper/70 text-[9px] leading-none text-ink-muted">
@@ -341,62 +360,6 @@ export function ProductDetail({
                 );
               })}
             </ul>
-          </div>
-        )}
-
-        {/* 2 — Need assistance. Before the buy row on purpose: the shop would
-            rather talk to someone unsure about a ₹30,000 frame than lose
-            them to a silent page. */}
-        <div className="mt-8 border border-line bg-paper-raised p-5">
-          <p className="label">{assistHeading?.trim() || "Need assistance?"}</p>
-          <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-            {assistNote?.trim() ||
-              "An optician can tell you how this frame sits, what lenses suit it and whether we have it in another colour."}
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2.5">
-            <a
-              href={enquiry}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="label flex items-center gap-2 border border-ink px-5 py-3 transition-colors hover:bg-ink hover:text-paper"
-            >
-              <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.5} />
-              Chat with us
-            </a>
-            <Link
-              href="/contact"
-              className="label border border-line px-5 py-3 text-ink-soft transition-colors hover:border-ink hover:text-ink"
-            >
-              Get in touch
-            </Link>
-          </div>
-        </div>
-
-        {/* 3 — How to get this frame glazed.
-            Not a choice the shopper makes here: the frame ships as shown and
-            the prescription is taken by an optician afterwards, so this is a
-            note and a way to reach us rather than a control. */}
-        {!priceHidden && (
-          <div className="mt-8 border-l-2 border-brass/50 bg-paper-raised px-5 py-4">
-            <p className="text-sm leading-relaxed text-ink-soft">
-              {prescriptionNote?.trim() || PRESCRIPTION_NOTE}
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-              <Link href="/contact" className="label link-rule text-ink">
-                Contact us
-              </Link>
-              {whatsappNumber && (
-                <a
-                  href={enquiry}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="label inline-flex items-center gap-2 text-ink-soft transition-colors hover:text-ink"
-                >
-                  <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  Ask on WhatsApp
-                </a>
-              )}
-            </div>
           </div>
         )}
 
@@ -441,6 +404,52 @@ export function ProductDetail({
           </button>
         </div>
         )}
+        </div>
+
+        {/* The help box, now after the buy row.
+            It used to sit above it, on the reasoning that the shop would
+            rather talk to someone unsure about a ₹30,000 frame than lose them
+            to a silent page. The shop has since asked for the opposite order:
+            the thing the page is for goes first, and the offer of help comes
+            after it.
+
+            Assistance and the prescription note are one box rather than two.
+            They were saying the same thing twice — ask us — and carrying two
+            near-identical pairs of links to do it. */}
+        <div className="mt-8 border border-line bg-paper-raised p-5">
+          <p className="label">{assistHeading?.trim() || "Need assistance?"}</p>
+          <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+            {assistNote?.trim() ||
+              "An optician can tell you how this frame sits, what lenses suit it and whether we have it in another colour."}
+          </p>
+
+          {/* The glazing note keeps its brass rule, so it still reads as its
+              own point inside the box rather than as a second paragraph.
+              Hidden on a preview-only frame, which has no price to glaze
+              against and sells through the enquiry instead. */}
+          {!priceHidden && (
+            <p className="mt-4 border-l-2 border-brass/50 pl-4 text-sm leading-relaxed text-ink-soft">
+              {prescriptionNote?.trim() || PRESCRIPTION_NOTE}
+            </p>
+          )}
+
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <a
+              href={enquiry}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="label flex items-center gap-2 border border-ink px-5 py-3 transition-colors hover:bg-ink hover:text-paper"
+            >
+              <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.5} />
+              Chat with us
+            </a>
+            <Link
+              href="/contact"
+              className="label border border-line px-5 py-3 text-ink-soft transition-colors hover:border-ink hover:text-ink"
+            >
+              Get in touch
+            </Link>
+          </div>
         </div>
 
         {/* 4 — Everything else, folded away. Specifications open, because
