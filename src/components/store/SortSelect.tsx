@@ -3,9 +3,14 @@
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 
+// Newest first leads, and is the default: it is what the grid shows to a
+// shopper who has not chosen anything. Featured — the shop's own running
+// order — is still here, just no longer the one you land on.
+const DEFAULT_SORT = "newest";
+
 const OPTIONS = [
-  { value: "featured", label: "Featured" },
   { value: "newest", label: "Newest first" },
+  { value: "featured", label: "Featured" },
   { value: "price-asc", label: "Price: low to high" },
   { value: "price-desc", label: "Price: high to low" },
 ];
@@ -18,10 +23,12 @@ export function SortSelect() {
   return (
     <div className="relative">
       <select
-        value={params.get("sort") ?? "featured"}
+        value={params.get("sort") ?? DEFAULT_SORT}
         onChange={(e) => {
           const next = new URLSearchParams(params.toString());
-          if (e.target.value === "featured") next.delete("sort");
+          // The default is carried by an absent parameter, so /shop and
+          // /shop?sort=newest are the same page rather than two.
+          if (e.target.value === DEFAULT_SORT) next.delete("sort");
           else next.set("sort", e.target.value);
           next.delete("page");
           router.push(`${pathname}?${next.toString()}`, { scroll: false });

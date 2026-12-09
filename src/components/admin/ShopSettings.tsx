@@ -93,7 +93,7 @@ export function ShopSettings({ settings }: { settings: Settings }) {
         shuffle,
         setShuffle,
         "Mix the grid",
-        "Stops one house leading every page. The order is held for the length of a visit, so paging forward and back does not reshuffle what the shopper has already scrolled past. Choosing a sort order overrides it."
+        "Applies to the Featured order only — the grid now opens on newest first, which is left in its true order. Stops one house leading every page of Featured. The order is held for the length of a visit, so paging forward and back does not reshuffle what the shopper has already scrolled past."
       )}
     </div>
   );

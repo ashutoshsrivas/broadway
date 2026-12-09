@@ -69,10 +69,16 @@ function orderBy(sort?: string): Prisma.ProductOrderByWithRelationInput[] {
       return [{ price: "asc" }];
     case "price-desc":
       return [{ price: "desc" }];
-    case "newest":
-      return [{ createdAt: "desc" }];
-    default:
+    case "featured":
+      // The shop's own running order, as dragged into place in the admin.
+      // Still offered, but no longer what an arriving shopper gets.
       return [{ sortOrder: "asc" }, { createdAt: "desc" }];
+    case "newest":
+    default:
+      // Newest first is the default: the shop wants the grid to lead with
+      // what has just come in, rather than with a curated order that ages
+      // quietly and leaves new stock buried on page four.
+      return [{ createdAt: "desc" }];
   }
 }
 
@@ -163,9 +169,11 @@ export async function findProducts(f: ShopFilters) {
   const page = Math.max(1, f.page ?? 1);
 
   // The shop asked for the grid to mix brands rather than run Acuvue first
-  // every single time. Only the default order shuffles — asking for "price,
-  // low to high" and getting something else would be a bug, not a feature.
-  const shuffle = f.shuffleSeed != null && !f.sort;
+  // every single time. That now belongs to the Featured order alone: the
+  // default is newest first, and a grid that says newest first must be in
+  // that order. Asking for "price, low to high" and getting something else
+  // would be a bug, not a feature, and so would asking for newest.
+  const shuffle = f.shuffleSeed != null && f.sort === "featured";
 
   if (shuffle) {
     // Ids only, so the whole matching set can be ordered before paging. A
@@ -311,7 +319,8 @@ export async function findProductVariants(f: ShopFilters) {
   const order = (sort?: string): Prisma.ProductVariantOrderByWithRelationInput[] =>
     [...orderBy(sort).map((o) => ({ product: o })), { colorName: "asc" as const }];
 
-  const shuffle = f.shuffleSeed != null && !f.sort;
+  // Featured only — see the note in findProducts.
+  const shuffle = f.shuffleSeed != null && f.sort === "featured";
 
   if (shuffle) {
     const ids = await db.productVariant.findMany({
