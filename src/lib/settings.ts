@@ -65,6 +65,14 @@ export const SETTING_KEYS = {
   /** The number the Call and WhatsApp buttons use on that page. */
   homeServiceWhatsapp: "homeService.whatsapp",
 
+  // ── Razorpay, set from the admin rather than the server's .env ──
+  // The two secrets are stored encrypted; see lib/secret-box.ts. The key id
+  // is not a secret -- it is handed to the shopper's browser to open the
+  // checkout -- so it is stored plainly and may be shown on screen.
+  razorpayKeyId: "payments.razorpay.keyId",
+  razorpayKeySecret: "payments.razorpay.keySecret",
+  razorpayWebhookSecret: "payments.razorpay.webhookSecret",
+
   // ── The collapsible blocks on every product page ──
   productAuthenticity: "product.authenticity",
   productCare: "product.care",

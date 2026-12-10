@@ -4,7 +4,8 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { rateLimit, callerIp } from "@/lib/rate-limit";
 import { nextOrderNumber, priceCart, deductStock } from "@/lib/order";
-import { isRazorpayConfigured, razorpay } from "@/lib/razorpay";
+import Razorpay from "razorpay";
+import { isRazorpayConfigured, razorpayConfig } from "@/lib/razorpay";
 import { checkPromo } from "@/lib/promo";
 import { asShippingMethod } from "@/lib/shipping";
 import { checkGiftCard, commitGiftCard } from "@/lib/gift-card";
@@ -70,7 +71,7 @@ export async function POST(req: NextRequest) {
 
   // An online-payment request is rejected outright when no gateway is
   // configured, rather than creating an order that could never be paid.
-  if (data.paymentMethod === "RAZORPAY" && !isRazorpayConfigured()) {
+  if (data.paymentMethod === "RAZORPAY" && !(await isRazorpayConfigured())) {
     return NextResponse.json(
       { error: "Online payment is unavailable right now. Please choose Cash on Delivery." },
       { status: 400 }
@@ -189,7 +190,15 @@ export async function POST(req: NextRequest) {
   // Online: hand the browser a gateway order to open Razorpay Checkout with.
   // Stock is not touched until the payment is verified.
   try {
-    const gatewayOrder = await razorpay().orders.create({
+    // One read, used for both the client that creates the gateway order and
+    // the key id handed back to the browser. Reading the key id separately
+    // from the environment would hand the shopper an undefined key whenever
+    // the credentials live in the admin rather than in .env.
+    const config = (await razorpayConfig())!;
+    const gatewayOrder = await new Razorpay({
+      key_id: config.keyId,
+      key_secret: config.keySecret,
+    }).orders.create({
       amount: Math.round(order.total * 100), // paise
       currency: "INR",
       receipt: order.orderNumber,
@@ -204,7 +213,7 @@ export async function POST(req: NextRequest) {
       orderNumber: order.orderNumber,
       razorpayOrderId: gatewayOrder.id,
       amount: gatewayOrder.amount,
-      keyId: process.env.RAZORPAY_KEY_ID,
+      keyId: config.keyId,
     });
   } catch (err) {
     console.error("Razorpay order create failed", err);

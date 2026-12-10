@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { LayoutDashboard, GalleryHorizontal, Package, Tags, Receipt, Store, LogOut, Upload, Gift } from "lucide-react";
+import { LayoutDashboard, GalleryHorizontal, Package, Tags, Receipt, Store, LogOut, Upload, Gift, CreditCard } from "lucide-react";
 
 const LINKS = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
@@ -13,6 +13,7 @@ const LINKS = [
   { href: "/admin/categories", label: "Categories", icon: Tags },
   { href: "/admin/orders", label: "Orders", icon: Receipt },
   { href: "/admin/gift-cards", label: "Gift Cards", icon: Gift },
+  { href: "/admin/payments", label: "Payments", icon: CreditCard },
 ];
 
 export function AdminNav() {

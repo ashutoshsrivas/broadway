@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, orderNumber: order.orderNumber });
   }
 
-  const valid = verifyPaymentSignature({
+  const valid = await verifyPaymentSignature({
     razorpayOrderId: parsed.data.razorpay_order_id,
     razorpayPaymentId: parsed.data.razorpay_payment_id,
     signature: parsed.data.razorpay_signature,

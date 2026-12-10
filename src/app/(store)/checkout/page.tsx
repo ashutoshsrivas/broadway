@@ -28,7 +28,7 @@ export default async function CheckoutPage() {
           email: user?.email ?? "",
           phone: user?.phone ?? "",
         }}
-        onlinePaymentAvailable={isRazorpayConfigured()}
+        onlinePaymentAvailable={await isRazorpayConfigured()}
       />
     </div>
   );

@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
  * work however they interleave.
  */
 export async function POST(req: NextRequest) {
-  if (!isWebhookConfigured()) {
+  if (!(await isWebhookConfigured())) {
     // Nothing is registered, so nothing legitimate is calling. Say OK rather
     // than erroring: a 500 here would have Razorpay retrying for hours over a
     // setting we simply have not filled in.
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
   const raw = await req.text();
   const signature = req.headers.get("x-razorpay-signature") ?? "";
 
-  if (!verifyWebhookSignature(raw, signature)) {
+  if (!(await verifyWebhookSignature(raw, signature))) {
     console.warn("Razorpay webhook: bad signature, ignored");
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
