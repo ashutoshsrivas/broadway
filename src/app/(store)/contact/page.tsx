@@ -2,37 +2,59 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Phone, Mail, MessageCircle, MapPin } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
+import { getSettings, SETTING_KEYS } from "@/lib/settings";
+import { getContact } from "@/lib/contact";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Contact Us",
   description: "Talk to a Broadway Opticians optician about frames, lenses or an existing order.",
 };
 
-const CHANNELS = [
-  {
-    icon: Phone,
-    label: "Call us",
-    value: "+91 11 2341 2345",
-    href: "tel:+911123412345",
-    note: "Mon–Sat, 10:30–20:00",
-  },
-  {
-    icon: MessageCircle,
-    label: "WhatsApp",
-    value: "+91 98100 12345",
-    href: "https://wa.me/919810012345",
-    note: "Fastest for order updates",
-  },
-  {
-    icon: Mail,
-    label: "Email",
-    value: "care@broadwayopticals.com",
-    href: "mailto:care@broadwayopticals.com",
-    note: "We reply within one working day",
-  },
-];
+/**
+ * Built from the shop's own details rather than written here. These were
+ * invented stand-ins -- a Delhi landline, a WhatsApp number and an address
+ * that belong to nobody -- and an invented telephone number on a Contact page
+ * is the one piece of placeholder copy a customer will actually act on.
+ */
+function channels(contact: ReturnType<typeof getContact>, whatsapp: string | null) {
+  const digits = (v: string) => v.replace(/[^\d+]/g, "");
+  return [
+    {
+      icon: Phone,
+      label: "Call us",
+      value: contact.phone,
+      href: `tel:${digits(contact.phone)}`,
+      note: contact.phoneAlt ? `Or ${contact.phoneAlt}` : "During shop hours",
+    },
+    ...(whatsapp
+      ? [
+          {
+            icon: MessageCircle,
+            label: "WhatsApp",
+            value: whatsapp,
+            href: `https://wa.me/${digits(whatsapp).replace(/^\+/, "")}`,
+            note: "Fastest for order updates",
+          },
+        ]
+      : []),
+    {
+      icon: Mail,
+      label: "Email",
+      value: contact.email,
+      href: `mailto:${contact.email}`,
+      note: "We reply within one working day",
+    },
+  ];
+}
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const settings = await getSettings();
+  const contact = getContact(settings);
+  const whatsapp = settings[SETTING_KEYS.whatsappNumber]?.trim() || null;
+  const CHANNELS = channels(contact, whatsapp);
+
   return (
     <>
       <PageHeader
@@ -46,7 +68,7 @@ export default function ContactPage() {
       />
 
       <div className="mx-auto max-w-[1500px] px-5 pb-24 lg:px-10">
-        <ul className="grid gap-5 md:grid-cols-3">
+        <ul className={`grid gap-5 ${CHANNELS.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
           {CHANNELS.map(({ icon: Icon, label, value, href, note }) => (
             <li key={label}>
               <a
@@ -68,14 +90,14 @@ export default function ContactPage() {
 
         <div className="deco-frame mt-5 border border-line bg-paper-raised p-9">
           <MapPin className="h-6 w-6 text-brass" strokeWidth={1.2} />
-          <h2 className="display mt-5 text-2xl">Visit the flagship</h2>
-          <p className="mt-3 max-w-md text-[0.95rem] leading-relaxed text-ink-soft">
-            M-42, Outer Circle, Connaught Place, New Delhi 110001.
-            <br />
-            Mon–Sat 10:30–20:00 · Sun 11:00–18:00
+          <h2 className="display mt-5 text-2xl">Visit the shop</h2>
+          <p className="mt-3 max-w-md whitespace-pre-line text-[0.95rem] leading-relaxed text-ink-soft">
+            {contact.address}
+            {"\n"}
+            {contact.hours}
           </p>
           <Link href="/stores" className="label link-rule mt-6 inline-block text-ink-soft">
-            See all six stores →
+            Find the store →
           </Link>
         </div>
       </div>

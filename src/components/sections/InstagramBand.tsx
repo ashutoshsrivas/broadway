@@ -62,11 +62,15 @@ export function InstagramBand({
               key={post.id}
               className="w-[72vw] shrink-0 snap-start sm:w-[44vw] lg:w-[calc((100%-1.5rem)/3)]"
             >
+              {/* 4:5, the portrait ratio Instagram gives a feed post and the
+                  ratio the shop uploads in. Squared, every one of these lost
+                  a fifth of its height to object-cover -- which on a poster
+                  laid out for the full frame crops the wordmark off. */}
               <a
                 href={post.href || profileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative block aspect-square overflow-hidden bg-paper-sunk"
+                className="group relative block aspect-[4/5] overflow-hidden bg-paper-sunk"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img

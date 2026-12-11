@@ -150,7 +150,9 @@ export function InstagramManager({
                 post.isActive ? "border-line" : "border-dashed border-line opacity-55"
               }`}
             >
-              <div className="relative aspect-square overflow-hidden bg-paper-sunk">
+              {/* Matches the storefront's 4:5, so this screen shows what a
+                  visitor will actually see rather than a squarer crop of it. */}
+              <div className="relative aspect-[4/5] overflow-hidden bg-paper-sunk">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={post.imageUrl} alt="" className="h-full w-full object-cover" />
               </div>

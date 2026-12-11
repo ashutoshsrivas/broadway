@@ -1,76 +1,108 @@
 import type { Metadata } from "next";
-import { Phone, Clock, MapPin } from "lucide-react";
+import { Phone, Clock, MapPin, Mail } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
-import { STORES } from "@/lib/stores";
+import { getSettings } from "@/lib/settings";
+import { getContact } from "@/lib/contact";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Find a Store",
-  description: "Six Broadway Opticians stores across Delhi NCR. Free eye tests and fittings at all of them.",
+  title: "Find the Store",
+  description:
+    "Broadway Opticians on the Mall at Mussoorie. Complimentary eye tests, lens consultation and frame fitting.",
 };
 
-export default function StoresPage() {
+/**
+ * One shop, and its details come from the admin.
+ *
+ * This page used to list six invented branches across Delhi, from a hard-coded
+ * table. There is one Broadway, it is on the Mall at Mussoorie, and its
+ * address, phone and hours are already written on the contact screen — so they
+ * are read from there rather than kept a second time here, where the two
+ * copies would quietly drift apart the first time the number changed.
+ */
+export default async function StoresPage() {
+  const contact = getContact(await getSettings());
+
+  const mapsUrl =
+    contact.mapsUrl ||
+    `https://maps.google.com/?q=${encodeURIComponent(`Broadway Opticians ${contact.address}`)}`;
+
   return (
     <>
       <PageHeader
-        eyebrow="Find a Store"
+        eyebrow="Find the Store"
         title={
           <>
-            Six counters across <em>Delhi NCR.</em>
+            On the Mall at <em>Mussoorie.</em>
           </>
         }
-        blurb="Every store offers a complimentary eye test, lens consultation and frame fitting — walk in, or call ahead and we'll keep a slot."
+        blurb="A complimentary eye test, lens consultation and frame fitting — walk in, or call ahead and we'll keep a slot."
       />
 
-      <ul className="mx-auto grid max-w-[1500px] gap-5 px-5 pb-24 md:grid-cols-2 lg:grid-cols-3 lg:px-10">
-        {STORES.map((store) => (
-          <li
-            key={store.name}
-            className={`border p-7 ${
-              "flagship" in store && store.flagship
-                ? "deco-frame border-brass/50 bg-paper-raised"
-                : "border-line bg-paper-raised"
-            }`}
+      <div className="mx-auto max-w-[760px] px-5 pb-24 lg:px-10">
+        <div className="deco-frame border border-brass/50 bg-paper-raised p-8 sm:p-10">
+          <p className="label mb-4 text-brass">Since 1960</p>
+          <h2 className="display text-3xl">Broadway Opticians</h2>
+
+          <dl className="mt-6 space-y-4 text-sm text-ink-soft">
+            <div className="flex gap-3">
+              <dt className="sr-only">Address</dt>
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brass" strokeWidth={1.5} />
+              <dd className="leading-relaxed">{contact.address}</dd>
+            </div>
+
+            <div className="flex gap-3">
+              <dt className="sr-only">Phone</dt>
+              <Phone className="mt-0.5 h-4 w-4 shrink-0 text-brass" strokeWidth={1.5} />
+              <dd className="leading-relaxed">
+                <a
+                  href={`tel:${contact.phone.replace(/\s/g, "")}`}
+                  className="hover:text-ink"
+                >
+                  {contact.phone}
+                </a>
+                {contact.phoneAlt && (
+                  <>
+                    {" · "}
+                    <a
+                      href={`tel:${contact.phoneAlt.replace(/\s/g, "")}`}
+                      className="hover:text-ink"
+                    >
+                      {contact.phoneAlt}
+                    </a>
+                  </>
+                )}
+              </dd>
+            </div>
+
+            <div className="flex gap-3">
+              <dt className="sr-only">Email</dt>
+              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-brass" strokeWidth={1.5} />
+              <dd className="leading-relaxed">
+                <a href={`mailto:${contact.email}`} className="hover:text-ink">
+                  {contact.email}
+                </a>
+              </dd>
+            </div>
+
+            <div className="flex gap-3">
+              <dt className="sr-only">Hours</dt>
+              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brass" strokeWidth={1.5} />
+              <dd className="whitespace-pre-line leading-relaxed">{contact.hours}</dd>
+            </div>
+          </dl>
+
+          <a
+            href={mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="label link-rule mt-8 inline-block text-ink-soft"
           >
-            {"flagship" in store && store.flagship && (
-              <p className="label mb-4 text-brass">Flagship · Since 1974</p>
-            )}
-            <h2 className="display text-2xl">{store.name}</h2>
-
-            <dl className="mt-5 space-y-3.5 text-sm text-ink-soft">
-              <div className="flex gap-3">
-                <dt className="sr-only">Address</dt>
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brass" strokeWidth={1.5} />
-                <dd className="leading-relaxed">{store.address}</dd>
-              </div>
-              <div className="flex gap-3">
-                <dt className="sr-only">Phone</dt>
-                <Phone className="h-4 w-4 shrink-0 text-brass" strokeWidth={1.5} />
-                <dd>
-                  <a href={`tel:${store.phone.replace(/\s/g, "")}`} className="hover:text-ink">
-                    {store.phone}
-                  </a>
-                </dd>
-              </div>
-              <div className="flex gap-3">
-                <dt className="sr-only">Hours</dt>
-                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brass" strokeWidth={1.5} />
-                <dd className="leading-relaxed">{store.hours}</dd>
-              </div>
-            </dl>
-
-            <a
-              href={`https://maps.google.com/?q=${encodeURIComponent(
-                `Broadway Opticians ${store.address}`
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="label link-rule mt-6 inline-block text-ink-soft"
-            >
-              Get directions →
-            </a>
-          </li>
-        ))}
-      </ul>
+            Get directions →
+          </a>
+        </div>
+      </div>
     </>
   );
 }

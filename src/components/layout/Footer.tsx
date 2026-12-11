@@ -167,7 +167,7 @@ export function Footer({ contact }: { contact: ShopContact }) {
       <div className="border-t border-paper/10">
         <div className="mx-auto flex max-w-[1500px] flex-col items-center justify-between gap-3 px-5 py-5 text-xs text-paper/40 sm:flex-row lg:px-10">
           <p className="label text-[0.6rem]">© Broadway Opticians</p>
-          <p className="label text-[0.6rem]">Crafted in New Delhi</p>
+          <p className="label text-[0.6rem]">Crafted in Mussoorie</p>
         </div>
       </div>
     </footer>
