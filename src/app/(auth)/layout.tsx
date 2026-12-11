@@ -12,11 +12,11 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </Link>
 
         <div>
-          <p className="label text-brass">Est. 1974</p>
+          <p className="label text-brass">Est. 1960</p>
           <p className="display mt-5 text-4xl leading-[1.1]">
-            Fifty years of
+            On the Mall
             <br />
-            <em className="text-brass-soft">looking closer.</em>
+            <em className="text-brass-soft">since 1960.</em>
           </p>
           <p className="mt-6 max-w-sm text-sm leading-relaxed text-paper/60">
             Sign in to track your orders, save your addresses, and keep your prescription on file
@@ -24,7 +24,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </p>
         </div>
 
-        <p className="label text-paper/30">Connaught Place · New Delhi</p>
+        <p className="label text-paper/30">The Mall · Mussoorie</p>
       </aside>
 
       <main className="flex flex-1 items-center justify-center px-5 py-14">

@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     template: "%s · Broadway Opticians",
   },
   description:
-    "Designer sunglasses, eyeglasses and contact lenses from the world's finest houses. Expert eye care and precision lens craft since 1974.",
+    "Designer sunglasses, eyeglasses and contact lenses from the world's finest houses. Fitted by opticians on the Mall at Mussoorie since 1960.",
   keywords: ["eyewear", "sunglasses", "eyeglasses", "optical", "frames", "contact lenses", "India"],
 };
 

@@ -1,10 +1,18 @@
 import Link from "next/link";
 
+const OPENED = 1960;
+
+/**
+ * Counted rather than written down, so the band does not quietly become wrong
+ * on a January morning the way "Fifty years" did.
+ */
+const YEARS = new Date().getFullYear() - OPENED;
+
 const MILESTONES = [
-  { figure: "1974", label: "First counter, Connaught Place" },
-  { figure: "50+", label: "Years of lens craft" },
-  { figure: "80+", label: "Houses represented" },
-  { figure: "6", label: "Stores across Delhi NCR" },
+  { figure: String(OPENED), label: "The year we opened" },
+  { figure: `${YEARS}`, label: "Years in the trade" },
+  { figure: "60+", label: "Houses on the shelves" },
+  { figure: "1", label: "Shop, and only one" },
 ];
 
 /**
@@ -29,16 +37,17 @@ export function LegacyBand() {
         <div>
           <p className="label-lg text-brass">Our Legacy</p>
           <h2 className="display mt-5 text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.05]">
-            Fifty years of
+            On the Mall
             <br />
-            <em className="text-brass-soft">looking closer.</em>
+            <em className="text-brass-soft">since 1960.</em>
           </h2>
 
           <p className="mt-6 max-w-lg text-[0.95rem] leading-relaxed text-paper/70">
-            Broadway began in 1974 as a single counter in Connaught Place, grinding lenses by hand
-            for a city that was still learning to read fine print. Five decades on, the craft has
-            not changed — only the instruments have. Every frame that leaves us is still fitted by
-            an optician who measures your face before they sell you anything.
+            Broadway has stood on the Mall at Mussoorie since 1960. One shop, not a chain,
+            and there is no plan for a second. The shelves have changed more than the work
+            has: they now hold houses you would otherwise go down to a city to try on. The
+            fitting has not changed at all. An optician measures your face, and nothing is
+            sold before that happens.
           </p>
 
           <dl className="mt-11 grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-4">
