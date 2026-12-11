@@ -63,7 +63,13 @@ export function MustHaveSpotlight({
   return (
     <section className="border-b border-line bg-paper-raised">
       <div className="mx-auto max-w-[1400px] px-5 py-20 lg:px-10 lg:py-24">
-        <h2 className="label-lg text-center text-ink">{heading}</h2>
+        {/* This was set in the small tracked label face, at thirteen pixels --
+            fine when it was capitals, too quiet once it was not. It is a
+            section heading and now reads at the size of one, in the display
+            face the other bands use. */}
+        <h2 className="display text-center text-[clamp(1.7rem,4.5vw,2.75rem)] leading-[1.1] text-ink">
+          {heading}
+        </h2>
 
         <div className="mt-14 grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
           <Link
@@ -92,14 +98,14 @@ export function MustHaveSpotlight({
             <h3 className="mt-5">
               <Link
                 href={`/product/${product.slug}`}
-                className="label text-[1.6rem] leading-tight tracking-[0.16em] transition-colors hover:text-brass"
+                className="display text-[clamp(1.5rem,3vw,2.1rem)] leading-tight transition-colors hover:text-brass"
               >
                 {product.name}
               </Link>
             </h3>
 
             <p className="mt-6 flex items-baseline gap-3">
-              <span className={`label text-xl ${save > 0 ? "text-clay" : "text-ink"}`}>
+              <span className={`display text-[1.75rem] ${save > 0 ? "text-clay" : "text-ink"}`}>
                 {formatPrice(price)}
               </span>
               {save > 0 && (

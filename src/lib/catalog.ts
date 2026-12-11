@@ -242,7 +242,8 @@ export async function findProducts(f: ShopFilters) {
  * a shape coined in Uploads becomes a filter the moment a product uses it.
  */
 export async function shopFacets() {
-  const [categories, brands, vocabulary, colourRows] = await Promise.all([
+  const [categories, brands, shapeRows, materialRows, sizeRows, genderRows, colourRows] =
+    await Promise.all([
     db.category.findMany({
       where: { isActive: true },
       orderBy: { sortOrder: "asc" },
@@ -253,9 +254,32 @@ export async function shopFacets() {
       orderBy: { name: "asc" },
       select: { name: true, slug: true },
     }),
-    db.attributeValue.findMany({
-      orderBy: [{ usageCount: "desc" }, { label: "asc" }],
-      select: { kind: true, label: true },
+    // Shapes, materials, sizes and audiences come from the frames on the
+    // shelf, the way colour always has. Reading them from the vocabulary
+    // instead meant offering every word anyone had ever typed: the shape list
+    // carried "O", "OV" and "Pantos", used by nothing, and the audience list
+    // had a dozen brand names in it. A filter that returns an empty grid is
+    // worse than one option fewer, so a value earns its place by being on a
+    // frame a shopper can actually buy.
+    db.product.groupBy({
+      by: ["shape"],
+      where: { status: "ACTIVE", ...listableWhere(), shape: { not: null } },
+      _count: { _all: true },
+    }),
+    db.product.groupBy({
+      by: ["material"],
+      where: { status: "ACTIVE", ...listableWhere(), material: { not: null } },
+      _count: { _all: true },
+    }),
+    db.product.groupBy({
+      by: ["size"],
+      where: { status: "ACTIVE", ...listableWhere(), size: { not: null } },
+      _count: { _all: true },
+    }),
+    db.product.groupBy({
+      by: ["gender"],
+      where: { status: "ACTIVE", ...listableWhere() },
+      _count: { _all: true },
     }),
     // Colour comes from the colourways on the shelf rather than the
     // vocabulary: a colour nobody stocks is a filter that returns nothing.
@@ -267,16 +291,25 @@ export async function shopFacets() {
     }),
   ]);
 
-  const of = (kind: string) =>
-    vocabulary.filter((v) => v.kind === kind).map((v) => v.label);
+  // Commonest first, then alphabetical, so the list a shopper scans opens
+  // with the shapes the shop actually sells a lot of.
+  const used = <T extends { _count: { _all: number } }>(
+    rows: T[],
+    value: (row: T) => string | null
+  ): string[] =>
+    rows
+      .map((row) => ({ label: (value(row) ?? "").trim(), n: row._count._all }))
+      .filter((row) => row.label !== "")
+      .sort((a, b) => b.n - a.n || a.label.localeCompare(b.label))
+      .map((row) => row.label);
 
   return {
     categories,
     brands,
-    genders: of("GENDER"),
-    shapes: of("SHAPE"),
-    materials: of("MATERIAL"),
-    sizes: of("SIZE"),
+    genders: used(genderRows, (r) => r.gender),
+    shapes: used(shapeRows, (r) => r.shape),
+    materials: used(materialRows, (r) => r.material),
+    sizes: used(sizeRows, (r) => r.size),
     colours: colourRows.map((c) => c.colorName).filter(Boolean),
   };
 }
