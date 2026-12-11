@@ -26,7 +26,7 @@ export default async function ReturnsPage() {
 
         <h2>What we can&rsquo;t take back</h2>
         <ul>
-          <li>Frames fitted with prescription lenses cut to your power</li>
+          <li>Eyewear fitted with prescription lenses cut to your power</li>
           <li>Contact lenses, once the seal is broken</li>
           <li>Anything showing wear, scratches or damage</li>
         </ul>

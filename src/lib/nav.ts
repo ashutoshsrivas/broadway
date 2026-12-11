@@ -46,7 +46,7 @@ export async function getNavLinks(): Promise<NavItem[]> {
       ? [{ label: sunglasses.name, href: `/shop?category=${sunglasses.slug}`, sortOrder: 2, highlight: false }]
       : []),
     ...(optical
-      ? [{ label: "Optical Frames", href: `/shop?category=${optical.slug}`, sortOrder: 3, highlight: false }]
+      ? [{ label: "Optical Eyewear", href: `/shop?category=${optical.slug}`, sortOrder: 3, highlight: false }]
       : []),
     { label: "Shop by Brand", href: "/shop-by-brand", sortOrder: 4, highlight: false },
     { label: "Sale", href: "/shop?sale=1", sortOrder: 5, highlight: true },

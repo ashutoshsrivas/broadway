@@ -14,7 +14,7 @@ export default async function ShippingPage() {
     <>
       <PageHeader
         eyebrow="Shipping"
-        title="Getting your frames to you"
+        title="Getting your eyewear to you"
         blurb={`Complimentary on orders above ${shipping.freeAbove}. Everything else is a flat ₹99.`}
       />
       <Prose>

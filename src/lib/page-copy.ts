@@ -68,7 +68,7 @@ export const COPY_GROUPS: CopyGroup[] = [
         label: "Paragraph",
         type: "text",
         default:
-          "Frames from the houses that define modern eyewear, kept in a shop on the Mall since 1960. Browse them here, then let an optician fit the one you choose to your face.",
+          "Eyewear from the houses that define it, kept in a shop on the Mall since 1960. Browse them here, then let an optician fit the one you choose to your face.",
       },
     ],
   },
@@ -209,7 +209,7 @@ export const COPY_GROUPS: CopyGroup[] = [
         key: "copy.returns.blurb",
         label: "Line underneath",
         type: "text",
-        default: "Fourteen days on unworn frames, and a free re-fit at any store for as long as you own them.",
+        default: "Fourteen days on unworn eyewear, and a free re-fit at any store for as long as you own them.",
       },
     ],
   },

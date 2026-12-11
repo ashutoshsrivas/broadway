@@ -600,7 +600,7 @@ function NewBanner({
               className="field-box mt-1.5 resize-none"
             />
           </div>
-          <Field label="Button label" value={v.ctaLabel} onChange={(x) => set("ctaLabel", x)} placeholder="Shop All Frames" />
+          <Field label="Button label" value={v.ctaLabel} onChange={(x) => set("ctaLabel", x)} placeholder="Shop All Eyewear" />
           <Field label="Button link" value={v.ctaHref} onChange={(x) => set("ctaHref", x)} placeholder="/shop" />
 
           <label className="block">

@@ -38,7 +38,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProduct(slug);
-  if (!product) return { title: "Frame not found" };
+  if (!product) return { title: "Eyewear not found" };
 
   const label = product.brand ? `${product.brand.name} ${product.name}` : product.name;
   return {

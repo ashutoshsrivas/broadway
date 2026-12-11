@@ -69,7 +69,7 @@ export function Hero({ copy }: { copy: CopyReader }) {
           {/* Caption card overlapping the image corner. */}
           <figcaption className="absolute -bottom-5 left-4 max-w-[15rem] border border-line bg-paper-raised px-6 py-5 lg:-left-10">
             <p className="label text-brass">Now Showing</p>
-            <p className="display mt-2 text-xl leading-tight">The Autumn Frame Edit</p>
+            <p className="display mt-2 text-xl leading-tight">The Autumn Eyewear Edit</p>
             <Link href="/shop?sort=newest" className="label link-rule mt-3 inline-block text-ink-soft">
               View the edit →
             </Link>
