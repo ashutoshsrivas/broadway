@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/PageHeader";
+import { getSettings } from "@/lib/settings";
+import { pageCopy } from "@/lib/page-copy";
+
+export const dynamic = "force-dynamic";
 import { GiftCardBuilder } from "@/components/store/GiftCardBuilder";
 
 export const metadata: Metadata = {
@@ -23,13 +27,14 @@ const POINTS = [
   },
 ];
 
-export default function GiftCardsPage() {
+export default async function GiftCardsPage() {
+  const copy = pageCopy(await getSettings());
   return (
     <>
       <PageHeader
-        eyebrow="Gift Cards"
-        title="Let them choose the frame."
-        blurb="The one present nobody has to pretend to like. Any amount, spendable on anything we sell."
+        eyebrow={copy("copy.giftcards.eyebrow")}
+        title={copy("copy.giftcards.title")}
+        blurb={copy("copy.giftcards.blurb")}
       />
 
       <section className="mx-auto max-w-[1500px] px-5 pb-16 lg:px-10 lg:pb-20">

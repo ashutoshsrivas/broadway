@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CopyReader } from "@/lib/page-copy";
 
 const AUDIENCES = [
   { label: "Men", href: "/shop?gender=MEN" },
@@ -10,23 +11,21 @@ const AUDIENCES = [
  * breaks the grid on the right, overlapped by a brass rule so the two columns
  * read as one composition rather than a split screen.
  */
-export function Hero() {
+export function Hero({ copy }: { copy: CopyReader }) {
   return (
     <section className="relative overflow-hidden bg-paper grain">
       <div className="mx-auto grid max-w-[1500px] items-center gap-10 px-5 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-10 lg:py-24">
         <div className="stagger relative z-10">
-          <p className="label-lg text-brass">Est. 1960 · Mussoorie</p>
+          <p className="label-lg text-brass">{copy("copy.home.hero.eyebrow")}</p>
 
           <h1 className="display mt-6 text-[clamp(2.75rem,7vw,5.25rem)]">
-            See, and
+            {copy("copy.home.hero.headingTop")}
             <br />
-            be <em className="text-brass">seen.</em>
+            be <em className="text-brass">{copy("copy.home.hero.headingEm")}</em>
           </h1>
 
           <p className="mt-7 max-w-md text-[0.95rem] leading-relaxed text-ink-soft">
-            Frames from the houses that define modern eyewear, kept in a shop on the Mall
-            since 1960. Browse them here, then let an optician fit the one you choose to
-            your face.
+            {copy("copy.home.hero.body")}
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-3">

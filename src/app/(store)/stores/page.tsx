@@ -3,6 +3,7 @@ import { Phone, Clock, MapPin, Mail } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { getSettings } from "@/lib/settings";
 import { getContact } from "@/lib/contact";
+import { pageCopy } from "@/lib/page-copy";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,9 @@ export const metadata: Metadata = {
  * copies would quietly drift apart the first time the number changed.
  */
 export default async function StoresPage() {
-  const contact = getContact(await getSettings());
+  const settings = await getSettings();
+  const contact = getContact(settings);
+  const copy = pageCopy(settings);
 
   const mapsUrl =
     contact.mapsUrl ||
@@ -31,13 +34,13 @@ export default async function StoresPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Find the Store"
+        eyebrow={copy("copy.stores.eyebrow")}
         title={
           <>
-            On the Mall at <em>Mussoorie.</em>
+            {copy("copy.stores.titleTop")} <em>{copy("copy.stores.titleEm")}</em>
           </>
         }
-        blurb="A complimentary eye test, lens consultation and frame fitting — walk in, or call ahead and we'll keep a slot."
+        blurb={copy("copy.stores.blurb")}
       />
 
       <div className="mx-auto max-w-[760px] px-5 pb-24 lg:px-10">

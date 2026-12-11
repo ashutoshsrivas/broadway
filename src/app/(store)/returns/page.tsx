@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
 import { PageHeader, Prose } from "@/components/PageHeader";
+import { getSettings } from "@/lib/settings";
+import { pageCopy } from "@/lib/page-copy";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Returns & Exchange" };
 
-export default function ReturnsPage() {
+export default async function ReturnsPage() {
+  const copy = pageCopy(await getSettings());
   return (
     <>
       <PageHeader
-        eyebrow="Returns & Exchange"
-        title="If it isn't right, send it back"
-        blurb="Fourteen days on unworn frames, and a free re-fit at any store for as long as you own them."
+        eyebrow={copy("copy.returns.eyebrow")}
+        title={copy("copy.returns.title")}
+        blurb={copy("copy.returns.blurb")}
       />
       <Prose>
         <h2>The 14-day window</h2>

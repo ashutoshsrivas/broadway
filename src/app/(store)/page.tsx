@@ -18,6 +18,7 @@ import { CategoryBoxes } from "@/components/sections/CategoryBoxes";
 import { BrandLogoRow } from "@/components/sections/BrandLogoRow";
 import { HomeServiceBand } from "@/components/sections/HomeServiceBand";
 import { SETTING_KEYS, getSettings, settingInt } from "@/lib/settings";
+import { pageCopy } from "@/lib/page-copy";
 import { getBrandBlocks, PLACEMENTS } from "@/lib/home-blocks";
 import { getTrustBoxes } from "@/lib/trust";
 import { getHomeService } from "@/lib/home-service";
@@ -27,6 +28,7 @@ export default async function HomePage() {
   // One round of parallel queries for the whole page — each section is a pure
   // renderer, so nothing below fetches on its own.
   const settings = await getSettings();
+  const copy = pageCopy(settings);
 
   // How long a frame counts as new, and how many cards a phone shows: both
   // set in the admin panel, both needed before the queries below.
@@ -191,7 +193,7 @@ export default async function HomePage() {
           not would be cream type on a cream page. */}
       <div className="hero-behind-chrome">
         {banners.length === 0 ? (
-          <Hero />
+          <Hero copy={copy} />
         ) : heroStyle === "lookbook" ? (
           <HeroLookbook
             slides={banners}
@@ -284,7 +286,7 @@ export default async function HomePage() {
       <HomeServiceBand content={homeService} />
 
 
-      <LegacyBand />
+      <LegacyBand copy={copy} />
 
 
       {/* Closing call to the stores — the part of the business a website can't replace. */}

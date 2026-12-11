@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { MessageCircle } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
+import { getSettings } from "@/lib/settings";
+import { pageCopy } from "@/lib/page-copy";
 import { BrandLogo } from "@/components/BrandLogo";
 import { db } from "@/lib/db";
 
@@ -25,6 +27,7 @@ export const metadata: Metadata = {
  * with an empty shelf still has a page, and that page does the asking.
  */
 export default async function ShopByBrandPage() {
+  const copy = pageCopy(await getSettings());
   const brands = await db.brand.findMany({
     where: { isListed: true },
     orderBy: { name: "asc" },
@@ -57,9 +60,9 @@ export default async function ShopByBrandPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Shop by Brand"
-        title="Every house we carry."
-        blurb="Listed A to Z. Every house has a page of its own; one with nothing on the shelf right now has a WhatsApp enquiry on it, and we can usually order it in."
+        eyebrow={copy("copy.brands.eyebrow")}
+        title={copy("copy.brands.title")}
+        blurb={copy("copy.brands.blurb")}
       />
 
       {letters.length > 0 && (

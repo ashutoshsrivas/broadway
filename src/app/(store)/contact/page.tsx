@@ -4,6 +4,7 @@ import { Phone, Mail, MessageCircle, MapPin } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { getSettings, SETTING_KEYS } from "@/lib/settings";
 import { getContact } from "@/lib/contact";
+import { pageCopy } from "@/lib/page-copy";
 
 export const dynamic = "force-dynamic";
 
@@ -52,19 +53,20 @@ function channels(contact: ReturnType<typeof getContact>, whatsapp: string | nul
 export default async function ContactPage() {
   const settings = await getSettings();
   const contact = getContact(settings);
+  const copy = pageCopy(settings);
   const whatsapp = settings[SETTING_KEYS.whatsappNumber]?.trim() || null;
   const CHANNELS = channels(contact, whatsapp);
 
   return (
     <>
       <PageHeader
-        eyebrow="Contact Us"
+        eyebrow={copy("copy.contact.eyebrow")}
         title={
           <>
-            Talk to an <em>optician.</em>
+            {copy("copy.contact.titleTop")} <em>{copy("copy.contact.titleEm")}</em>
           </>
         }
-        blurb="Questions about a prescription, a frame fit, or an order already on its way — reach us however suits you."
+        blurb={copy("copy.contact.blurb")}
       />
 
       <div className="mx-auto max-w-[1500px] px-5 pb-24 lg:px-10">
