@@ -13,6 +13,9 @@ export type ShopFilters = {
   material?: string[];
   colour?: string[];
   size?: string[];
+  /** Lens width in millimetres, as a range. Resolved to `size` before query. */
+  sizeMin?: number;
+  sizeMax?: number;
   frameType?: string[];
   minPrice?: number;
   maxPrice?: number;
@@ -436,4 +439,40 @@ function toShopItem(row: {
       priceOverride: row.priceOverride,
     },
   };
+}
+
+
+/**
+ * The lens widths the shop has frames in, as numbers.
+ *
+ * Size is stored as free text, because that is how it arrives from the houses:
+ * "54", "54 (M)", "50mm - 22mm - 145mm". The number in front is the lens
+ * width in millimetres and is the one a shopper means when they ask for a 52.
+ * Anything with no leading number -- a plain "M" or "L" -- has no place on a
+ * millimetre scale and is left out of the range rather than guessed at.
+ */
+export function sizeNumber(raw: string): number | null {
+  const m = raw.trim().match(/^(\d{2,3})/);
+  if (!m) return null;
+  const n = Number(m[1]);
+  // Lens widths live between roughly 38 and 70; anything outside is a temple
+  // length or a typo and would stretch the slider to uselessness.
+  return n >= 20 && n <= 90 ? n : null;
+}
+
+/** The sizes on the shelf whose lens width falls inside the range asked for. */
+export async function sizesInRange(min?: number, max?: number): Promise<string[]> {
+  if (min == null && max == null) return [];
+  const rows = await db.product.findMany({
+    where: { status: "ACTIVE", ...listableWhere(), size: { not: null } },
+    distinct: ["size"],
+    select: { size: true },
+  });
+  return rows
+    .map((r) => r.size ?? "")
+    .filter((size) => {
+      const n = sizeNumber(size);
+      if (n == null) return false;
+      return (min == null || n >= min) && (max == null || n <= max);
+    });
 }

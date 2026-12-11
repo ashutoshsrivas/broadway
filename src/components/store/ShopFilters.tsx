@@ -56,6 +56,23 @@ export function ShopFilters({
     router.push(`${pathname}?${next.toString()}`, { scroll: false });
   };
 
+  // The millimetre scale is built from the sizes actually on the shelf, so it
+  // never offers a width nothing is made in.
+  const sizeNumbers = facets.sizes
+    .map((size) => {
+      const m = size.trim().match(/^(\d{2,3})/);
+      const n = m ? Number(m[1]) : NaN;
+      return Number.isFinite(n) && n >= 20 && n <= 90 ? n : null;
+    })
+    .filter((n): n is number => n != null);
+
+  const sizeBounds =
+    sizeNumbers.length > 1
+      ? { min: Math.min(...sizeNumbers), max: Math.max(...sizeNumbers) }
+      : null;
+
+  const letterSizes = facets.sizes.filter((size) => !/^\d/.test(size.trim()));
+
   const toggle = (key: string, value: string) =>
     apply((next) => {
       const current = next.getAll(key);
@@ -191,16 +208,49 @@ export function ShopFilters({
         </Group>
       )}
 
-      {facets.sizes.length > 0 && (
+      {(sizeBounds || letterSizes.length > 0) && (
         <Group title="Size">
-          {facets.sizes.map((size) => (
-            <Option
-              key={size}
-              label={size}
-              checked={params.getAll("size").includes(size)}
-              onChange={() => toggle("size", size)}
-            />
-          ))}
+          {/* A catalogue listed only as Small/Medium/Large has no millimetre
+              scale to draw, and must still be filterable. */}
+          {sizeBounds && (
+          <SizeRange
+            // The address bar is the source of truth. When it changes under
+            // us -- the back button, or Clear all -- the control is rebuilt
+            // from it rather than kept in step by hand.
+            key={`${params.get("sizeMin") ?? ""}-${params.get("sizeMax") ?? ""}`}
+            bounds={sizeBounds}
+            min={Number(params.get("sizeMin")) || sizeBounds.min}
+            max={Number(params.get("sizeMax")) || sizeBounds.max}
+            onChange={(lo, hi) =>
+              apply((next) => {
+                // At full width the filter is not doing anything, so it comes
+                // out of the address rather than sitting there as noise.
+                if (lo <= sizeBounds.min && hi >= sizeBounds.max) {
+                  next.delete("sizeMin");
+                  next.delete("sizeMax");
+                } else {
+                  next.set("sizeMin", String(lo));
+                  next.set("sizeMax", String(hi));
+                }
+              })
+            }
+          />
+          )}
+
+          {/* Frames sold as S/M/L rather than in millimetres have no place on
+              the scale, so they keep their own boxes underneath. */}
+          {letterSizes.length > 0 && (
+            <div className={sizeBounds ? "mt-5 space-y-2.5 border-t border-line pt-4" : "space-y-2.5"}>
+              {letterSizes.map((size) => (
+                <Option
+                  key={size}
+                  label={size}
+                  checked={params.getAll("size").includes(size)}
+                  onChange={() => toggle("size", size)}
+                />
+              ))}
+            </div>
+          )}
         </Group>
       )}
 
@@ -289,5 +339,132 @@ function Option({
       </span>
       {label}
     </label>
+  );
+}
+
+
+/**
+ * A lens-width range: two handles on one track, and a number box at each end.
+ *
+ * The boxes are there because a shopper who knows they wear a 52 should be
+ * able to type 52 rather than hunt for it with a thumb -- and because on a
+ * phone a slider handle is a small target. Typing and dragging write the same
+ * two numbers, and the handles cannot cross.
+ */
+function SizeRange({
+  bounds,
+  min,
+  max,
+  onChange,
+}: {
+  bounds: { min: number; max: number };
+  min: number;
+  max: number;
+  onChange: (lo: number, hi: number) => void;
+}) {
+  const [lo, setLo] = useState(min);
+  const [hi, setHi] = useState(max);
+
+  const span = Math.max(1, bounds.max - bounds.min);
+  const pct = (v: number) => ((v - bounds.min) / span) * 100;
+
+  const commit = (nextLo: number, nextHi: number) => {
+    const a = Math.min(Math.max(nextLo, bounds.min), bounds.max);
+    const b = Math.min(Math.max(nextHi, bounds.min), bounds.max);
+    const loFinal = Math.min(a, b);
+    const hiFinal = Math.max(a, b);
+    setLo(loFinal);
+    setHi(hiFinal);
+    onChange(loFinal, hiFinal);
+  };
+
+  return (
+    <div>
+      <div className="flex items-center gap-3">
+        <NumberBox
+          key={`lo-${lo}`}
+          value={lo}
+          label="Smallest lens width in millimetres"
+          onCommit={(v) => commit(v, hi)}
+        />
+        <span className="text-xs text-ink-muted">to</span>
+        <NumberBox
+          key={`hi-${hi}`}
+          value={hi}
+          label="Largest lens width in millimetres"
+          onCommit={(v) => commit(lo, v)}
+        />
+        <span className="text-xs text-ink-muted">mm</span>
+      </div>
+
+      <div className="relative mt-5 h-5">
+        {/* The track, and the stretch of it the range covers. */}
+        <span className="absolute left-0 right-0 top-1/2 h-px -translate-y-1/2 bg-line" />
+        <span
+          className="absolute top-1/2 h-px -translate-y-1/2 bg-brass"
+          style={{ left: `${pct(lo)}%`, right: `${100 - pct(hi)}%` }}
+        />
+
+        {/* Two range inputs over one track. Each is transparent except for its
+            handle, and pointer-events are handed back to the handles alone so
+            the one underneath stays reachable. */}
+        <input
+          type="range"
+          aria-label="Smallest lens width"
+          min={bounds.min}
+          max={bounds.max}
+          value={lo}
+          onChange={(e) => setLo(Math.min(Number(e.target.value), hi))}
+          onPointerUp={() => commit(lo, hi)}
+          onKeyUp={() => commit(lo, hi)}
+          className="range-thumb absolute inset-0 w-full"
+        />
+        <input
+          type="range"
+          aria-label="Largest lens width"
+          min={bounds.min}
+          max={bounds.max}
+          value={hi}
+          onChange={(e) => setHi(Math.max(Number(e.target.value), lo))}
+          onPointerUp={() => commit(lo, hi)}
+          onKeyUp={() => commit(lo, hi)}
+          className="range-thumb absolute inset-0 w-full"
+        />
+      </div>
+    </div>
+  );
+}
+
+/** A small number box that only reports a figure once it is finished with. */
+function NumberBox({
+  value,
+  label,
+  onCommit,
+}: {
+  value: number;
+  label: string;
+  onCommit: (v: number) => void;
+}) {
+  const [draft, setDraft] = useState(String(value));
+
+  const send = () => {
+    const n = Number(draft);
+    if (Number.isFinite(n)) onCommit(n);
+    else setDraft(String(value));
+  };
+
+  return (
+    <input
+      type="number"
+      inputMode="numeric"
+      aria-label={label}
+      value={draft}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={send}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+      }}
+      className="w-16 border border-line bg-paper px-2 py-1.5 text-center text-sm text-ink focus:border-brass focus:outline-none"
+    />
   );
 }

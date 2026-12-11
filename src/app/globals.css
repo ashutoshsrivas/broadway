@@ -1138,3 +1138,45 @@ html:not(.js) .journey-rider {
 html:not(.js) .journey-door {
   opacity: 1;
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   RANGE HANDLES
+   Two of these sit over one track in the size filter, so each input is
+   invisible apart from its handle, and only the handle takes the pointer --
+   otherwise the upper input would cover the lower one's handle entirely and
+   the smaller end of the range could never be dragged.
+   ───────────────────────────────────────────────────────────────────────── */
+.range-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+  margin: 0;
+}
+
+.range-thumb::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+  height: 1.0625rem;
+  width: 1.0625rem;
+  border-radius: 9999px;
+  border: 1px solid var(--brass, #8c7034);
+  background: var(--paper, #faf7f2);
+  cursor: pointer;
+}
+
+.range-thumb::-moz-range-thumb {
+  pointer-events: auto;
+  height: 1.0625rem;
+  width: 1.0625rem;
+  border-radius: 9999px;
+  border: 1px solid var(--brass, #8c7034);
+  background: var(--paper, #faf7f2);
+  cursor: pointer;
+}
+
+.range-thumb:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--brass, #8c7034);
+  outline-offset: 2px;
+}

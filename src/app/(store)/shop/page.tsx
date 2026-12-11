@@ -8,6 +8,7 @@ import {
   findProductVariants,
   findProducts,
   shopFacets,
+  sizesInRange,
 } from "@/lib/catalog";
 import { ProductCard } from "@/components/store/ProductCard";
 import { ShopFilters } from "@/components/store/ShopFilters";
@@ -69,6 +70,20 @@ export default async function ShopPage({
   // black does not.
   const splitVariants = settingOn(settings, SETTING_KEYS.shopSplitVariants);
 
+  // The size filter is a millimetre range, but size is stored as free text
+  // ("54", "54 (M)", "50mm - 22mm - 145mm"). The range is turned into the
+  // list of size strings that fall inside it before the query runs, so the
+  // query itself still does the plain "size IN (...)" it always did.
+  const sizeMin = asNumber(sp.sizeMin);
+  const sizeMax = asNumber(sp.sizeMax);
+  const sizeRangeAsked = sizeMin != null || sizeMax != null;
+  const matched = sizeRangeAsked ? await sizesInRange(sizeMin, sizeMax) : [];
+  // A range that matches no size must return nothing, not everything. Left as
+  // an empty list it would drop out of the query and quietly widen the grid
+  // to the whole catalogue -- the filter would look applied and do the
+  // opposite of what it says.
+  const sizeFromRange = sizeRangeAsked && matched.length === 0 ? ["\u0000none"] : matched;
+
   const filters = {
     category,
     q: query,
@@ -77,7 +92,7 @@ export default async function ShopPage({
     shape: asList(sp.shape),
     material: asList(sp.material),
     colour: asList(sp.colour),
-    size: asList(sp.size),
+    size: [...asList(sp.size), ...sizeFromRange],
     frameType: asList(sp.frameType),
     minPrice: asNumber(sp.minPrice),
     maxPrice: asNumber(sp.maxPrice),

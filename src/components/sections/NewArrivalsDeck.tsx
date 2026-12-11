@@ -193,13 +193,11 @@ export function NewArrivalsDeck({
                   </span>
                 )}
 
-                <span
-                  className={`label text-[0.5rem] transition-colors ${
-                    selected ? "text-brass" : "text-ink-muted/70"
-                  }`}
-                >
-                  {brand.products.length} new
-                </span>
+                {/* The house's own count used to sit here -- "3 new", "6
+                    new". It told a shopper how little there was as often as
+                    how much, and set the tile's width by a number rather
+                    than by the mark on it. The tab is the house; what is
+                    behind it is the grid's business. */}
 
                 {/* The brass rule is what marks the active house, now that
                     the tab itself no longer reverses. */}
