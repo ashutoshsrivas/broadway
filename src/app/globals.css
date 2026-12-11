@@ -136,19 +136,29 @@ input[type="number"] {
    TYPE UTILITIES
    ───────────────────────────────────────────────────────────────────────── */
 
-/* The house label: tracked uppercase Jost. Eyebrows, nav, buttons, badges —
-   anything that is a signpost rather than prose. */
+/* The house label: tracked Jost. Eyebrows, nav, buttons, badges — anything
+   that is a signpost rather than prose.
+
+   It used to force uppercase, which put most of the site's signposting in
+   capitals: the whole navigation, every button, every badge and eyebrow. The
+   shop asked for sentence case, so the transform is gone and the words now
+   read as they are written in the pages themselves -- which was always
+   sentence case underneath, so nothing had to be retyped.
+
+   The tracking came down with it. Letter-spacing of 0.18em is set for
+   capitals, which have no ascenders or descenders to separate them; left at
+   that width over lower-case it reads as though the words have been pulled
+   apart. These two values belong together and should move together. */
 .label {
   font-family: var(--font-sans);
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.08em;
   font-weight: 500;
   font-size: 0.6875rem;
   line-height: 1;
 }
 
 .label-lg {
-  letter-spacing: 0.22em;
+  letter-spacing: 0.1em;
   font-size: 0.8125rem;
 }
 
