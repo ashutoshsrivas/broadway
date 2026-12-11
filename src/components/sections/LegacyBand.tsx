@@ -17,8 +17,8 @@ export function LegacyBand({ copy }: { copy: CopyReader }) {
         <div className="deco-frame relative aspect-[5/4] overflow-hidden lg:order-last">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="https://images.unsplash.com/photo-1517948430535-1e2469d314fe?w=1200&q=80&auto=format&fit=crop"
-            alt="A pair of eyeglasses held up against an optician’s eye chart"
+            src={copy("copy.home.legacy.image")}
+            alt={copy("copy.home.legacy.alt")}
             loading="lazy"
             className="h-full w-full object-cover"
           />

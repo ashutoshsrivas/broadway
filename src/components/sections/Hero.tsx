@@ -59,8 +59,8 @@ export function Hero({ copy }: { copy: CopyReader }) {
           <div className="deco-frame relative aspect-[4/5] overflow-hidden bg-paper-sunk lg:aspect-[5/6]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="https://images.unsplash.com/photo-1605813808456-26c16c0dfb77?w=1200&q=80&auto=format&fit=crop"
-              alt="A model wearing oversized cat-eye sunglasses"
+              src={copy("copy.home.hero.image")}
+              alt={copy("copy.home.hero.alt")}
               className="h-full w-full object-cover"
               fetchPriority="high"
             />

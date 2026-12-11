@@ -23,8 +23,12 @@ export type CopyField = {
   key: string;
   label: string;
   hint?: string;
-  /** A one-line input, or a box for something with paragraphs. */
-  type: "line" | "text";
+  /**
+   * A one-line input, a box for something with paragraphs, or a picture with
+   * an upload button. An image field's value is the address of the file; its
+   * default is the stock photograph the site shipped with.
+   */
+  type: "line" | "text" | "image";
   default: string;
 };
 
@@ -45,6 +49,20 @@ export const COPY_GROUPS: CopyGroup[] = [
       { key: "copy.home.hero.eyebrow", label: "Small line above", type: "line", default: "Est. 1960 · Mussoorie" },
       { key: "copy.home.hero.headingTop", label: "Heading, first line", type: "line", default: "See, and" },
       { key: "copy.home.hero.headingEm", label: "Heading, second line", hint: "Shown in the gold italic.", type: "line", default: "seen." },
+      {
+        key: "copy.home.hero.image",
+        label: "Photograph",
+        hint: "The portrait on the right of the banner. Upright pictures suit this slot.",
+        type: "image",
+        default: "https://images.unsplash.com/photo-1605813808456-26c16c0dfb77?w=1200&q=80&auto=format&fit=crop",
+      },
+      {
+        key: "copy.home.hero.alt",
+        label: "Describing the photograph",
+        hint: "Read aloud to people who cannot see it, and shown if the picture fails to load.",
+        type: "line",
+        default: "A model wearing oversized cat-eye sunglasses",
+      },
       {
         key: "copy.home.hero.body",
         label: "Paragraph",
@@ -76,6 +94,19 @@ export const COPY_GROUPS: CopyGroup[] = [
         type: "text",
         default: "1960 | The year we opened\nYEARS | Years in the trade\n60+ | Houses on the shelves\n1 | Shop, and only one",
       },
+      {
+        key: "copy.home.legacy.image",
+        label: "Photograph",
+        hint: "Sits beside the writing in the green band. A landscape picture suits this slot.",
+        type: "image",
+        default: "https://images.unsplash.com/photo-1517948430535-1e2469d314fe?w=1200&q=80&auto=format&fit=crop",
+      },
+      {
+        key: "copy.home.legacy.alt",
+        label: "Describing the photograph",
+        type: "line",
+        default: "A pair of eyeglasses held up against an optician's eye chart",
+      },
       { key: "copy.home.legacy.linkLabel", label: "Link at the bottom", type: "line", default: "Read our story →" },
     ],
   },
@@ -105,6 +136,19 @@ export const COPY_GROUPS: CopyGroup[] = [
           "The shelves | Chosen one at a time | Sixty-odd houses, picked individually rather than taken as a package. A name on a temple is not a reason to stock it. If a frame does not suit your face we will tell you, even when it is the expensive one and you have already decided you like it.",
           "The fitting | Before anything is cut | An optician measures first. The width of your face, the bridge, where the frame sits on your ear, how your eye lines up behind the lens. Everything after that is grinding and fitting. It is why we would rather you walked in, and why we will come to you if you cannot.",
         ].join("\n\n"),
+      },
+      {
+        key: "copy.about.image",
+        label: "Wide photograph",
+        hint: "The banner across the top of the story, under the title. Very wide and short.",
+        type: "image",
+        default: "https://images.unsplash.com/photo-1534078477103-9f6a18b3a5e2?w=1800&q=80&auto=format&fit=crop",
+      },
+      {
+        key: "copy.about.imageAlt",
+        label: "Describing the photograph",
+        type: "line",
+        default: "A wall of eyewear frames in the Broadway Opticians showroom",
       },
       { key: "copy.about.closingLabel", label: "Closing block — small line", type: "line", default: "Come and See" },
       { key: "copy.about.closingHeadingTop", label: "Closing block — heading, plain part", type: "line", default: "The fitting is the" },

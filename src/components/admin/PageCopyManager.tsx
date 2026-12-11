@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { ChevronDown, RotateCcw } from "lucide-react";
+import { ChevronDown, RotateCcw, Upload } from "lucide-react";
 import type { CopyGroup } from "@/lib/page-copy";
 
 /**
@@ -104,7 +104,13 @@ export function PageCopyManager({
                   {group.fields.map((field) => (
                     <label key={field.key} className="block">
                       <span className="text-sm font-medium">{field.label}</span>
-                      {field.type === "text" ? (
+                      {field.type === "image" ? (
+                        <ImageField
+                          value={draft[field.key] ?? ""}
+                          fallback={defaults[field.key] ?? ""}
+                          onChange={(v) => set(field.key, v)}
+                        />
+                      ) : field.type === "text" ? (
                         <textarea
                           rows={field.default.length > 220 ? 7 : 3}
                           value={draft[field.key] ?? ""}
@@ -151,6 +157,86 @@ export function PageCopyManager({
           </section>
         );
       })}
+    </div>
+  );
+}
+
+
+/**
+ * A picture, with the one shipped with the site shown until something is put
+ * in its place. The address is editable underneath for anyone who would rather
+ * paste one from the Uploads screen than upload again.
+ */
+function ImageField({
+  value,
+  fallback,
+  onChange,
+}: {
+  value: string;
+  fallback: string;
+  onChange: (v: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const shown = value || fallback;
+
+  const upload = async (files: FileList | null) => {
+    const file = files?.[0];
+    if (!file) return;
+    setBusy(true);
+    const body = new FormData();
+    body.append("file", file);
+    const res = await fetch("/api/upload", { method: "POST", body });
+    const data = await res.json().catch(() => ({}));
+    setBusy(false);
+    if (!res.ok || !data.url) {
+      toast.error(data.error ?? "Upload failed.");
+      return;
+    }
+    onChange(data.url);
+    toast.success("Uploaded — press Save to use it.");
+  };
+
+  return (
+    <div className="mt-1.5">
+      <div className="flex items-start gap-4">
+        <div className="relative h-24 w-32 shrink-0 overflow-hidden border border-line bg-paper-sunk">
+          {shown ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={shown} alt="" className="h-full w-full object-cover" />
+          ) : null}
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <label className="inline-flex cursor-pointer items-center gap-2 border border-line px-3 py-2 text-xs">
+            <Upload className="h-3.5 w-3.5" />
+            {busy ? "Uploading…" : "Upload a picture"}
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => upload(e.target.files)}
+            />
+          </label>
+
+          {value && (
+            <button
+              type="button"
+              onClick={() => onChange("")}
+              className="ml-2 border border-line px-3 py-2 text-xs"
+            >
+              Use the original
+            </button>
+          )}
+
+          <input
+            type="text"
+            value={value}
+            placeholder={fallback}
+            onChange={(e) => onChange(e.target.value)}
+            className="mt-2 w-full border border-line bg-paper px-2.5 py-1.5 text-xs"
+          />
+        </div>
+      </div>
     </div>
   );
 }

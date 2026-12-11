@@ -33,8 +33,8 @@ export default async function AboutPage() {
         <div className="relative aspect-[21/9] overflow-hidden bg-paper-sunk">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="https://images.unsplash.com/photo-1534078477103-9f6a18b3a5e2?w=1800&q=80&auto=format&fit=crop"
-            alt="A wall of eyewear frames in the Broadway Opticians showroom"
+            src={copy("copy.about.image")}
+            alt={copy("copy.about.imageAlt")}
             className="h-full w-full object-cover"
           />
         </div>
