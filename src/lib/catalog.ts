@@ -70,9 +70,16 @@ function orderBy(sort?: string): Prisma.ProductOrderByWithRelationInput[] {
     case "price-desc":
       return [{ price: "desc" }];
     case "featured":
-      // The shop's own running order, as dragged into place in the admin.
+      // The shop's own running order, set on the Featured order screen.
       // Still offered, but no longer what an arriving shopper gets.
-      return [{ sortOrder: "asc" }, { createdAt: "desc" }];
+      //
+      // Featured frames lead, and only then the order the shop put them in.
+      // Without that first clause every frame the shop has NOT featured sorts
+      // ahead of the ones it has: an unranked product keeps sortOrder 0, and 0
+      // sorts before the 1, 2, 3… the ordering screen writes. The curated
+      // frames would end up behind all 322 of the others -- the exact
+      // opposite of what the screen appears to do.
+      return [{ isFeatured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }];
     case "newest":
     default:
       // Newest first is the default: the shop wants the grid to lead with
@@ -181,11 +188,20 @@ export async function findProducts(f: ShopFilters) {
     // RAND() and a hand-written copy of the filter clause.
     const ids = await db.product.findMany({
       where,
-      orderBy: orderBy(undefined),
-      select: { id: true },
+      orderBy: orderBy("featured"),
+      select: { id: true, isFeatured: true },
     });
 
-    const order = shuffled(ids.map((r) => r.id), f.shuffleSeed!);
+    // Shuffling is for the long tail, not for the frames the shop has put in
+    // a deliberate order. Mixing those too would quietly undo the Featured
+    // order screen: it would save an order the grid then ignored, which is
+    // worse than not offering the screen at all. So the featured frames stay
+    // exactly as they were arranged, at the front, and the rest are mixed
+    // behind them -- which is what the shuffle was asked for in the first
+    // place, so the grid does not open with the same brand every time.
+    const picked = ids.filter((r) => r.isFeatured).map((r) => r.id);
+    const rest = ids.filter((r) => !r.isFeatured).map((r) => r.id);
+    const order = [...picked, ...shuffled(rest, f.shuffleSeed!)];
     const slice = order.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
     const rows = await db.product.findMany({
@@ -325,11 +341,14 @@ export async function findProductVariants(f: ShopFilters) {
   if (shuffle) {
     const ids = await db.productVariant.findMany({
       where,
-      orderBy: order(undefined),
-      select: { id: true },
+      orderBy: order("featured"),
+      select: { id: true, product: { select: { isFeatured: true } } },
     });
 
-    const shuffledIds = shuffled(ids.map((r) => r.id), f.shuffleSeed!);
+    // Featured colourways keep the order the shop arranged; see findProducts.
+    const picked = ids.filter((r) => r.product.isFeatured).map((r) => r.id);
+    const rest = ids.filter((r) => !r.product.isFeatured).map((r) => r.id);
+    const shuffledIds = [...picked, ...shuffled(rest, f.shuffleSeed!)];
     const slice = shuffledIds.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
     const rows = await db.productVariant.findMany({ where: { id: { in: slice } }, select });

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { DeleteProductButton } from "@/components/admin/DeleteProductButton";
 import { ProductFilterBar } from "@/components/admin/ProductFilterBar";
 import { ProductQuickEdit } from "@/components/admin/ProductQuickEdit";
+import { DuplicateProductButton } from "@/components/admin/DuplicateProductButton";
 import {
   ADMIN_PAGE_SIZE,
   adminProductOrderBy,
@@ -78,6 +79,9 @@ export default async function AdminProductsPage({
             {filtered ? `${matching} of ${total} total` : `${total} total`}
           </p>
         </div>
+        <Link href="/admin/products/featured" className="label link-rule mr-5 text-ink-soft">
+          Featured order
+        </Link>
         <Link href="/admin/products/new" className="btn-ink label flex items-center gap-2 px-7 py-3.5">
           <Plus className="h-4 w-4" strokeWidth={2} />
           New Product
@@ -183,6 +187,7 @@ export default async function AdminProductsPage({
                         >
                           Edit
                         </Link>
+                        <DuplicateProductButton id={product.id} name={product.name} />
                         <DeleteProductButton id={product.id} name={product.name} />
                       </div>
                     </td>
