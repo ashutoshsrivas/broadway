@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { waNumber } from "@/lib/whatsapp";
 import type { Metadata } from "next";
 import { MapPin, Phone, MessageCircle, Clock } from "lucide-react";
 import { getSettings } from "@/lib/settings";
@@ -44,7 +45,7 @@ export default async function BroadwayAtHomePage() {
   const boxes = await getTrustBoxes();
 
   const callNumber = content.phone ?? contact.phone;
-  const waDigits = (content.whatsapp ?? content.phone ?? "").replace(/\D/g, "");
+  const waDigits = waNumber(content.whatsapp ?? content.phone);
   const waHref = waDigits
     ? `https://wa.me/${waDigits}?text=${encodeURIComponent(
         "Hello Broadway — I'd like to book a home appointment."

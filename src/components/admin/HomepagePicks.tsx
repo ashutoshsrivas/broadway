@@ -146,7 +146,7 @@ export function HomepagePicks({
         <input
           value={v.whatsappNumber}
           onChange={(e) => setV({ ...v, whatsappNumber: e.target.value })}
-          placeholder="919810012345"
+          placeholder="+91 99999 72580"
           inputMode="numeric"
           className="field-box max-w-xs"
         />

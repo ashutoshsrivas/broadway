@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { getSettings, SETTING_KEYS } from "@/lib/settings";
 import { getContact } from "@/lib/contact";
 import { pageCopy } from "@/lib/page-copy";
+import { waNumber } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,7 @@ function channels(contact: ReturnType<typeof getContact>, whatsapp: string | nul
             icon: MessageCircle,
             label: "WhatsApp",
             value: whatsapp,
-            href: `https://wa.me/${digits(whatsapp).replace(/^\+/, "")}`,
+            href: `https://wa.me/${waNumber(whatsapp)}`,
             note: "Fastest for order updates",
           },
         ]

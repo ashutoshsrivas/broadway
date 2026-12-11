@@ -1,5 +1,25 @@
-/** Fallback used when the shop has not set a number in the admin panel. */
-const DEFAULT_NUMBER = "919810012345";
+/**
+ * Put a number into the form wa.me insists on: digits only, country code
+ * included, no plus and no spaces.
+ *
+ * wa.me does not guess a country. Handed ten digits it opens a chat with
+ * nobody, silently -- the page loads, the link looks fine, and the enquiry is
+ * simply never sent. The shop had exactly this: "9999972580" saved in the
+ * admin, so every brand and product enquiry button on the site was dead.
+ *
+ * Ten digits is a complete Indian number without its country code, mobile or
+ * landline-with-STD alike, so 91 goes in front. A leading 0 is the domestic
+ * trunk prefix and is dropped first. Anything already carrying a country code
+ * is left exactly as it is, so a number saved as "+91 75977 72222" -- or one
+ * day a number somewhere else entirely -- still works.
+ */
+export function waNumber(raw?: string | null): string {
+  const digits = (raw ?? "").replace(/\D/g, "");
+  if (!digits) return "";
+
+  const trunkless = digits.length === 11 && digits.startsWith("0") ? digits.slice(1) : digits;
+  return trunkless.length === 10 ? `91${trunkless}` : trunkless;
+}
 
 /**
  * A wa.me link with the enquiry already written.
@@ -45,8 +65,14 @@ export function productEnquiryLink(
   return waLink(lines.join("\n"), number);
 }
 
-/** wa.me wants digits only — no +, spaces or dashes. */
+/**
+ * With no number saved this points at the contact page rather than at a
+ * wa.me chat with nobody. There used to be a hard-coded fallback here, a
+ * Delhi mobile invented along with the rest of the placeholder shop -- so an
+ * unconfigured site sent its customers' enquiries to a stranger.
+ */
 function waLink(text: string, number?: string | null): string {
-  const digits = (number || DEFAULT_NUMBER).replace(/\D/g, "");
-  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+  const to = waNumber(number);
+  if (!to) return "/contact";
+  return `https://wa.me/${to}?text=${encodeURIComponent(text)}`;
 }
