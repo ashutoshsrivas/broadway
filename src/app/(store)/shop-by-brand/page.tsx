@@ -4,6 +4,7 @@ import { MessageCircle } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { getSettings } from "@/lib/settings";
 import { pageCopy } from "@/lib/page-copy";
+import { EditSpot } from "@/components/edit/EditSpot";
 import { BrandLogo } from "@/components/BrandLogo";
 import { db } from "@/lib/db";
 
@@ -52,18 +53,23 @@ export default async function ShopByBrandPage() {
   }
 
   const letters = [...groups.keys()].sort((a, b) =>
-    a === "#" ? 1 : b === "#" ? -1 : a.localeCompare(b)
+    a === "#" ? 1 : b === "#" ? -1 : a.localeCompare(b),
   );
 
   const withoutLogo = brands.filter((b) => !b.logoUrl).length;
 
   return (
     <>
-      <PageHeader
-        eyebrow={copy("copy.brands.eyebrow")}
-        title={copy("copy.brands.title")}
-        blurb={copy("copy.brands.blurb")}
-      />
+      <EditSpot
+        label="The masthead"
+        keys={["copy.brands.eyebrow", "copy.brands.title", "copy.brands.blurb"]}
+      >
+        <PageHeader
+          eyebrow={copy("copy.brands.eyebrow")}
+          title={copy("copy.brands.title")}
+          blurb={copy("copy.brands.blurb")}
+        />
+      </EditSpot>
 
       {letters.length > 0 && (
         // The jump bar. Sticky on a phone, where the list is longest and the
@@ -129,8 +135,8 @@ export default async function ShopByBrandPage() {
           // Said out loud rather than left as a page of grey wordmarks nobody
           // can explain. The shop sees this; a shopper reads it as a list.
           <p className="label mt-4 text-center text-[0.55rem] text-ink-muted">
-            Placeholder — {withoutLogo} house{withoutLogo === 1 ? "" : "s"} shown by name
-            because no logo has been uploaded yet. Add one under Categories &amp; Brands.
+            Placeholder — {withoutLogo} house{withoutLogo === 1 ? "" : "s"} shown by name because no
+            logo has been uploaded yet. Add one under Categories &amp; Brands.
           </p>
         )}
       </section>

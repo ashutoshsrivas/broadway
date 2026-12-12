@@ -11,6 +11,8 @@ import { ComingSoon } from "@/components/store/ComingSoon";
 import { isAdmin } from "@/lib/auth";
 import { getFestive } from "@/lib/christmas";
 import { Snowfall } from "@/components/store/Snowfall";
+import { getEditState } from "@/lib/edit-mode";
+import { EditMode } from "@/components/edit/EditMode";
 
 // The catalogue changes from the admin panel, so the storefront renders per
 // request rather than being frozen at build time.
@@ -19,10 +21,13 @@ export const dynamic = "force-dynamic";
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   // Fetched once here and handed to the client header, so the nav needs no
   // round-trip of its own.
-  const [navLinks, promo, settings] = await Promise.all([
+  const [navLinks, promo, settings, edit] = await Promise.all([
     getMenu(),
     getPromo(),
     getSettings(),
+    // Costs nothing for a visitor with no session cookie, which is nearly
+    // everyone; see lib/edit-mode.
+    getEditState(),
   ]);
 
   // ── The holding page ──
@@ -67,24 +72,26 @@ export default async function StoreLayout({ children }: { children: React.ReactN
     // `contents` keeps the wrapper out of the layout entirely — the header,
     // main and footer stay direct flex children of body — while still giving
     // the festive stylesheet one ancestor to hang every seasonal rule on.
-    <div className={festive.on ? "contents season-christmas" : "contents"}>
-      {settingOn(settings, SETTING_KEYS.comingSoonEnabled) && (
-        <p className="label bg-brass px-5 py-2 text-center text-[0.6rem] text-ink">
-          Coming soon is on — visitors see the holding page. You are signed in as an admin.
-        </p>
-      )}
-      {showStrip && (
-        <AnnouncementBar
-          notices={announcementOn ? festiveNotices : [festive.greeting]}
-          festive={festive.on}
-        />
-      )}
-      <Header navLinks={navLinks} festiveEggs={festive.eggs} />
-      <main className="flex-1">{children}</main>
-      <Footer contact={getContact(settings)} festiveEggs={festive.eggs} />
-      <CartDrawer />
-      <WelcomeOffer promo={promo} />
-      {festive.snow && <Snowfall />}
-    </div>
+    <EditMode admin={edit.admin} editing={edit.editing}>
+      <div className={festive.on ? "contents season-christmas" : "contents"}>
+        {settingOn(settings, SETTING_KEYS.comingSoonEnabled) && (
+          <p className="label bg-brass px-5 py-2 text-center text-[0.6rem] text-ink">
+            Coming soon is on — visitors see the holding page. You are signed in as an admin.
+          </p>
+        )}
+        {showStrip && (
+          <AnnouncementBar
+            notices={announcementOn ? festiveNotices : [festive.greeting]}
+            festive={festive.on}
+          />
+        )}
+        <Header navLinks={navLinks} festiveEggs={festive.eggs} />
+        <main className="flex-1">{children}</main>
+        <Footer contact={getContact(settings)} festiveEggs={festive.eggs} />
+        <CartDrawer />
+        <WelcomeOffer promo={promo} />
+        {festive.snow && <Snowfall />}
+      </div>
+    </EditMode>
   );
 }

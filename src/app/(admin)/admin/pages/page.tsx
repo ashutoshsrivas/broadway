@@ -31,6 +31,14 @@ export default async function PagesCopyPage() {
         own screens.
       </p>
 
+      <p className="mt-4 border border-brass/40 bg-brass/5 px-4 py-3 text-sm leading-relaxed text-ink-soft">
+        <strong className="text-ink">Or edit it on the site itself.</strong> Press{" "}
+        <em>Edit Website</em> in the menu and the shop opens with every piece of wording
+        marked. Click any of it to change it where it sits, so you can see the page you
+        are changing. This screen shows the same wording as a list, which is quicker when
+        you know exactly what you are looking for.
+      </p>
+
       <div className="mt-8">
         <PageCopyManager groups={COPY_GROUPS} values={values} defaults={defaults} />
       </div>

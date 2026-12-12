@@ -3,7 +3,21 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { LayoutDashboard, GalleryHorizontal, Package, Tags, Receipt, Store, LogOut, Upload, Gift, CreditCard, FileText } from "lucide-react";
+import {
+  LayoutDashboard,
+  GalleryHorizontal,
+  Package,
+  Tags,
+  Receipt,
+  Store,
+  LogOut,
+  Upload,
+  Gift,
+  CreditCard,
+  FileText,
+  Pencil,
+} from "lucide-react";
+import { EDIT_COOKIE } from "@/lib/edit-cookie";
 
 const LINKS = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
@@ -40,9 +54,27 @@ export function AdminNav() {
           );
         })}
 
+        {/* Opens the shop with the wording marked and clickable. The cookie
+            is set here so the server renders the marks on the first page,
+            rather than the site loading plain and then changing under you. */}
         <li className="lg:mt-6 lg:border-t lg:border-paper/10 lg:pt-4">
           <Link
             href="/"
+            onClick={() => {
+              document.cookie = `${EDIT_COOKIE}=1; path=/; max-age=31536000; samesite=lax`;
+            }}
+            className="label flex shrink-0 items-center gap-3 whitespace-nowrap px-4 py-3 text-brass transition-colors hover:text-brass-soft"
+          >
+            <Pencil className="h-4 w-4" strokeWidth={1.5} />
+            Edit Website
+          </Link>
+        </li>
+        <li>
+          <Link
+            href="/"
+            onClick={() => {
+              document.cookie = `${EDIT_COOKIE}=0; path=/; max-age=31536000; samesite=lax`;
+            }}
             className="label flex shrink-0 items-center gap-3 whitespace-nowrap px-4 py-3 text-paper/55 transition-colors hover:text-paper"
           >
             <Store className="h-4 w-4" strokeWidth={1.5} />

@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { getSettings } from "@/lib/settings";
 import { getContact } from "@/lib/contact";
 import { pageCopy } from "@/lib/page-copy";
+import { EditSpot } from "@/components/edit/EditSpot";
 
 export const dynamic = "force-dynamic";
 
@@ -33,15 +34,25 @@ export default async function StoresPage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow={copy("copy.stores.eyebrow")}
-        title={
-          <>
-            {copy("copy.stores.titleTop")} <em>{copy("copy.stores.titleEm")}</em>
-          </>
-        }
-        blurb={copy("copy.stores.blurb")}
-      />
+      <EditSpot
+        label="The masthead"
+        keys={[
+          "copy.stores.eyebrow",
+          "copy.stores.titleTop",
+          "copy.stores.titleEm",
+          "copy.stores.blurb",
+        ]}
+      >
+        <PageHeader
+          eyebrow={copy("copy.stores.eyebrow")}
+          title={
+            <>
+              {copy("copy.stores.titleTop")} <em>{copy("copy.stores.titleEm")}</em>
+            </>
+          }
+          blurb={copy("copy.stores.blurb")}
+        />
+      </EditSpot>
 
       <div className="mx-auto max-w-[760px] px-5 pb-24 lg:px-10">
         <div className="deco-frame border border-brass/50 bg-paper-raised p-8 sm:p-10">
@@ -59,10 +70,7 @@ export default async function StoresPage() {
               <dt className="sr-only">Phone</dt>
               <Phone className="mt-0.5 h-4 w-4 shrink-0 text-brass" strokeWidth={1.5} />
               <dd className="leading-relaxed">
-                <a
-                  href={`tel:${contact.phone.replace(/\s/g, "")}`}
-                  className="hover:text-ink"
-                >
+                <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="hover:text-ink">
                   {contact.phone}
                 </a>
                 {contact.phoneAlt && (

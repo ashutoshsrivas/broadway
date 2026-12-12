@@ -1428,3 +1428,157 @@ body.snow-flurry .snow-flake:nth-child(2n) {
     transition: none;
   }
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   EDIT WEBSITE
+
+   The storefront as the shop sees it: every piece of editable wording
+   outlined, with a pencil, and a panel to change it in.
+
+   None of this is in the page's own layout. The outlines and pencils are
+   drawn in a fixed layer above it from measurements taken of the real words,
+   so turning edit mode on cannot move a single line of the page it is there
+   to let you edit. Everything below is inert unless an admin has switched the
+   mode on, and a shopper's page carries none of it at all.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.edit-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+}
+
+/* One button per marked block, sitting exactly over the words it edits. */
+.edit-spot-btn {
+  position: fixed;
+  margin: 0;
+  padding: 0;
+  background: rgba(176, 141, 79, 0.06);
+  border: 1px dashed rgba(176, 141, 79, 0.75);
+  border-radius: 2px;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+.edit-spot-btn:hover,
+.edit-spot-btn:focus-visible {
+  background: rgba(176, 141, 79, 0.16);
+  border-color: var(--color-brass);
+  border-style: solid;
+}
+
+/* The pencil sits just outside the top-left corner, where it overlaps the
+   margin rather than the words. */
+.edit-spot-pencil {
+  position: absolute;
+  top: -11px;
+  left: -1px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 92vw;
+  padding: 2px 6px;
+  background: var(--color-brass);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 2px;
+}
+.edit-spot-name {
+  display: none;
+}
+.edit-spot-btn:hover .edit-spot-name,
+.edit-spot-btn:focus-visible .edit-spot-name {
+  display: inline;
+}
+
+/* ── The panel ── */
+.edit-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(42, 31, 23, 0.22);
+}
+
+.edit-panel {
+  position: fixed;
+  z-index: 101;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-paper-raised);
+  box-shadow: 0 -18px 50px -24px rgba(42, 31, 23, 0.6);
+  /* A sheet from the bottom on a phone, where reaching the top of a tall
+     panel with one thumb is the usual way this sort of thing goes wrong. */
+  inset-inline: 0;
+  bottom: 0;
+  max-height: 82vh;
+  border-top: 1px solid var(--color-line);
+}
+
+@media (min-width: 768px) {
+  .edit-panel {
+    inset-inline: auto 0;
+    top: 0;
+    bottom: 0;
+    width: 25rem;
+    max-height: none;
+    border-top: 0;
+    border-left: 1px solid var(--color-line);
+    box-shadow: -18px 0 50px -24px rgba(42, 31, 23, 0.5);
+  }
+}
+
+/* ── The switch ── */
+.edit-toggle {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+}
+
+.edit-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.7rem 1.05rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border: 1px solid var(--color-ink);
+  box-shadow: 0 10px 26px -14px rgba(42, 31, 23, 0.8);
+  cursor: pointer;
+}
+.edit-toggle-btn.is-on {
+  background: var(--color-brass);
+  border-color: var(--color-brass);
+  color: var(--color-ink);
+}
+.edit-toggle-btn:disabled {
+  opacity: 0.6;
+}
+
+.edit-toggle-hint {
+  max-width: 15rem;
+  padding: 0.4rem 0.6rem;
+  background: var(--color-paper-raised);
+  border: 1px solid var(--color-line);
+  font-size: 0.68rem;
+  line-height: 1.5;
+  color: var(--color-ink-soft);
+  text-align: right;
+}

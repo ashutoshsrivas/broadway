@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader, Prose } from "@/components/PageHeader";
 import { getSettings } from "@/lib/settings";
 import { pageCopy } from "@/lib/page-copy";
+import { EditSpot } from "@/components/edit/EditSpot";
 
 export const dynamic = "force-dynamic";
 
@@ -11,11 +12,16 @@ export default async function ReturnsPage() {
   const copy = pageCopy(await getSettings());
   return (
     <>
-      <PageHeader
-        eyebrow={copy("copy.returns.eyebrow")}
-        title={copy("copy.returns.title")}
-        blurb={copy("copy.returns.blurb")}
-      />
+      <EditSpot
+        label="The masthead"
+        keys={["copy.returns.eyebrow", "copy.returns.title", "copy.returns.blurb"]}
+      >
+        <PageHeader
+          eyebrow={copy("copy.returns.eyebrow")}
+          title={copy("copy.returns.title")}
+          blurb={copy("copy.returns.blurb")}
+        />
+      </EditSpot>
       <Prose>
         <h2>The 14-day window</h2>
         <p>

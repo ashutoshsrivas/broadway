@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/PageHeader";
 import { getSettings } from "@/lib/settings";
 import { pageCopy } from "@/lib/page-copy";
+import { EditSpot } from "@/components/edit/EditSpot";
 
 export const dynamic = "force-dynamic";
 import { GiftCardBuilder } from "@/components/store/GiftCardBuilder";
@@ -31,11 +32,16 @@ export default async function GiftCardsPage() {
   const copy = pageCopy(await getSettings());
   return (
     <>
-      <PageHeader
-        eyebrow={copy("copy.giftcards.eyebrow")}
-        title={copy("copy.giftcards.title")}
-        blurb={copy("copy.giftcards.blurb")}
-      />
+      <EditSpot
+        label="The masthead"
+        keys={["copy.giftcards.eyebrow", "copy.giftcards.title", "copy.giftcards.blurb"]}
+      >
+        <PageHeader
+          eyebrow={copy("copy.giftcards.eyebrow")}
+          title={copy("copy.giftcards.title")}
+          blurb={copy("copy.giftcards.blurb")}
+        />
+      </EditSpot>
 
       <section className="mx-auto max-w-[1500px] px-5 pb-16 lg:px-10 lg:pb-20">
         <GiftCardBuilder />

@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { getSettings, SETTING_KEYS } from "@/lib/settings";
 import { getContact } from "@/lib/contact";
 import { pageCopy } from "@/lib/page-copy";
+import { EditSpot } from "@/components/edit/EditSpot";
 import { waNumber } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
@@ -60,15 +61,25 @@ export default async function ContactPage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow={copy("copy.contact.eyebrow")}
-        title={
-          <>
-            {copy("copy.contact.titleTop")} <em>{copy("copy.contact.titleEm")}</em>
-          </>
-        }
-        blurb={copy("copy.contact.blurb")}
-      />
+      <EditSpot
+        label="The masthead"
+        keys={[
+          "copy.contact.eyebrow",
+          "copy.contact.titleTop",
+          "copy.contact.titleEm",
+          "copy.contact.blurb",
+        ]}
+      >
+        <PageHeader
+          eyebrow={copy("copy.contact.eyebrow")}
+          title={
+            <>
+              {copy("copy.contact.titleTop")} <em>{copy("copy.contact.titleEm")}</em>
+            </>
+          }
+          blurb={copy("copy.contact.blurb")}
+        />
+      </EditSpot>
 
       <div className="mx-auto max-w-[1500px] px-5 pb-24 lg:px-10">
         <ul className={`grid gap-5 ${CHANNELS.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
