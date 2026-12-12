@@ -6,6 +6,8 @@ export type StripBrand = {
   name: string;
   slug: string;
   tileUrl: string;
+  /** The house's own mark. Falls back to its name set in type when absent. */
+  logoUrl: string | null;
 };
 
 /**
@@ -37,7 +39,7 @@ export function BrandStripScroll({ brands }: { brands: StripBrand[] }) {
 
   return (
     <section className="marquee-host overflow-hidden border-b border-line bg-paper py-14 lg:py-16">
-      <h2 className="label-lg mb-9 text-center text-ink-soft"><T k="sections.brandstripscroll.discover-our-luxury-brands">Discover Our Luxury Brands</T></h2>
+      <h2 className="marquee-heading label-lg mb-9 text-center text-ink-soft"><T k="sections.brandstripscroll.discover-our-luxury-brands">Discover Our Luxury Brands</T></h2>
 
       <div
         className="flex w-max animate-marquee"
@@ -81,12 +83,35 @@ function StripRun({ brands, ariaHidden = false }: { brands: StripBrand[]; ariaHi
             {/* Just enough veil to keep a white label readable over any photo. */}
             <span className="absolute inset-0 bg-gradient-to-t from-ink/55 via-ink/15 to-ink/25 transition-opacity duration-700 group-hover:opacity-70" />
 
-            {/* A shadow on the type rather than a heavier veil on the photo:
-                the label has to hold against a bright tile without the whole
-                strip being dimmed to achieve it. */}
-            <span className="label absolute inset-0 flex items-center justify-center px-3 text-center text-paper [text-shadow:0_1px_14px_rgb(42_31_23_/_0.85)]">
-              {brand.name}
-            </span>
+            {/* The house's own mark, forced to flat white.
+                A logo file arrives in whatever colour the brand draws it --
+                black for Dita, white for Off-White, two-tone for others -- and
+                over a photograph only one of those is legible. brightness(0)
+                crushes every colour to black and invert lifts the lot to
+                white, so any mark, in any colour, ends up as the same clean
+                white silhouette. The alternative is asking the shop to supply
+                ten logos already knocked out to white, which they would have
+                to redo for every brand they ever add.
+
+                Capped on both axes: a wordmark is wide and short, a monogram
+                square, and only bounding both keeps Bottega's long name and
+                Maybach's crest reading at the same visual weight. */}
+            {brand.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={brand.logoUrl}
+                alt={brand.name}
+                loading="lazy"
+                className="absolute left-1/2 top-1/2 max-h-[18%] w-[58%] max-w-[58%] -translate-x-1/2 -translate-y-1/2 object-contain [filter:brightness(0)_invert(1)_drop-shadow(0_1px_10px_rgb(42_31_23_/_0.6))]"
+              />
+            ) : (
+              /* No mark uploaded yet. A shadow on the type rather than a
+                 heavier veil on the photo: the name has to hold against a
+                 bright tile without the whole strip being dimmed for it. */
+              <span className="label absolute inset-0 flex items-center justify-center px-3 text-center text-paper [text-shadow:0_1px_14px_rgb(42_31_23_/_0.85)]">
+                {brand.name}
+              </span>
+            )}
           </Link>
         </li>
       ))}

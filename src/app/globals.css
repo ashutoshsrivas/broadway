@@ -1205,9 +1205,18 @@ html:not(.js) .journey-door {
   --festive-cream: #fbf6ec;
 }
 
-/* The notice strip trades espresso for forest green. */
+/* The notice strip trades espresso for forest green. The brand strip shares
+   the marquee-host class, so it takes the green too -- that was an accident
+   of naming rather than a decision, but it reads well against the grey
+   photographs, so it stays. What it does mean is that the heading sitting on
+   that band is suddenly dark type on dark green, so under the trim it turns
+   cream. Without the trim the band is cream paper and the heading is ink, as
+   it was. */
 .season-christmas .marquee-host {
   background-color: var(--color-forest);
+}
+.season-christmas .marquee-host .marquee-heading {
+  color: var(--festive-cream);
 }
 
 /* Every other marker on the strip is red rather than gold, so the line reads

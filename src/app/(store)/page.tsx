@@ -72,7 +72,7 @@ export default async function HomePage() {
       where: { showInBrandStrip: true, tileUrl: { not: null } },
       orderBy: { sortOrder: "asc" },
       take: 20,
-      select: { id: true, name: true, slug: true, tileUrl: true },
+      select: { id: true, name: true, slug: true, tileUrl: true, logoUrl: true },
     }),
     db.discoverPanel.findMany({
       where: { isActive: true },
