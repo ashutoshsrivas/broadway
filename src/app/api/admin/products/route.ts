@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { MAX_PRODUCT_IMAGES } from "@/lib/limits";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-guard";
@@ -61,7 +62,15 @@ export const productSchema = z.object({
   isLimitedEdition: z.boolean().optional(),
   isBoExclusive: z.boolean().optional(),
   isPreviewOnly: z.boolean().optional(),
-  images: z.array(imageSchema).max(8),
+  // Eight was far too few. A frame in four colourways, photographed from the
+  // front and the side, is eight pictures before anything is shown on a face
+  // -- so the shop hit the limit on ordinary products and was told "Too big:
+  // expected array to have <=8 items", which explains nothing and loses the
+  // save. The ceiling is here to stop a runaway upload, not to ration
+  // photographs, so it sits where a real product will not reach it.
+  images: z.array(imageSchema).max(MAX_PRODUCT_IMAGES, {
+    message: `That is more than ${MAX_PRODUCT_IMAGES} pictures — remove a few and save again.`,
+  }),
   variants: z.array(variantSchema).min(1, "Add at least one colour"),
 });
 

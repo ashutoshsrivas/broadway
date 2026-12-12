@@ -36,7 +36,9 @@ const schema = z.object({
   isBoExclusive: z.boolean().default(false),
   stock: z.number().int().min(0).max(100000).default(0),
   sku: z.string().trim().max(60).optional(),
-  images: z.array(z.string().trim().min(1)).max(8).default([]),
+  images: z.array(z.string().trim().min(1))
+    .max(12, { message: "That is more than 12 pictures for one colourway." })
+    .default([]),
   status: z.enum(["DRAFT", "ACTIVE"]).default("ACTIVE"),
 });
 

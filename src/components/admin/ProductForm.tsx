@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+import { MAX_PRODUCT_IMAGES } from "@/lib/limits";
 import { Plus, Trash2, Upload, X } from "lucide-react";
 import { titleCase } from "@/lib/utils";
 import { NumberField } from "@/components/admin/NumberField";
@@ -117,11 +118,26 @@ export function ProductForm({
 
   const handleUpload = async (files: FileList | null) => {
     if (!files?.length) return;
+
+    // Checked here as well as on the server. Finding out that a product has
+    // too many photographs only when Save is pressed means the upload, the
+    // tagging and every other edit on the form were done for nothing.
+    const room = MAX_PRODUCT_IMAGES - values.images.length;
+    if (room <= 0) {
+      toast.error(`This product already has ${MAX_PRODUCT_IMAGES} pictures, the most it can hold.`);
+      return;
+    }
+    if (files.length > room) {
+      toast.error(
+        `Only ${room} more picture${room === 1 ? "" : "s"} will fit — the first ${room} will be added.`
+      );
+    }
+
     setUploading(true);
 
     // Uploaded one at a time so a single rejected file (wrong type, too large)
     // doesn't discard the others.
-    for (const file of Array.from(files)) {
+    for (const file of Array.from(files).slice(0, room)) {
       const body = new FormData();
       body.append("file", file);
       const res = await fetch("/api/upload", { method: "POST", body });
