@@ -1180,3 +1180,104 @@ html:not(.js) .journey-door {
   outline: 2px solid var(--brass, #8c7034);
   outline-offset: 2px;
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   FESTIVE TRIM
+
+   A seasonal layer, switched on from the admin panel, which adds a class to
+   a wrapper around the whole storefront. Everything here is scoped under
+   that class, so with the switch off not one of these rules can match — and
+   none of them touch the house tokens, so the trim can never change the
+   contrast of body text or a button. Decoration only: a green marquee, a
+   ribbon under the header, garland hairlines and snow.
+
+   The shop's own palette does most of the work — deep forest and brass were
+   already in the house colours, so Christmas here is a shift in emphasis
+   rather than a different site wearing a hat.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* The notice strip trades espresso for forest green. */
+.season-christmas .marquee-host {
+  background-color: var(--color-forest);
+}
+
+/* A ribbon under the header: forest, brass and clay in fine bands. Drawn on
+   the sticky header itself so it travels down the page with it. */
+.season-christmas header::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -2px;
+  height: 2px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-forest) 0 9px,
+    var(--color-brass) 9px 18px,
+    var(--color-clay) 18px 27px
+  );
+}
+
+/* The house hairline becomes a garland — the same 3px rule, its top line
+   stitched in forest and brass instead of plain brass. */
+.season-christmas .rule-deco {
+  background:
+    repeating-linear-gradient(90deg, var(--color-forest) 0 7px, var(--color-brass) 7px 14px) top /
+      100% 1px no-repeat,
+    linear-gradient(var(--color-line), var(--color-line)) bottom / 100% 1px no-repeat;
+}
+
+/* ── Snow ──
+   A fixed field of flakes under the header (z-30) and over nothing that can
+   be clicked. White core with a hairline ink ring, because pure white alone
+   disappears against cream paper. */
+.snow-field {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snow-flake {
+  position: absolute;
+  top: 0;
+  border-radius: 999px;
+  /* A cool white, a half-step off the warm cream of the page. Pure white has
+     no contrast against paper at all; this reads as snow rather than as a
+     hole punched in the background. The ring gives it an edge on cream, the
+     glow keeps it from looking like dust on a dark photograph. */
+  background: #f4f8ff;
+  box-shadow:
+    0 0 0 1px rgba(42, 31, 23, 0.18),
+    0 0 7px rgba(255, 255, 255, 0.95);
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes snowfall {
+  0%   { transform: translate3d(0, -12vh, 0); }
+  25%  { transform: translate3d(var(--snow-drift, 0px), 18vh, 0); }
+  50%  { transform: translate3d(0, 48vh, 0); }
+  75%  { transform: translate3d(var(--snow-drift, 0px), 78vh, 0); }
+  100% { transform: translate3d(0, 112vh, 0); }
+}
+
+/* Half the flakes on a phone. The same count that reads as light snowfall
+   across a desktop reads as a blizzard in a 375px column, and it is twice
+   the work for the weaker GPU of the two. */
+@media (max-width: 639px) {
+  .snow-flake:nth-child(2n) {
+    display: none;
+  }
+}
+
+/* Falling anything is exactly what "reduce motion" is asking us not to do,
+   and a frozen field of dots is no better — so the snow goes entirely. */
+@media (prefers-reduced-motion: reduce) {
+  .snow-field {
+    display: none;
+  }
+}

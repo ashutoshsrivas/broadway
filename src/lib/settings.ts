@@ -103,6 +103,18 @@ export const SETTING_KEYS = {
   /** The About Us paragraphs in the footer. A blank line starts a new one. */
   footerAbout: "footer.about",
 
+  // ── Festive trim ──
+  // A seasonal layer over the house palette, off until the shop turns it on.
+  // Kept as its own switch rather than a hard-coded December check, because a
+  // shop decorates when it chooses to -- and takes it down the same way.
+  christmasEnabled: "christmas.enabled",
+  /** Falling snow over the page. Separate, because it is the divisive half. */
+  christmasSnow: "christmas.snow",
+  /** A festive line that leads the notice strip, e.g. "Season's greetings". */
+  christmasGreeting: "christmas.greeting",
+  /** Optional YYYY-MM-DD. The trim comes down by itself the day after. */
+  christmasUntil: "christmas.until",
+
   // ── Coming soon ──
   /** When on, visitors see the holding page instead of the shop. */
   comingSoonEnabled: "site.comingSoon",
@@ -130,6 +142,9 @@ export const SETTING_DEFAULTS: Partial<Record<SettingKey, string>> = {
   "homepage.mobileGridCount": "6",
   "announcement.enabled": "1",
   "shop.shuffle": "1",
+  // Snow is on by default so that turning the trim on gives the whole effect
+  // at one click; it is the sub-switch, not a second decision to make.
+  "christmas.snow": "1",
 };
 
 /** A whole number from settings, falling back to the default then to `or`. */

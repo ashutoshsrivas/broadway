@@ -9,6 +9,8 @@ import { getContact } from "@/lib/contact";
 import { WelcomeOffer } from "@/components/store/WelcomeOffer";
 import { ComingSoon } from "@/components/store/ComingSoon";
 import { isAdmin } from "@/lib/auth";
+import { getFestive } from "@/lib/christmas";
+import { Snowfall } from "@/components/store/Snowfall";
 
 // The catalogue changes from the admin panel, so the storefront renders per
 // request rather than being frozen at build time.
@@ -51,19 +53,38 @@ export default async function StoreLayout({ children }: { children: React.ReactN
     .map((line) => line.trim())
     .filter(Boolean);
 
+  // ── The festive trim ──
+  // The greeting leads the existing notice strip rather than adding a second
+  // band: one strip that says something seasonal beats two competing for the
+  // top of the page. If the strip is switched off but a greeting is written,
+  // the strip comes back carrying only that, so the line is never written
+  // into a void.
+  const festive = getFestive(settings);
+  const festiveNotices = festive.on && festive.greeting ? [festive.greeting, ...notices] : notices;
+  const showStrip = announcementOn || (festive.on && Boolean(festive.greeting));
+
   return (
-    <>
+    // `contents` keeps the wrapper out of the layout entirely — the header,
+    // main and footer stay direct flex children of body — while still giving
+    // the festive stylesheet one ancestor to hang every seasonal rule on.
+    <div className={festive.on ? "contents season-christmas" : "contents"}>
       {settingOn(settings, SETTING_KEYS.comingSoonEnabled) && (
         <p className="label bg-brass px-5 py-2 text-center text-[0.6rem] text-ink">
           Coming soon is on — visitors see the holding page. You are signed in as an admin.
         </p>
       )}
-      {announcementOn && <AnnouncementBar notices={notices} />}
+      {showStrip && (
+        <AnnouncementBar
+          notices={announcementOn ? festiveNotices : [festive.greeting]}
+          festive={festive.on}
+        />
+      )}
       <Header navLinks={navLinks} />
       <main className="flex-1">{children}</main>
       <Footer contact={getContact(settings)} />
       <CartDrawer />
       <WelcomeOffer promo={promo} />
-    </>
+      {festive.snow && <Snowfall />}
+    </div>
   );
 }

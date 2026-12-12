@@ -15,9 +15,11 @@ import { ProductCopySettings } from "@/components/admin/ProductCopySettings";
 import { FooterSettings } from "@/components/admin/FooterSettings";
 import { ComingSoonSettings } from "@/components/admin/ComingSoonSettings";
 import { ShopSettings } from "@/components/admin/ShopSettings";
+import { FestiveSettings } from "@/components/admin/FestiveSettings";
 import { getNavLinks } from "@/lib/nav";
 import { EXCLUSIVE_WHERE } from "@/lib/exclusive";
 import { SETTING_KEYS, getSettings } from "@/lib/settings";
+import { getFestive } from "@/lib/christmas";
 
 export const dynamic = "force-dynamic";
 
@@ -164,6 +166,17 @@ export default async function BannersPage() {
         </p>
         <hr className="rule-deco mt-5 mb-6" />
         <ComingSoonSettings settings={settings} />
+      </section>
+
+      <section className="mt-16">
+        <h2 className="label-lg">Festive Trim</h2>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-soft">
+          A Christmas version of the same site — a green notice strip, a ribbon under the header,
+          garland hairlines and optional snow. One switch puts it up and the same switch takes it
+          down.
+        </p>
+        <hr className="rule-deco mt-5 mb-6" />
+        <FestiveSettings settings={settings} lapsed={getFestive(settings).lapsed} />
       </section>
 
       <section className="mt-16">
