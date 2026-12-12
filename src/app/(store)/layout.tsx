@@ -79,9 +79,9 @@ export default async function StoreLayout({ children }: { children: React.ReactN
           festive={festive.on}
         />
       )}
-      <Header navLinks={navLinks} />
+      <Header navLinks={navLinks} festiveEggs={festive.eggs} />
       <main className="flex-1">{children}</main>
-      <Footer contact={getContact(settings)} />
+      <Footer contact={getContact(settings)} festiveEggs={festive.eggs} />
       <CartDrawer />
       <WelcomeOffer promo={promo} />
       {festive.snow && <Snowfall />}

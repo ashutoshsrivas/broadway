@@ -25,7 +25,7 @@ export function BagButton() {
     >
       <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} />
       {hydrated && count > 0 && (
-        <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brass px-1 font-sans text-[10px] font-medium text-ink">
+        <span className="bag-count absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brass px-1 font-sans text-[10px] font-medium text-ink">
           {count > 9 ? "9+" : count}
         </span>
       )}

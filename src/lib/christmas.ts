@@ -16,6 +16,8 @@ export type Festive = {
   on: boolean;
   /** Falling snow, the divisive half, on its own switch. */
   snow: boolean;
+  /** The small surprises: the hat, the holly, the flurry. */
+  eggs: boolean;
   /** The festive line that leads the notice strip. May be empty. */
   greeting: string;
   /** The end date as written in the admin, or "" if none was set. */
@@ -43,6 +45,7 @@ export function getFestive(settings: Partial<Record<SettingKey, string>>): Festi
   return {
     on: enabled && !lapsed,
     snow: enabled && !lapsed && settingOn(settings, SETTING_KEYS.christmasSnow),
+    eggs: enabled && !lapsed && settingOn(settings, SETTING_KEYS.christmasEggs),
     greeting: (settings[SETTING_KEYS.christmasGreeting] ?? "").trim(),
     until,
     lapsed,

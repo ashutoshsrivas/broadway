@@ -8,6 +8,7 @@ import { useSession, signOut } from "next-auth/react";
 import { LogoLockup } from "@/components/Logo";
 import { SearchOverlay } from "@/components/layout/SearchOverlay";
 import { BagButton } from "@/components/store/BagButton";
+import { SantaHat } from "@/components/store/SantaHat";
 
 import type { MenuBrand, MenuColumn, MenuItem, MenuPanel } from "@/lib/menu";
 
@@ -26,8 +27,11 @@ const AUDIENCES = [
 
 export function Header({
   navLinks,
+  festiveEggs = false,
 }: {
   navLinks: MenuItem[];
+  /** The festive trim is up and the small surprises are switched on. */
+  festiveEggs?: boolean;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [drawerRoute, setDrawerRoute] = useState<string | null>(null);
@@ -143,11 +147,15 @@ export function Header({
                 floating over the hero. */}
             <Link
               href="/"
-              className={`flex shrink-0 items-center transition-all duration-300 ${
+              className={`logo-link flex shrink-0 items-center transition-all duration-300 ${
                 scrolled ? "py-2.5" : "py-4"
               }`}
               aria-label="Broadway Opticians, home"
+              // The hat is sized from the logo, so the two stay in step when
+              // the header tightens on scroll.
+              style={festiveEggs ? { ["--hat-size" as string]: scrolled ? "20px" : "26px" } : undefined}
             >
+              {festiveEggs && <SantaHat />}
               <LogoLockup
                 className={`w-auto transition-all ${scrolled ? "h-7" : "h-9 md:h-11"}`}
               />

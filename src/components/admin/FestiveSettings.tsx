@@ -33,6 +33,7 @@ export function FestiveSettings({
   // Snow defaults to on, so switching the trim on gives the whole effect at
   // one click rather than looking half-finished.
   const [snow, setSnow] = useState((settings[SETTING_KEYS.christmasSnow] ?? "1") === "1");
+  const [eggs, setEggs] = useState((settings[SETTING_KEYS.christmasEggs] ?? "1") === "1");
 
   const save = async (key: string, value: string) => {
     setSaving(key);
@@ -63,6 +64,12 @@ export function FestiveSettings({
     const next = !snow;
     setSnow(next);
     await save(SETTING_KEYS.christmasSnow, next ? "1" : "0");
+  };
+
+  const toggleEggs = async () => {
+    const next = !eggs;
+    setEggs(next);
+    await save(SETTING_KEYS.christmasEggs, next ? "1" : "0");
   };
 
   const field = (key: string, label: string, placeholder: string, type = "text") => {
@@ -97,8 +104,8 @@ export function FestiveSettings({
           </p>
           <p className="mt-1.5 max-w-lg text-xs leading-relaxed text-ink-soft">
             {on && !lapsed
-              ? "The notice strip is green, there is a ribbon under the header and the hairlines are stitched in green and brass. Everything else — prices, photographs, the type — is untouched."
-              : "Turn this on for a festive version of the same site: a green notice strip, a ribbon under the header, garland hairlines and, if you want it, falling snow. Nothing else about the shop changes."}
+              ? "The notice strip is green, there is a candy ribbon under the header, fairy lights across the top of the footer and the hairlines are stitched in green, red and brass. Everything else — prices, photographs, the type — is untouched."
+              : "Turn this on for a festive version of the same site: a green notice strip, a candy ribbon under the header, fairy lights on the footer, garland hairlines and, if you want them, snow and a few small surprises. Nothing else about the shop changes."}
           </p>
         </div>
 
@@ -145,6 +152,32 @@ export function FestiveSettings({
           }`}
         >
           {snow ? "Snow is on" : "Snow is off"}
+        </button>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-4 border border-line p-4">
+        <div className="min-w-0">
+          <p className="label">Little surprises</p>
+          <p className="mt-1.5 max-w-lg text-xs leading-relaxed text-ink-soft">
+            A small hat on the logo, a sprig of holly by the copyright line, and gold stars and red
+            baubles mixed in with the snow. Click the hat on a computer and the snow comes down in
+            earnest for a few seconds — on a phone it is decoration only, so it never swallows a tap
+            meant for the logo.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => void toggleEggs()}
+          disabled={saving === SETTING_KEYS.christmasEggs}
+          aria-pressed={eggs}
+          className={`label shrink-0 border px-5 py-3 transition-colors disabled:opacity-50 ${
+            eggs
+              ? "border-ink bg-ink text-paper hover:bg-ink/90"
+              : "border-line text-ink-soft hover:border-ink hover:text-ink"
+          }`}
+        >
+          {eggs ? "Surprises are on" : "Surprises are off"}
         </button>
       </div>
 

@@ -14,9 +14,9 @@ const FALLBACK = [
  * The whole strip can be switched off in the admin panel, and the notices are
  * written there too — a sale line goes up and comes down without a deploy.
  *
- * `festive` swaps the brass diamond for a star; the green ground it sits on
- * comes from the festive stylesheet rather than from here, so the two cannot
- * get out of step.
+ * `festive` swaps the brass diamond for a star; the green ground it sits on,
+ * and the red every other star is painted, come from the festive stylesheet
+ * rather than from here, so the two cannot get out of step.
  */
 export function AnnouncementBar({
   notices,
@@ -34,7 +34,7 @@ export function AnnouncementBar({
           key={`${notice}-${i}`}
           className="marquee-item label flex items-center whitespace-nowrap px-8 py-2.5 text-paper/80"
         >
-          <span className="mr-8 text-brass">{festive ? "✦" : "◆"}</span>
+          <span className="marquee-mark mr-8 text-brass">{festive ? "✦" : "◆"}</span>
           {notice}
         </li>
       ))}

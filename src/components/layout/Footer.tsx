@@ -28,7 +28,35 @@ const SHOP_LINKS = [
  * Everything in the contact column comes from the admin panel, so a change
  * of hours or a new number is a field rather than a deploy.
  */
-export function Footer({ contact }: { contact: ShopContact }) {
+/** A sprig of holly — two leaves and three berries, drawn small enough to
+ *  be noticed rather than announced. Shown beside the copyright line while
+ *  the festive trim and its small surprises are both switched on. */
+function HollySprig() {
+  return (
+    <svg className="holly-sprig" viewBox="0 0 26 16" fill="none" aria-hidden="true">
+      <path
+        d="M12.5 9.4C10.8 5.6 7.4 3.4 3.4 3.6c-.5 3.4 1.1 6.6 4.2 7.9 1.7.7 3.5.7 4.9-.2Z"
+        fill="#2E5442"
+      />
+      <path
+        d="M13.4 9.1c1-4 4-6.8 7.9-7.4 1.1 3.3.1 6.7-2.6 8.6-1.5 1-3.3 1.4-4.9 1Z"
+        fill="#1F3A2E"
+      />
+      <circle cx="13" cy="11.6" r="1.9" fill="#a8202e" />
+      <circle cx="16.6" cy="12.8" r="1.6" fill="#7c1622" />
+      <circle cx="9.7" cy="12.9" r="1.5" fill="#7c1622" />
+    </svg>
+  );
+}
+
+export function Footer({
+  contact,
+  festiveEggs = false,
+}: {
+  contact: ShopContact;
+  /** The festive trim is up and the small surprises are switched on. */
+  festiveEggs?: boolean;
+}) {
   return (
     <footer className="relative mt-24 border-t border-line bg-ink text-paper grain">
       <div className="mx-auto max-w-[1500px] px-5 py-16 lg:px-10">
@@ -166,7 +194,9 @@ export function Footer({ contact }: { contact: ShopContact }) {
 
       <div className="border-t border-paper/10">
         <div className="mx-auto flex max-w-[1500px] flex-col items-center justify-between gap-3 px-5 py-5 text-xs text-paper/40 sm:flex-row lg:px-10">
-          <p className="label text-[0.6rem]">© Broadway Opticians</p>
+          <p className="label flex items-center text-[0.6rem]">
+            {festiveEggs && <HollySprig />}© Broadway Opticians
+          </p>
           <p className="label text-[0.6rem]">Crafted in Mussoorie</p>
         </div>
       </div>

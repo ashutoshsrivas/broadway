@@ -114,6 +114,8 @@ export const SETTING_KEYS = {
   christmasGreeting: "christmas.greeting",
   /** Optional YYYY-MM-DD. The trim comes down by itself the day after. */
   christmasUntil: "christmas.until",
+  /** The small surprises -- the hat on the wordmark, the holly, the flurry. */
+  christmasEggs: "christmas.eggs",
 
   // ── Coming soon ──
   /** When on, visitors see the holding page instead of the shop. */
@@ -145,6 +147,7 @@ export const SETTING_DEFAULTS: Partial<Record<SettingKey, string>> = {
   // Snow is on by default so that turning the trim on gives the whole effect
   // at one click; it is the sub-switch, not a second decision to make.
   "christmas.snow": "1",
+  "christmas.eggs": "1",
 };
 
 /** A whole number from settings, falling back to the default then to `or`. */
