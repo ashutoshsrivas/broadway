@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import toast from "react-hot-toast";
+import { T } from "@/components/edit/T";
 
 /**
  * The newsletter signup.
@@ -28,7 +29,7 @@ export function NewsletterForm({ email }: { email?: string }) {
       className="mt-6"
     >
       <label className="sr-only" htmlFor="newsletter-email">
-        Your email address
+        <T k="layout.newsletterform.your-email-address">Your email address</T>
       </label>
       <input
         id="newsletter-email"
@@ -42,11 +43,11 @@ export function NewsletterForm({ email }: { email?: string }) {
         type="submit"
         className="label mt-3 w-full border border-paper/25 px-6 py-3.5 text-paper transition-colors hover:border-brass hover:bg-brass hover:text-ink"
       >
-        Subscribe
+        <T k="layout.newsletterform.subscribe">Subscribe</T>
       </button>
       {email && (
         <p className="mt-3 text-xs text-paper/40">
-          Or write to{" "}
+          <T k="layout.newsletterform.or-write-to">Or write to</T>{" "}
           <a href={`mailto:${email}`} className="hover:text-paper">
             {email}
           </a>

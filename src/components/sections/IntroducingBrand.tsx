@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { formatPrice, discountPct } from "@/lib/utils";
+import { T } from "@/components/edit/T";
 
 export type IntroProduct = {
   id: string;
@@ -85,7 +86,7 @@ export function IntroducingBrand({
 
         <div className="mt-14 text-center">
           <Link href={`/shop?brand=${brand.slug}`} className="btn-ink label inline-block px-14 py-4">
-            Shop the Brand
+            <T k="sections.introducingbrand.shop-the-brand">Shop the Brand</T>
           </Link>
         </div>
       </div>

@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/utils";
 import { OrderStatusPill } from "@/components/account/OrderStatusPill";
+import { T } from "@/components/edit/T";
 
 export default async function AccountPage() {
   const session = await auth();
@@ -31,21 +32,21 @@ export default async function AccountPage() {
     <div className="space-y-12">
       <dl className="grid gap-4 sm:grid-cols-2">
         <div className="border border-line bg-paper-raised p-7">
-          <dt className="label text-ink-muted">Orders placed</dt>
+          <dt className="label text-ink-muted"><T k="page.account.orders-placed">Orders placed</T></dt>
           <dd className="display mt-3 text-4xl">{orderCount}</dd>
         </div>
         <div className="border border-line bg-paper-raised p-7">
-          <dt className="label text-ink-muted">Saved addresses</dt>
+          <dt className="label text-ink-muted"><T k="page.account.saved-addresses">Saved addresses</T></dt>
           <dd className="display mt-3 text-4xl">{addressCount}</dd>
         </div>
       </dl>
 
       <section>
         <div className="flex items-baseline justify-between">
-          <h2 className="label-lg">Recent Orders</h2>
+          <h2 className="label-lg"><T k="page.account.recent-orders">Recent Orders</T></h2>
           {orderCount > 0 && (
             <Link href="/account/orders" className="label link-rule text-ink-muted">
-              View all →
+              <T k="page.account.view-all">View all →</T>
             </Link>
           )}
         </div>
@@ -53,12 +54,12 @@ export default async function AccountPage() {
 
         {recent.length === 0 ? (
           <div className="border border-line bg-paper-raised px-7 py-14 text-center">
-            <p className="display text-2xl">No orders yet</p>
+            <p className="display text-2xl"><T k="page.account.no-orders-yet">No orders yet</T></p>
             <p className="mt-2.5 text-sm text-ink-soft">
-              When you buy your first pair, it&rsquo;ll show up here.
+              <T k="page.account.when-you-buy-your-first-pair">When you buy your first pair, it&rsquo;ll show up here.</T>
             </p>
             <Link href="/shop" className="btn-ink label mt-7 inline-block px-9 py-3.5">
-              Browse Frames
+              <T k="page.account.browse-frames">Browse Frames</T>
             </Link>
           </div>
         ) : (
@@ -77,7 +78,7 @@ export default async function AccountPage() {
                         month: "long",
                         year: "numeric",
                       })}{" "}
-                      · {order._count.items} item{order._count.items === 1 ? "" : "s"}
+                      · {order._count.items} <T k="page.account.item">item</T>{order._count.items === 1 ? "" : "s"}
                     </p>
                   </div>
                   <div className="flex items-center gap-5">

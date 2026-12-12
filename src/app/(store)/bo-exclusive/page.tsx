@@ -5,6 +5,7 @@ import { productCardSelect } from "@/lib/catalog";
 import { EXCLUSIVE_WHERE, exclusiveCopy } from "@/lib/exclusive";
 import { getSettings } from "@/lib/settings";
 import { ProductCard } from "@/components/store/ProductCard";
+import { T } from "@/components/edit/T";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,7 @@ export default async function ExclusivePage() {
         <div className="mx-auto max-w-[1500px] px-5 py-16 lg:px-10 lg:py-20">
           <nav className="label mb-8 flex items-center gap-2 text-paper/50" aria-label="Breadcrumb">
             <Link href="/" className="hover:text-paper">
-              Home
+              <T k="page.boexclusive.home">Home</T>
             </Link>
             <span className="text-brass">/</span>
             <span className="text-paper">{copy.label}</span>
@@ -57,12 +58,12 @@ export default async function ExclusivePage() {
       <div className="mx-auto max-w-[1500px] px-5 py-16 lg:px-10 lg:py-20">
         {products.length === 0 ? (
           <div className="py-20 text-center">
-            <p className="display text-3xl">Nothing in the selection yet.</p>
+            <p className="display text-3xl"><T k="page.boexclusive.nothing-in-the-selection-yet">Nothing in the selection yet.</T></p>
             <p className="mt-3 text-sm text-ink-soft">
-              Mark a product or a whole department as {copy.label} and it will appear here.
+              <T k="page.boexclusive.mark-a-product-or-a-whole">Mark a product or a whole department as</T> {copy.label} <T k="page.boexclusive.and-it-will-appear-here">and it will appear here.</T>
             </p>
             <Link href="/shop" className="btn-ink label mt-8 inline-block px-10 py-4">
-              Browse All Frames
+              <T k="page.boexclusive.browse-all-frames">Browse All Frames</T>
             </Link>
           </div>
         ) : (

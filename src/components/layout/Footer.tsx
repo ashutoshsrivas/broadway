@@ -5,6 +5,7 @@ import { NewsletterForm } from "@/components/layout/NewsletterForm";
 import type { ShopContact } from "@/lib/contact";
 import { EditSpot } from "@/components/edit/EditSpot";
 import { SETTING_KEYS } from "@/lib/settings";
+import { T } from "@/components/edit/T";
 
 /** The policy pages, as the shop lists them. */
 const CUSTOMER_SERVICES = [
@@ -66,7 +67,7 @@ export function Footer({
           {/* ── About ── */}
           <div>
             <LogoLockup className="h-8 w-auto text-paper" />
-            <h2 className="label mt-6 text-brass">About Us</h2>
+            <h2 className="label mt-6 text-brass"><T k="layout.footer.about-us">About Us</T></h2>
             <EditSpot label="About Us" keys={[SETTING_KEYS.footerAbout]}>
               <div className="mt-5 max-w-sm space-y-4 text-sm leading-relaxed text-paper/65">
                 {contact.about.split(/\n{2,}/).map((para, i) => (
@@ -78,7 +79,7 @@ export function Footer({
 
           {/* ── Customer services ── */}
           <nav>
-            <h2 className="label text-brass">Customer Services</h2>
+            <h2 className="label text-brass"><T k="layout.footer.customer-services">Customer Services</T></h2>
             <ul className="mt-5 space-y-3">
               {CUSTOMER_SERVICES.map((link) => (
                 <li key={link.label}>
@@ -92,7 +93,7 @@ export function Footer({
               ))}
             </ul>
 
-            <h2 className="label mt-9 text-brass">Shop</h2>
+            <h2 className="label mt-9 text-brass"><T k="layout.footer.shop">Shop</T></h2>
             <ul className="mt-5 space-y-3">
               {SHOP_LINKS.map((link) => (
                 <li key={link.label}>
@@ -109,7 +110,7 @@ export function Footer({
 
           {/* ── Contact ── */}
           <div>
-            <h2 className="label text-brass">Contact Us</h2>
+            <h2 className="label text-brass"><T k="layout.footer.contact-us">Contact Us</T></h2>
             <EditSpot
               label="The shop's details"
               keys={[
@@ -163,7 +164,7 @@ export function Footer({
                 rel="noopener noreferrer"
                 className="label-lg mt-7 inline-block text-paper transition-colors hover:text-brass"
               >
-                Google Map
+                <T k="layout.footer.google-map">Google Map</T>
               </a>
             )}
 
@@ -200,9 +201,9 @@ export function Footer({
 
           {/* ── Newsletter ── */}
           <div>
-            <h2 className="label text-brass">Keep in Touch</h2>
+            <h2 className="label text-brass"><T k="layout.footer.keep-in-touch">Keep in Touch</T></h2>
             <p className="mt-5 text-sm leading-relaxed text-paper/60">
-              New arrivals and the occasional word from the counter. No more than that.
+              <T k="layout.footer.new-arrivals-and-the-occasional-word">New arrivals and the occasional word from the counter. No more than that.</T>
             </p>
             <NewsletterForm email={contact.email} />
           </div>
@@ -210,8 +211,8 @@ export function Footer({
 
         {contact.isPlaceholder && (
           <p className="label mt-12 border border-dashed border-paper/25 px-4 py-3 text-[0.55rem] leading-relaxed text-paper/55">
-            Placeholder details. Set the shop&rsquo;s real address, phone, email, opening hours and
-            map link in Admin → Homepage → Footer &amp; Shipping.
+            <T k="layout.footer.placeholder-details-set-the-shop-s">Placeholder details. Set the shop&rsquo;s real address, phone, email, opening hours and
+            map link in Admin → Homepage → Footer &amp; Shipping.</T>
           </p>
         )}
       </div>
@@ -219,9 +220,9 @@ export function Footer({
       <div className="border-t border-paper/10">
         <div className="mx-auto flex max-w-[1500px] flex-col items-center justify-between gap-3 px-5 py-5 text-xs text-paper/40 sm:flex-row lg:px-10">
           <p className="label flex items-center text-[0.6rem]">
-            {festiveEggs && <HollySprig />}© Broadway Opticians
+            {festiveEggs && <HollySprig />}<T k="layout.footer.broadway-opticians">© Broadway Opticians</T>
           </p>
-          <p className="label text-[0.6rem]">Crafted in Mussoorie</p>
+          <p className="label text-[0.6rem]"><T k="layout.footer.crafted-in-mussoorie">Crafted in Mussoorie</T></p>
         </div>
       </div>
     </footer>

@@ -12,6 +12,7 @@ import { SHIPPING_COPY, SHIPPING_METHODS, type ShippingMethod } from "@/lib/ship
 import { formatPrice } from "@/lib/utils";
 import { shippingFor } from "@/lib/shipping";
 import { useHydrated } from "@/lib/use-hydrated";
+import { T } from "@/components/edit/T";
 
 type Prefill = { name: string; email: string; phone: string };
 
@@ -255,14 +256,14 @@ export function CheckoutForm({
       <form onSubmit={handleSubmit} className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
         <div className="space-y-10">
           <section>
-            <h2 className="label-lg">Contact</h2>
+            <h2 className="label-lg"><T k="store.checkoutform.contact">Contact</T></h2>
             <hr className="rule-deco mt-4 mb-6" />
             <div className="grid gap-5 sm:grid-cols-2">
               <Field name="name" label="Full name" defaultValue={prefill.name} required />
               <Field name="phone" label="Phone" type="tel" defaultValue={prefill.phone} required />
               <div className="sm:col-span-2">
                 <label className="block">
-                  <span className="label text-ink-muted">Email</span>
+                  <span className="label text-ink-muted"><T k="store.checkoutform.email">Email</T></span>
                   <input
                     name="email"
                     type="email"
@@ -277,7 +278,7 @@ export function CheckoutForm({
           </section>
 
           <section>
-            <h2 className="label-lg">Shipping Address</h2>
+            <h2 className="label-lg"><T k="store.checkoutform.shipping-address">Shipping Address</T></h2>
             <hr className="rule-deco mt-4 mb-6" />
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="sm:col-span-2">
@@ -293,7 +294,7 @@ export function CheckoutForm({
           </section>
 
           <section>
-            <h2 className="label-lg">Delivery</h2>
+            <h2 className="label-lg"><T k="store.checkoutform.delivery">Delivery</T></h2>
             <hr className="rule-deco mt-4 mb-6" />
             <div className="space-y-3">
               {SHIPPING_METHODS.map((option) => {
@@ -328,7 +329,7 @@ export function CheckoutForm({
           </section>
 
           <section>
-            <h2 className="label-lg">Payment</h2>
+            <h2 className="label-lg"><T k="store.checkoutform.payment">Payment</T></h2>
             <hr className="rule-deco mt-4 mb-6" />
             <div className="space-y-3">
               {onlinePaymentAvailable && (
@@ -351,7 +352,7 @@ export function CheckoutForm({
           </section>
 
           <section>
-            <h2 className="label-lg">Order Notes</h2>
+            <h2 className="label-lg"><T k="store.checkoutform.order-notes">Order Notes</T></h2>
             <hr className="rule-deco mt-4 mb-6" />
             <textarea
               name="notes"
@@ -365,7 +366,7 @@ export function CheckoutForm({
         {/* ── Summary ── */}
         <aside className="lg:sticky lg:top-[124px] lg:self-start">
           <div className="border border-line bg-paper-raised p-7">
-            <h2 className="label-lg">Your Order</h2>
+            <h2 className="label-lg"><T k="store.checkoutform.your-order">Your Order</T></h2>
             <hr className="rule-deco my-5" />
 
             <ul className="mb-5 max-h-72 space-y-4 overflow-y-auto">
@@ -408,7 +409,7 @@ export function CheckoutForm({
               {promo ? (
                 <div className="flex items-center justify-between gap-3">
                   <p className="label text-brass">
-                    ◆ {promo.code} — {promo.percent}% off
+                    ◆ {promo.code} — {promo.percent}<T k="store.checkoutform.off">% off</T>
                   </p>
                   <button
                     type="button"
@@ -418,7 +419,7 @@ export function CheckoutForm({
                     }}
                     className="label text-ink-muted hover:text-clay"
                   >
-                    Remove
+                    <T k="store.checkoutform.remove">Remove</T>
                   </button>
                 </div>
               ) : (
@@ -459,7 +460,7 @@ export function CheckoutForm({
                   <p className="text-sm">
                     <span className="label text-brass">{gift.code}</span>
                     <span className="mt-1 block text-xs text-ink-muted">
-                      {formatPrice(Math.max(0, gift.balance - giftApplied))} left after this order
+                      {formatPrice(Math.max(0, gift.balance - giftApplied))} <T k="store.checkoutform.left-after-this-order">left after this order</T>
                     </span>
                   </p>
                   <button
@@ -470,7 +471,7 @@ export function CheckoutForm({
                     }}
                     className="label text-ink-muted hover:text-clay"
                   >
-                    Remove
+                    <T k="store.checkoutform.remove-2">Remove</T>
                   </button>
                 </div>
               ) : (
@@ -504,44 +505,44 @@ export function CheckoutForm({
 
             <dl className="mt-5 space-y-2.5 border-t border-line pt-5 text-sm">
               <div className="flex justify-between">
-                <dt className="text-ink-soft">Subtotal</dt>
+                <dt className="text-ink-soft"><T k="store.checkoutform.subtotal">Subtotal</T></dt>
                 <dd>{formatPrice(subtotal)}</dd>
               </div>
               {discount > 0 && (
                 <div className="flex justify-between text-clay">
-                  <dt>Offer ({promo?.percent}%)</dt>
+                  <dt><T k="store.checkoutform.offer">Offer (</T>{promo?.percent}%)</dt>
                   <dd>−{formatPrice(discount)}</dd>
                 </div>
               )}
               {giftApplied > 0 && (
                 <div className="flex justify-between text-forest">
-                  <dt>Gift card</dt>
+                  <dt><T k="store.checkoutform.gift-card">Gift card</T></dt>
                   <dd>−{formatPrice(giftApplied)}</dd>
                 </div>
               )}
               <div className="flex justify-between">
                 <dt className="text-ink-soft">
-                  Shipping
+                  <T k="store.checkoutform.shipping">Shipping</T>
                   <span className="ml-2 text-xs text-ink-muted">
                     {SHIPPING_COPY[shippingMethod].label} · {SHIPPING_COPY[shippingMethod].days}
                   </span>
                 </dt>
                 <dd>
-                  {shipping === 0 ? <span className="text-brass">Complimentary</span> : formatPrice(shipping)}
+                  {shipping === 0 ? <span className="text-brass"><T k="store.checkoutform.complimentary">Complimentary</T></span> : formatPrice(shipping)}
                 </dd>
               </div>
             </dl>
 
             <hr className="rule-deco my-5" />
             <div className="flex items-baseline justify-between">
-              <span className="label">Total</span>
+              <span className="label"><T k="store.checkoutform.total">Total</T></span>
               <span className="font-display text-2xl">{formatPrice(total)}</span>
             </div>
 
             {unavailable.length > 0 && (
               <p className="mt-5 border border-clay/40 bg-clay/5 px-4 py-3 text-sm text-clay">
-                Remove {unavailable.length === 1 ? "the item" : "the items"} marked above before
-                checking out.
+                <T k="store.checkoutform.remove-3">Remove</T> {unavailable.length === 1 ? "the item" : "the items"} <T k="store.checkoutform.marked-above-before-checking-out">marked above before
+                checking out.</T>
               </p>
             )}
 
@@ -565,13 +566,13 @@ export function CheckoutForm({
             </button>
 
             <p className="mt-4 text-center text-xs leading-relaxed text-ink-muted">
-              By placing this order you agree to our{" "}
+              <T k="store.checkoutform.by-placing-this-order-you-agree">By placing this order you agree to our</T>{" "}
               <Link href="/terms" className="underline hover:text-ink">
-                Terms
+                <T k="store.checkoutform.terms">Terms</T>
               </Link>{" "}
-              and{" "}
+              <T k="store.checkoutform.and">and</T>{" "}
               <Link href="/privacy" className="underline hover:text-ink">
-                Privacy Policy
+                <T k="store.checkoutform.privacy-policy">Privacy Policy</T>
               </Link>
               .
             </p>

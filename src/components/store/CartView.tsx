@@ -7,6 +7,7 @@ import { formatPrice, discountPct } from "@/lib/utils";
 import { shippingFor, FREE_SHIPPING_ABOVE } from "@/lib/shipping";
 import { useHydrated } from "@/lib/use-hydrated";
 import { useCartPricing } from "@/lib/use-cart-pricing";
+import { T } from "@/components/edit/T";
 
 export function CartView() {
   const { items, updateQuantity, removeItem } = useCartStore();
@@ -21,12 +22,12 @@ export function CartView() {
     return (
       <div className="flex flex-col items-center py-24 text-center">
         <ShoppingBag className="h-12 w-12 text-line" strokeWidth={1} />
-        <p className="display mt-7 text-3xl">Your bag is empty</p>
+        <p className="display mt-7 text-3xl"><T k="store.cartview.your-bag-is-empty">Your bag is empty</T></p>
         <p className="mt-3 max-w-sm text-sm text-ink-soft">
-          Nothing chosen yet. The right frame is somewhere in the collection.
+          <T k="store.cartview.nothing-chosen-yet-the-right-frame">Nothing chosen yet. The right frame is somewhere in the collection.</T>
         </p>
         <Link href="/shop" className="btn-ink label mt-9 px-10 py-4">
-          Browse Frames
+          <T k="store.cartview.browse-frames">Browse Frames</T>
         </Link>
       </div>
     );
@@ -129,25 +130,25 @@ export function CartView() {
       {/* Summary */}
       <aside className="lg:sticky lg:top-[124px] lg:self-start">
         <div className="border border-line bg-paper-raised p-7">
-          <h2 className="label-lg">Order Summary</h2>
+          <h2 className="label-lg"><T k="store.cartview.order-summary">Order Summary</T></h2>
           <hr className="rule-deco my-5" />
 
           <dl className="space-y-3 text-sm">
             <div className="flex justify-between">
-              <dt className="text-ink-soft">Subtotal</dt>
+              <dt className="text-ink-soft"><T k="store.cartview.subtotal">Subtotal</T></dt>
               <dd>{formatPrice(subtotal)}</dd>
             </div>
             {savings > 0 && (
               <div className="flex justify-between text-clay">
-                <dt>You save</dt>
+                <dt><T k="store.cartview.you-save">You save</T></dt>
                 <dd>−{formatPrice(savings)}</dd>
               </div>
             )}
             <div className="flex justify-between">
-              <dt className="text-ink-soft">Shipping</dt>
+              <dt className="text-ink-soft"><T k="store.cartview.shipping">Shipping</T></dt>
               <dd>
                 {shipping === 0 ? (
-                  <span className="text-brass">Complimentary</span>
+                  <span className="text-brass"><T k="store.cartview.complimentary">Complimentary</T></span>
                 ) : (
                   formatPrice(shipping)
                 )}
@@ -157,21 +158,21 @@ export function CartView() {
 
           {shipping > 0 && (
             <p className="mt-4 border-t border-line pt-4 text-xs text-ink-muted">
-              Add {formatPrice(FREE_SHIPPING_ABOVE - subtotal)} more for complimentary shipping.
+              <T k="store.cartview.add">Add</T> {formatPrice(FREE_SHIPPING_ABOVE - subtotal)} <T k="store.cartview.more-for-complimentary-shipping">more for complimentary shipping.</T>
             </p>
           )}
 
           <hr className="rule-deco my-5" />
           <div className="flex items-baseline justify-between">
-            <span className="label">Total</span>
+            <span className="label"><T k="store.cartview.total">Total</T></span>
             <span className="font-display text-2xl">{formatPrice(subtotal + shipping)}</span>
           </div>
 
           <Link href="/checkout" className="btn-ink label mt-7 flex w-full justify-center py-4">
-            Proceed to Checkout
+            <T k="store.cartview.proceed-to-checkout">Proceed to Checkout</T>
           </Link>
           <Link href="/shop" className="label mt-4 block text-center text-ink-muted link-rule">
-            Continue shopping
+            <T k="store.cartview.continue-shopping">Continue shopping</T>
           </Link>
         </div>
       </aside>

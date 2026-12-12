@@ -3,6 +3,7 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { Plus, Trash2, MapPin } from "lucide-react";
+import { T } from "@/components/edit/T";
 
 type Address = {
   id: string;
@@ -77,7 +78,7 @@ export function AddressManager({ initial }: { initial: Address[] }) {
           {addresses.map((address) => (
             <li key={address.id} className="relative border border-line bg-paper-raised p-6">
               {address.isDefault && (
-                <span className="label absolute right-4 top-4 text-brass">Default</span>
+                <span className="label absolute right-4 top-4 text-brass"><T k="account.addressmanager.default">Default</T></span>
               )}
               <MapPin className="h-4 w-4 text-brass" strokeWidth={1.5} />
               <p className="mt-3 font-display text-lg">{address.name}</p>
@@ -94,7 +95,7 @@ export function AddressManager({ initial }: { initial: Address[] }) {
                 className="label mt-5 flex items-center gap-2 text-ink-muted transition-colors hover:text-clay"
               >
                 <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
-                Remove
+                <T k="account.addressmanager.remove">Remove</T>
               </button>
             </li>
           ))}
@@ -103,7 +104,7 @@ export function AddressManager({ initial }: { initial: Address[] }) {
 
       {adding ? (
         <form onSubmit={handleAdd} className="border border-line bg-paper-raised p-7">
-          <h2 className="label-lg">New Address</h2>
+          <h2 className="label-lg"><T k="account.addressmanager.new-address">New Address</T></h2>
           <hr className="rule-deco mt-4 mb-6" />
 
           <div className="grid gap-5 sm:grid-cols-2">
@@ -122,7 +123,7 @@ export function AddressManager({ initial }: { initial: Address[] }) {
 
           <label className="mt-6 flex items-center gap-3 text-sm text-ink-soft">
             <input type="checkbox" name="isDefault" className="h-4 w-4 accent-[#B08D4F]" />
-            Make this my default address
+            <T k="account.addressmanager.make-this-my-default-address">Make this my default address</T>
           </label>
 
           <div className="mt-7 flex flex-wrap gap-3">
@@ -135,7 +136,7 @@ export function AddressManager({ initial }: { initial: Address[] }) {
                 onClick={() => setAdding(false)}
                 className="btn-outline label px-9 py-3.5"
               >
-                Cancel
+                <T k="account.addressmanager.cancel">Cancel</T>
               </button>
             )}
           </div>
@@ -146,7 +147,7 @@ export function AddressManager({ initial }: { initial: Address[] }) {
           className="label flex w-full items-center justify-center gap-2.5 border border-dashed border-line py-8 text-ink-muted transition-colors hover:border-brass hover:text-brass"
         >
           <Plus className="h-4 w-4" strokeWidth={1.5} />
-          Add a New Address
+          <T k="account.addressmanager.add-a-new-address">Add a New Address</T>
         </button>
       )}
     </div>

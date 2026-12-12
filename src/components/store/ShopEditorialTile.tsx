@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
 import type { Editorial } from "@/lib/shop-grid";
+import { T } from "@/components/edit/T";
 
 /**
  * An editorial image occupying four product cells in the shop grid.
@@ -37,7 +38,7 @@ export function ShopEditorialTile({ editorial }: { editorial: Editorial }) {
             )}
             {editorial.href && (
               <span className="label mt-4 inline-flex items-center gap-2 text-paper">
-                Explore
+                <T k="store.shopeditorialtile.explore">Explore</T>
                 <ArrowUpRight
                   className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   strokeWidth={2}

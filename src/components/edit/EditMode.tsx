@@ -1,12 +1,23 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { COPY_GROUPS, type CopyField } from "@/lib/page-copy";
-import { EXTRA_EDIT_FIELDS } from "@/lib/edit-fields";
-import { EditOverlay } from "@/components/edit/EditOverlay";
-import { CopyEditor } from "@/components/edit/CopyEditor";
-import { EditToggle } from "@/components/edit/EditToggle";
+import { EditContext } from "@/components/edit/edit-context";
+import { TextProvider } from "@/components/edit/T";
+
+// Loaded only once somebody is actually editing. A shopper downloads none of
+// it -- which matters, because every label on the site now reaches into this
+// module's context and would otherwise drag the whole editor along with it.
+const EditOverlay = dynamic(() =>
+  import("@/components/edit/EditOverlay").then((m) => m.EditOverlay)
+);
+const CopyEditor = dynamic(() =>
+  import("@/components/edit/CopyEditor").then((m) => m.CopyEditor)
+);
+const EditToggle = dynamic(() =>
+  import("@/components/edit/EditToggle").then((m) => m.EditToggle)
+);
 
 /**
  * The shared state behind "Edit website".
@@ -21,40 +32,18 @@ import { EditToggle } from "@/components/edit/EditToggle";
  * every page, so a shopper's page carries none of this.
  */
 
-/**
- * Every editable field, flattened and looked up by key: the page-copy
- * registry, plus the settings-backed wording that has its own screen in the
- * admin panel but should still be clickable on the page.
- */
-const FIELDS: Record<string, CopyField & { group: string; where: string }> = Object.fromEntries([
-  ...COPY_GROUPS.flatMap((g) =>
-    g.fields.map((f) => [f.key, { ...f, group: g.title, where: g.where }] as const)
-  ),
-  ...EXTRA_EDIT_FIELDS.map(
-    (f) => [f.key, { ...f, group: "The shop's details", where: "" }] as const
-  ),
-]);
-
 type Open = { keys: string[]; label?: string } | null;
-
-type Ctx = {
-  editing: boolean;
-  open: (keys: string[], label?: string) => void;
-};
-
-const EditContext = createContext<Ctx>({ editing: false, open: () => {} });
-
-export function useEditMode() {
-  return useContext(EditContext);
-}
 
 export function EditMode({
   admin,
   editing,
+  overrides,
   children,
 }: {
   admin: boolean;
   editing: boolean;
+  /** The labels the shop has rewritten. Empty for a site nobody has edited. */
+  overrides: Record<string, string>;
   children: React.ReactNode;
 }) {
   const router = useRouter();
@@ -105,7 +94,7 @@ export function EditMode({
 
   return (
     <EditContext.Provider value={ctx}>
-      {children}
+      <TextProvider overrides={overrides}>{children}</TextProvider>
       {admin && <EditToggle editing={editing} />}
       {editing && <EditOverlay onOpen={open} busy={openSpot !== null} />}
       {editing && openSpot && (
@@ -113,7 +102,7 @@ export function EditMode({
           // Remounts when another block is picked, and again when the
           // current wording arrives, which is what seeds the boxes.
           key={`${openSpot.keys.join(",")}|${values ? "ready" : "loading"}`}
-          fields={openSpot.keys.map((k) => FIELDS[k]).filter(Boolean)}
+          keys={openSpot.keys}
           label={openSpot.label}
           values={values}
           onSave={save}

@@ -1,10 +1,12 @@
 import { getSettings } from "@/lib/settings";
 import { COPY_GROUPS } from "@/lib/page-copy";
 import { PageCopyManager } from "@/components/admin/PageCopyManager";
+import { UiTextManager } from "@/components/admin/UiTextManager";
+import { UI_AREAS } from "@/lib/ui-text.generated";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Pages" };
+export const metadata = { title: "Website Text" };
 
 export default async function PagesCopyPage() {
   const settings = (await getSettings()) as Record<string, string | undefined>;
@@ -22,8 +24,8 @@ export default async function PagesCopyPage() {
   }
 
   return (
-    <div className="max-w-3xl">
-      <h1 className="display text-3xl">Pages</h1>
+    <div className="max-w-3xl pb-24">
+      <h1 className="display text-3xl">Website Text</h1>
       <p className="mt-2 text-sm leading-relaxed text-ink-soft">
         The wording on the site, page by page. Leave a box empty and the page keeps
         the words it has now — they are shown greyed out as a reminder of what that
@@ -42,6 +44,18 @@ export default async function PagesCopyPage() {
       <div className="mt-8">
         <PageCopyManager groups={COPY_GROUPS} values={values} defaults={defaults} />
       </div>
+
+      <section className="mt-16">
+        <h2 className="label-lg">Every Other Word on the Site</h2>
+        <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+          Buttons, headings, the messages on empty pages, the steps at checkout — every piece of
+          wording the shop shows, grouped by where it appears. Search for the words themselves:
+          typing <em>complimentary</em> finds every place the site says it. A box left empty keeps
+          the original, shown greyed out inside it.
+        </p>
+        <hr className="rule-deco mt-5 mb-6" />
+        <UiTextManager areas={UI_AREAS} values={settings as Record<string, string>} />
+      </section>
     </div>
   );
 }

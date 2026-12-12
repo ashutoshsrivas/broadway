@@ -21,6 +21,7 @@ import { SETTING_KEYS, getSettings, settingOn } from "@/lib/settings";
 import { ShuffleSeed } from "@/components/store/ShuffleSeed";
 import { SHIPPING_COPY } from "@/lib/shipping";
 import { db } from "@/lib/db";
+import { T } from "@/components/edit/T";
 
 export const metadata: Metadata = {
   title: "Shop Eyewear",
@@ -147,7 +148,7 @@ export default async function ShopPage({
       {/* The shop asked that express be visible before checkout, not
           discovered there. */}
       <p className="label mb-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 border border-line bg-paper-raised px-4 py-3 text-[0.6rem] text-ink-muted">
-        <span className="text-brass">Delivery</span>
+        <span className="text-brass"><T k="page.shop.delivery">Delivery</T></span>
         <span>
           {SHIPPING_COPY.STANDARD.label} {SHIPPING_COPY.STANDARD.days}
         </span>
@@ -156,12 +157,12 @@ export default async function ShopPage({
           {SHIPPING_COPY.EXPRESS.label} {SHIPPING_COPY.EXPRESS.days}, {SHIPPING_COPY.EXPRESS.note}
         </span>
         <span className="text-line">·</span>
-        <span>Choose at checkout</span>
+        <span><T k="page.shop.choose-at-checkout">Choose at checkout</T></span>
       </p>
 
       <nav className="label mb-7 flex items-center gap-2 text-ink-muted" aria-label="Breadcrumb">
         <Link href="/" className="hover:text-ink">
-          Home
+          <T k="page.shop.home">Home</T>
         </Link>
         <span className="text-brass">/</span>
         <span className="text-ink">{heading}</span>
@@ -194,13 +195,13 @@ export default async function ShopPage({
         >
           {items.length === 0 ? (
             <div className="flex flex-col items-center py-24 text-center">
-              <p className="display text-3xl">Nothing here — yet.</p>
+              <p className="display text-3xl"><T k="page.shop.nothing-here-yet">Nothing here — yet.</T></p>
               <p className="mt-3 max-w-sm text-sm text-ink-soft">
-                No frames match this combination. Try widening the price range or clearing a
-                filter.
+                <T k="page.shop.no-frames-match-this-combination-try">No frames match this combination. Try widening the price range or clearing a
+                filter.</T>
               </p>
               <Link href="/shop" className="btn-ink label mt-8 px-9 py-3.5">
-                View All Frames
+                <T k="page.shop.view-all-frames">View All Frames</T>
               </Link>
             </div>
           ) : (

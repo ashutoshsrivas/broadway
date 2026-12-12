@@ -7,6 +7,7 @@ import { useCartStore } from "@/lib/store";
 import { useCartPricing } from "@/lib/use-cart-pricing";
 import { formatPrice } from "@/lib/utils";
 import { FREE_SHIPPING_ABOVE, shippingFor } from "@/lib/shipping";
+import { T } from "@/components/edit/T";
 
 export function CartDrawer() {
   const { items, isOpen, setIsOpen, updateQuantity, removeItem } = useCartStore();
@@ -43,7 +44,7 @@ export function CartDrawer() {
       >
         <header className="flex items-center justify-between border-b border-line px-6 py-5">
           <h2 className="label-lg">
-            Your Bag {items.length > 0 && <span className="text-brass">({items.length})</span>}
+            <T k="store.cartdrawer.your-bag">Your Bag</T> {items.length > 0 && <span className="text-brass">({items.length})</span>}
           </h2>
           <button onClick={() => setIsOpen(false)} aria-label="Close bag" className="p-1">
             <X className="h-5 w-5" strokeWidth={1.5} />
@@ -53,16 +54,16 @@ export function CartDrawer() {
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
             <ShoppingBag className="h-10 w-10 text-line" strokeWidth={1} />
-            <p className="display mt-6 text-2xl">Your bag is empty</p>
+            <p className="display mt-6 text-2xl"><T k="store.cartdrawer.your-bag-is-empty">Your bag is empty</T></p>
             <p className="mt-2 text-sm text-ink-muted">
-              Every great look starts with the right frame.
+              <T k="store.cartdrawer.every-great-look-starts-with-the">Every great look starts with the right frame.</T>
             </p>
             <Link
               href="/shop"
               onClick={() => setIsOpen(false)}
               className="btn-ink label mt-8 px-9 py-3.5"
             >
-              Browse Frames
+              <T k="store.cartdrawer.browse-frames">Browse Frames</T>
             </Link>
           </div>
         ) : (
@@ -72,8 +73,8 @@ export function CartDrawer() {
               {toFreeShipping > 0 ? (
                 <>
                   <p className="text-xs text-ink-soft">
-                    Add <strong className="text-brass">{formatPrice(toFreeShipping)}</strong> more
-                    for complimentary shipping
+                    <T k="store.cartdrawer.add">Add</T> <strong className="text-brass">{formatPrice(toFreeShipping)}</strong> <T k="store.cartdrawer.more-for-complimentary-shipping">more
+                    for complimentary shipping</T>
                   </p>
                   <div className="mt-2 h-px w-full bg-line">
                     <div
@@ -83,7 +84,7 @@ export function CartDrawer() {
                   </div>
                 </>
               ) : (
-                <p className="label text-brass">◆ Complimentary shipping unlocked</p>
+                <p className="label text-brass"><T k="store.cartdrawer.complimentary-shipping-unlocked">◆ Complimentary shipping unlocked</T></p>
               )}
             </div>
 
@@ -166,16 +167,16 @@ export function CartDrawer() {
             <footer className="border-t border-line px-6 py-5">
               <dl className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <dt className="text-ink-soft">Subtotal</dt>
+                  <dt className="text-ink-soft"><T k="store.cartdrawer.subtotal">Subtotal</T></dt>
                   <dd className={stale ? "opacity-50" : ""}>{formatPrice(subtotal)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-ink-soft">Shipping</dt>
-                  <dd>{shipping === 0 ? <span className="text-brass">Complimentary</span> : formatPrice(shipping)}</dd>
+                  <dt className="text-ink-soft"><T k="store.cartdrawer.shipping">Shipping</T></dt>
+                  <dd>{shipping === 0 ? <span className="text-brass"><T k="store.cartdrawer.complimentary">Complimentary</T></span> : formatPrice(shipping)}</dd>
                 </div>
                 <hr className="rule-deco !my-3" />
                 <div className="flex justify-between font-display text-xl">
-                  <dt>Total</dt>
+                  <dt><T k="store.cartdrawer.total">Total</T></dt>
                   <dd className={stale ? "opacity-50" : ""}>{formatPrice(subtotal + shipping)}</dd>
                 </div>
               </dl>
@@ -185,14 +186,14 @@ export function CartDrawer() {
                 onClick={() => setIsOpen(false)}
                 className="btn-ink label mt-5 flex w-full items-center justify-center py-4"
               >
-                Proceed to Checkout
+                <T k="store.cartdrawer.proceed-to-checkout">Proceed to Checkout</T>
               </Link>
               <Link
                 href="/cart"
                 onClick={() => setIsOpen(false)}
                 className="label mt-3 block text-center text-ink-muted link-rule"
               >
-                View full bag
+                <T k="store.cartdrawer.view-full-bag">View full bag</T>
               </Link>
             </footer>
           </>

@@ -8,6 +8,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { brandTheme } from "@/lib/brand-theme";
 import { SETTING_KEYS, getSettings } from "@/lib/settings";
 import { brandEnquiryLink } from "@/lib/whatsapp";
+import { T } from "@/components/edit/T";
 
 const BRAND_TAKE = 12;
 const SHOP_TAKE = 8;
@@ -146,11 +147,11 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
         <div className="relative mx-auto flex h-full max-w-[1500px] flex-col justify-end px-5 pb-12 lg:px-10 lg:pb-16">
           <nav className="label mb-auto pt-8 text-paper/60" aria-label="Breadcrumb">
             <Link href="/" className="hover:text-paper">
-              Home
+              <T k="page.brands.slug.home">Home</T>
             </Link>
             <span className="mx-2 text-brass">/</span>
             <Link href="/shop-by-brand" className="hover:text-paper">
-              Brands
+              <T k="page.brands.slug.brands">Brands</T>
             </Link>
             <span className="mx-2 text-brass">/</span>
             <span className="text-paper">{brand.name}</span>
@@ -177,7 +178,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
       {brand.description && (
         <section className="border-b border-[var(--brand-rule)]">
           <div className="mx-auto max-w-3xl px-5 py-16 text-center lg:py-20">
-            <p className="label text-[var(--brand)]">The House</p>
+            <p className="label text-[var(--brand)]"><T k="page.brands.slug.the-house">The House</T></p>
             <hr
               className="mx-auto mt-5 w-16 border-0 border-t-2 border-[var(--brand)]"
               aria-hidden="true"
@@ -204,14 +205,14 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
                 />
               ) : (
                 <span className="label absolute inset-0 flex items-center justify-center px-6 text-center text-[0.6rem] leading-relaxed text-[var(--brand-ink-soft)]">
-                  Placeholder — upload a photograph for this house under
-                  Categories &amp; Brands
+                  <T k="page.brands.slug.placeholder-upload-a-photograph-for-this">Placeholder — upload a photograph for this house under
+                  Categories &amp; Brands</T>
                 </span>
               )}
             </div>
 
             <div>
-              <p className="label-lg text-[var(--brand)]">The House</p>
+              <p className="label-lg text-[var(--brand)]"><T k="page.brands.slug.the-house-2">The House</T></p>
               <h2 className="display mt-4 text-[clamp(1.8rem,4.5vw,3rem)] leading-[1.1]">
                 {brand.name}
               </h2>
@@ -224,8 +225,8 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
                 </div>
               ) : (
                 <p className="label mt-6 max-w-md border border-dashed border-[var(--brand-rule)] px-5 py-4 text-[0.55rem] leading-relaxed text-[var(--brand-ink-soft)]">
-                  Placeholder — the story for this house has not arrived yet.
-                  Paste it under Categories &amp; Brands and it appears here.
+                  <T k="page.brands.slug.placeholder-the-story-for-this-house">Placeholder — the story for this house has not arrived yet.
+                  Paste it under Categories &amp; Brands and it appears here.</T>
                 </p>
               )}
 
@@ -233,7 +234,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
                 href={`/shop?brand=${brand.slug}`}
                 className="label mt-9 inline-block border border-[var(--brand)] px-10 py-4 text-[var(--brand)] transition-opacity hover:opacity-70"
               >
-                Shop the Collection
+                <T k="page.brands.slug.shop-the-collection">Shop the Collection</T>
               </Link>
             </div>
           </div>
@@ -250,14 +251,14 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
               <div>
                 <span className="block h-0.5 w-12 bg-[var(--brand)]" aria-hidden="true" />
                 <h2 className="display mt-4 text-[clamp(1.6rem,3.5vw,2.5rem)]">
-                  {brand.name} <em>frames</em>
+                  {brand.name} <em><T k="page.brands.slug.frames">frames</T></em>
                 </h2>
               </div>
               <Link
                 href={`/shop?brand=${brand.slug}`}
                 className="label link-rule pb-1 text-[var(--brand)]"
               >
-                Filter &amp; sort all {brand.name} →
+                <T k="page.brands.slug.filter-sort-all">Filter &amp; sort all</T> {brand.name} →
               </Link>
             </div>
 
@@ -279,12 +280,12 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
         <section className="mx-auto max-w-2xl px-5 py-16 text-center lg:py-24">
           <span className="mx-auto block h-0.5 w-12 bg-[var(--brand)]" aria-hidden="true" />
           <h2 className="display mt-6 text-[clamp(1.6rem,3.5vw,2.4rem)] leading-[1.15]">
-            Not on the shelf <em>today.</em>
+            <T k="page.brands.slug.not-on-the-shelf">Not on the shelf</T> <em><T k="page.brands.slug.today">today.</T></em>
           </h2>
           <p className="mx-auto mt-5 max-w-md text-[0.95rem] leading-relaxed text-[var(--brand-ink-soft)]">
-            We carry {brand.name} to order rather than in stock. Tell us what you are after —
+            <T k="page.brands.slug.we-carry">We carry</T> {brand.name} <T k="page.brands.slug.to-order-rather-than-in-stock">to order rather than in stock. Tell us what you are after —
             a shape, a colour, a model number — and we will tell you what we can get and how
-            long it will take.
+            long it will take.</T>
           </p>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
@@ -294,13 +295,13 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
               rel="noopener noreferrer"
               className="label inline-block bg-[var(--brand)] px-10 py-4 text-[var(--brand-surface)] transition-opacity hover:opacity-85"
             >
-              Ask about {brand.name}
+              <T k="page.brands.slug.ask-about">Ask about</T> {brand.name}
             </a>
             <Link
               href="/shop-by-brand"
               className="label inline-block border border-[var(--brand-rule)] px-10 py-4 text-[var(--brand-ink)] transition-colors hover:border-[var(--brand)]"
             >
-              Every House We Carry
+              <T k="page.brands.slug.every-house-we-carry">Every House We Carry</T>
             </Link>
           </div>
         </section>
@@ -318,17 +319,17 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
                 <h2 className="display mt-3 text-[clamp(1.6rem,3.5vw,2.5rem)]">
                   {inStock ? (
                     <>
-                      More from the <em>shop</em>
+                      <T k="page.brands.slug.more-from-the">More from the</T> <em><T k="page.brands.slug.shop">shop</T></em>
                     </>
                   ) : (
                     <>
-                      On the shelf <em>now</em>
+                      <T k="page.brands.slug.on-the-shelf">On the shelf</T> <em><T k="page.brands.slug.now">now</T></em>
                     </>
                   )}
                 </h2>
               </div>
               <Link href="/shop" className="label link-rule pb-1 text-ink-soft">
-                Browse everything →
+                <T k="page.brands.slug.browse-everything">Browse everything →</T>
               </Link>
             </div>
 
@@ -342,7 +343,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
 
             <div className="mt-12 text-center">
               <Link href="/shop" className="btn-ink label inline-block px-12 py-4">
-                Shop All Eyewear
+                <T k="page.brands.slug.shop-all-eyewear">Shop All Eyewear</T>
               </Link>
             </div>
           </div>

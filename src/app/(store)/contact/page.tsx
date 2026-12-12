@@ -7,6 +7,7 @@ import { getContact } from "@/lib/contact";
 import { pageCopy } from "@/lib/page-copy";
 import { EditSpot } from "@/components/edit/EditSpot";
 import { waNumber } from "@/lib/whatsapp";
+import { T } from "@/components/edit/T";
 
 export const dynamic = "force-dynamic";
 
@@ -104,14 +105,14 @@ export default async function ContactPage() {
 
         <div className="deco-frame mt-5 border border-line bg-paper-raised p-9">
           <MapPin className="h-6 w-6 text-brass" strokeWidth={1.2} />
-          <h2 className="display mt-5 text-2xl">Visit the shop</h2>
+          <h2 className="display mt-5 text-2xl"><T k="page.contact.visit-the-shop">Visit the shop</T></h2>
           <p className="mt-3 max-w-md whitespace-pre-line text-[0.95rem] leading-relaxed text-ink-soft">
             {contact.address}
             {"\n"}
             {contact.hours}
           </p>
           <Link href="/stores" className="label link-rule mt-6 inline-block text-ink-soft">
-            Find the store →
+            <T k="page.contact.find-the-store">Find the store →</T>
           </Link>
         </div>
       </div>

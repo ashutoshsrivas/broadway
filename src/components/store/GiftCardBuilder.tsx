@@ -7,6 +7,7 @@ import { GiftCardArt } from "@/components/store/GiftCardArt";
 import { NumberField } from "@/components/admin/NumberField";
 import { formatPrice } from "@/lib/utils";
 import { GIFT_CARD_MAX, GIFT_CARD_MIN, GIFT_CARD_PRESETS } from "@/lib/gift-card";
+import { T } from "@/components/edit/T";
 
 /**
  * Build a gift card and buy it.
@@ -73,11 +74,11 @@ export function GiftCardBuilder() {
         </div>
 
         <h2 className="display mt-10 text-[clamp(1.6rem,4vw,2.4rem)]">
-          Your card is reserved.
+          <T k="store.giftcardbuilder.your-card-is-reserved">Your card is reserved.</T>
         </h2>
         <p className="mx-auto mt-4 max-w-md text-[0.95rem] leading-relaxed text-ink-soft">
-          We&rsquo;ll be in touch on {form.buyerEmail} to take payment. The card can be spent the
-          moment it clears — and it is worth exactly what you pay for it, never more.
+          <T k="store.giftcardbuilder.we-ll-be-in-touch-on">We&rsquo;ll be in touch on</T> {form.buyerEmail} <T k="store.giftcardbuilder.to-take-payment-the-card-can">to take payment. The card can be spent the
+          moment it clears — and it is worth exactly what you pay for it, never more.</T>
         </p>
 
         <div className="mt-8 inline-flex items-center gap-3 border border-line bg-paper-raised px-6 py-4">
@@ -101,7 +102,7 @@ export function GiftCardBuilder() {
         </div>
 
         <p className="mt-6 text-xs text-ink-muted">
-          Enter it in the gift card box at checkout. Any balance left over stays on the card.
+          <T k="store.giftcardbuilder.enter-it-in-the-gift-card">Enter it in the gift card box at checkout. Any balance left over stays on the card.</T>
         </p>
       </div>
     );
@@ -118,14 +119,14 @@ export function GiftCardBuilder() {
           message={form.message || null}
         />
         <p className="label mt-5 text-center text-[0.55rem] text-ink-muted">
-          This is the card they receive
+          <T k="store.giftcardbuilder.this-is-the-card-they-receive">This is the card they receive</T>
         </p>
       </div>
 
       {/* ── The form ── */}
       <form onSubmit={submit} className="space-y-9">
         <section>
-          <h2 className="label-lg">Choose an amount</h2>
+          <h2 className="label-lg"><T k="store.giftcardbuilder.choose-an-amount">Choose an amount</T></h2>
           <hr className="rule-deco mt-4 mb-6" />
 
           <div className="flex flex-wrap gap-2.5">
@@ -149,7 +150,7 @@ export function GiftCardBuilder() {
           </div>
 
           <label className="mt-5 block">
-            <span className="label text-ink-muted">Or any amount you like</span>
+            <span className="label text-ink-muted"><T k="store.giftcardbuilder.or-any-amount-you-like">Or any amount you like</T></span>
             <NumberField
               value={custom}
               onChange={(v) => {
@@ -165,13 +166,13 @@ export function GiftCardBuilder() {
               aria-label="Custom amount in rupees"
             />
             <span className="mt-2 block text-xs text-ink-muted">
-              Between {formatPrice(GIFT_CARD_MIN)} and {formatPrice(GIFT_CARD_MAX)}.
+              <T k="store.giftcardbuilder.between">Between</T> {formatPrice(GIFT_CARD_MIN)} <T k="store.giftcardbuilder.and">and</T> {formatPrice(GIFT_CARD_MAX)}.
             </span>
           </label>
         </section>
 
         <section>
-          <h2 className="label-lg">Who is it for?</h2>
+          <h2 className="label-lg"><T k="store.giftcardbuilder.who-is-it-for">Who is it for?</T></h2>
           <hr className="rule-deco mt-4 mb-6" />
 
           <div className="grid gap-5 sm:grid-cols-2">
@@ -188,7 +189,7 @@ export function GiftCardBuilder() {
             </div>
             <div className="sm:col-span-2">
               <label className="label block text-ink-muted">
-                Message
+                <T k="store.giftcardbuilder.message">Message</T>
                 <textarea
                   value={form.message}
                   onChange={set("message")}
@@ -203,15 +204,15 @@ export function GiftCardBuilder() {
         </section>
 
         <section>
-          <h2 className="label-lg">How we reach you</h2>
+          <h2 className="label-lg"><T k="store.giftcardbuilder.how-we-reach-you">How we reach you</T></h2>
           <hr className="rule-deco mt-4 mb-6" />
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Your email" type="email" required value={form.buyerEmail} onChange={set("buyerEmail")} />
             <Field label="Your phone" required value={form.buyerPhone} onChange={set("buyerPhone")} placeholder="+91" />
           </div>
           <p className="mt-4 text-xs leading-relaxed text-ink-muted">
-            We take payment by phone or in store, and the card goes live the moment it clears.
-            It is worth exactly what you pay for it.
+            <T k="store.giftcardbuilder.we-take-payment-by-phone-or">We take payment by phone or in store, and the card goes live the moment it clears.
+            It is worth exactly what you pay for it.</T>
           </p>
         </section>
 

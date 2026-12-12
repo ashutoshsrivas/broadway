@@ -3,9 +3,39 @@
 import { useEffect, useRef, useState } from "react";
 import { X, Upload } from "lucide-react";
 import toast from "react-hot-toast";
-import type { CopyField } from "@/lib/page-copy";
+import { COPY_GROUPS, type CopyField } from "@/lib/page-copy";
+import { EXTRA_EDIT_FIELDS } from "@/lib/edit-fields";
+import { UI_LABELS } from "@/lib/ui-text.generated";
 
-type Field = CopyField & { group: string; where: string };
+type Field = CopyField & { group: string };
+
+/**
+ * Every editable field, looked up by key: the page-copy registry, the
+ * settings-backed wording that has its own admin screen, and every interface
+ * label on the storefront.
+ *
+ * This lives in the panel rather than in the provider because the panel is
+ * loaded only when somebody opens it. Three hundred-odd labels is a sizeable
+ * thing to hand a shopper who is only here to buy sunglasses.
+ */
+const FIELDS: Record<string, Field> = Object.fromEntries([
+  ...COPY_GROUPS.flatMap((g) => g.fields.map((f) => [f.key, { ...f, group: g.title }] as const)),
+  ...EXTRA_EDIT_FIELDS.map((f) => [f.key, { ...f, group: "The shop's details" }] as const),
+  ...UI_LABELS.map(
+    (l) =>
+      [
+        l.key,
+        {
+          key: l.key,
+          label: "Wording",
+          // A sentence gets a box with room in it; a button label does not.
+          type: (l.default.length > 70 ? "text" : "line") as CopyField["type"],
+          default: l.default,
+          group: "Label",
+        },
+      ] as const
+  ),
+]);
 
 /**
  * The panel that opens when a pencil is clicked.
@@ -20,19 +50,21 @@ type Field = CopyField & { group: string; where: string };
  * was, so you can see the words you are changing while you change them.
  */
 export function CopyEditor({
-  fields,
+  keys,
   label,
   values,
   onSave,
   onClose,
 }: {
-  fields: Field[];
+  keys: string[];
   label?: string;
   /** Null until the current wording has been fetched. */
   values: Record<string, string> | null;
   onSave: (next: Record<string, string>) => Promise<void>;
   onClose: () => void;
 }) {
+  const fields = keys.map((k) => FIELDS[k]).filter(Boolean);
+
   // Seeded at mount rather than in an effect. The caller remounts this panel
   // when the block changes or the values land -- a `key` is both cheaper and
   // more honest than an effect that writes state on its own first render.

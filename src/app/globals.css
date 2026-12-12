@@ -1582,3 +1582,22 @@ body.snow-flurry .snow-flake:nth-child(2n) {
   color: var(--color-ink-soft);
   text-align: right;
 }
+
+/* A single interface label in edit mode. Blocks of page wording get the
+   outline-and-pencil treatment from the overlay; labels are far too small and
+   too many for that, so one is simply clickable, with a dotted underline to
+   say so and no change to its size or position. */
+.ui-text-edit {
+  cursor: pointer;
+  border-radius: 1px;
+  text-decoration: underline dotted rgba(176, 141, 79, 0.9);
+  text-underline-offset: 3px;
+  background-color: rgba(176, 141, 79, 0.08);
+  box-shadow: 0 0 0 2px rgba(176, 141, 79, 0.08);
+}
+.ui-text-edit:hover,
+.ui-text-edit:focus-visible {
+  background-color: rgba(176, 141, 79, 0.24);
+  box-shadow: 0 0 0 2px rgba(176, 141, 79, 0.24);
+  outline: none;
+}

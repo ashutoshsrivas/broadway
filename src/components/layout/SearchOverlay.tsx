@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
+import { T } from "@/components/edit/T";
 
 type Result = {
   id: string;
@@ -89,7 +90,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
 
           {tooShort ? (
             <div className="mt-8">
-              <p className="label mb-4 text-ink-muted">Popular searches</p>
+              <p className="label mb-4 text-ink-muted"><T k="layout.searchoverlay.popular-searches">Popular searches</T></p>
               <div className="flex flex-wrap gap-2">
                 {SUGGESTIONS.map((term) => (
                   <button
@@ -103,10 +104,10 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
               </div>
             </div>
           ) : loading ? (
-            <p className="label mt-10 text-center text-ink-muted">Searching…</p>
+            <p className="label mt-10 text-center text-ink-muted"><T k="layout.searchoverlay.searching">Searching…</T></p>
           ) : results.items.length === 0 ? (
             <p className="mt-10 text-center font-display text-lg text-ink-muted">
-              Nothing matches “{query}”.
+              <T k="layout.searchoverlay.nothing-matches">Nothing matches “</T>{query}”.
             </p>
           ) : (
             <ul className="mt-8 divide-y divide-line">
@@ -141,7 +142,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
                   onClick={onClose}
                   className="label text-brass link-rule"
                 >
-                  View all results →
+                  <T k="layout.searchoverlay.view-all-results">View all results →</T>
                 </Link>
               </li>
             </ul>

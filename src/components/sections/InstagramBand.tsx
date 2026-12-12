@@ -1,4 +1,5 @@
 import { Instagram as InstagramGlyph } from "@/components/Icons";
+import { T } from "@/components/edit/T";
 
 export type InstaPost = {
   id: string;
@@ -49,7 +50,7 @@ export function InstagramBand({
           </a>
 
           <p className="mt-4 max-w-md text-sm leading-relaxed text-ink-soft">
-            Fittings, new arrivals and the occasional look behind the counter.
+            <T k="sections.instagramband.fittings-new-arrivals-and-the-occasional">Fittings, new arrivals and the occasional look behind the counter.</T>
           </p>
         </div>
 
@@ -97,7 +98,7 @@ export function InstagramBand({
             rel="noopener noreferrer"
             className="btn-outline label inline-block px-12 py-4"
           >
-            Follow {handle}
+            <T k="sections.instagramband.follow">Follow</T> {handle}
           </a>
         </div>
       </div>

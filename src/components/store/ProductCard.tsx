@@ -4,6 +4,7 @@ import { isExclusive } from "@/lib/exclusive";
 import { isNew, isSoldOut, isPriceHidden } from "@/lib/product-status";
 import { imagesForVariant } from "@/lib/variant-images";
 import type { ProductCardData } from "@/lib/catalog";
+import { T } from "@/components/edit/T";
 
 /**
  * The catalogue tile.
@@ -79,26 +80,26 @@ export function ProductCard({
             </>
           ) : (
             <div className="flex h-full items-center justify-center">
-              <span className="label text-ink-muted">Broadway</span>
+              <span className="label text-ink-muted"><T k="store.productcard.broadway">Broadway</T></span>
             </div>
           )}
 
           {/* Badges — at most two, so the image stays the hero. */}
           <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
             {exclusive && (
-              <span className="label bg-brass px-2.5 py-1.5 text-ink">BO Exclusive</span>
+              <span className="label bg-brass px-2.5 py-1.5 text-ink"><T k="store.productcard.bo-exclusive">BO Exclusive</T></span>
             )}
             {save > 0 && (
-              <span className="label bg-clay px-2.5 py-1.5 text-paper">Save {save}%</span>
+              <span className="label bg-clay px-2.5 py-1.5 text-paper"><T k="store.productcard.save">Save</T> {save}%</span>
             )}
             {fresh && (
-              <span className="label bg-ink px-2.5 py-1.5 text-paper">New</span>
+              <span className="label bg-ink px-2.5 py-1.5 text-paper"><T k="store.productcard.new">New</T></span>
             )}
           </div>
 
           {soldOut && (
             <div className="absolute inset-0 flex items-center justify-center bg-paper/70">
-              <span className="label border border-ink bg-paper px-4 py-2">Sold Out</span>
+              <span className="label border border-ink bg-paper px-4 py-2"><T k="store.productcard.sold-out">Sold Out</T></span>
             </div>
           )}
         </div>
@@ -137,7 +138,7 @@ export function ProductCard({
         {/* A store-exclusive house is listed without a price — the frames are
             browsable but only sold across the counter. */}
         {priceHidden ? (
-          <p className="label mt-2.5 text-brass">Price in store · Enquire</p>
+          <p className="label mt-2.5 text-brass"><T k="store.productcard.price-in-store-enquire">Price in store · Enquire</T></p>
         ) : (
           <div className="mt-2 flex items-baseline gap-2.5">
             <span className={`text-sm font-medium ${save > 0 ? "text-clay" : ""}`}>

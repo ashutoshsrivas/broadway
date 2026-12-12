@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { T } from "@/components/edit/T";
 
 export type Panel = {
   id: string;
@@ -58,7 +59,7 @@ export function DiscoverSplit({ panels }: { panels: Panel[] }) {
 
   return (
     <section className="border-b border-line">
-      <h2 className="sr-only">Discover</h2>
+      <h2 className="sr-only"><T k="sections.discoversplit.discover">Discover</T></h2>
       {/* Stacked on a phone, side by side from md. The panels share one grid
           so both halves are exactly the same height whatever the copy. */}
       <div className="grid grid-cols-1 md:grid-cols-2">
@@ -104,7 +105,7 @@ function DiscoverPane({ panel }: { panel: Panel }) {
         />
       ) : (
         <span className="label absolute inset-x-0 top-1/2 -translate-y-1/2 px-8 text-center text-[0.6rem] leading-relaxed text-paper/60">
-          Placeholder — upload this photograph under Discover Panels
+          <T k="sections.discoversplit.placeholder-upload-this-photograph-under-discover">Placeholder — upload this photograph under Discover Panels</T>
         </span>
       )}
 
@@ -153,7 +154,7 @@ function DiscoverPane({ panel }: { panel: Panel }) {
         <span className="sr-only">{panel.heading}</span>
 
         <span className="label mt-7 inline-flex items-center gap-2.5 text-paper">
-          Discover
+          <T k="sections.discoversplit.discover-2">Discover</T>
           <span className="flex h-9 w-9 items-center justify-center rounded-full border border-paper/40 transition-colors group-hover:border-brass group-hover:bg-brass group-hover:text-ink">
             <ArrowUpRight
               className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

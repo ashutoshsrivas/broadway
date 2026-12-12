@@ -7,6 +7,7 @@ import { pageCopy } from "@/lib/page-copy";
 import { EditSpot } from "@/components/edit/EditSpot";
 import { BrandLogo } from "@/components/BrandLogo";
 import { db } from "@/lib/db";
+import { T } from "@/components/edit/T";
 
 export const dynamic = "force-dynamic";
 
@@ -95,7 +96,7 @@ export default async function ShopByBrandPage() {
 
       <section className="mx-auto max-w-[1500px] px-5 py-12 lg:px-10 lg:py-16">
         {letters.length === 0 ? (
-          <p className="py-16 text-center text-sm text-ink-muted">No brands yet.</p>
+          <p className="py-16 text-center text-sm text-ink-muted"><T k="page.shopbybrand.no-brands-yet">No brands yet.</T></p>
         ) : (
           letters.map((letter) => (
             <div
@@ -128,15 +129,15 @@ export default async function ShopByBrandPage() {
         )}
 
         <p className="mt-10 text-center text-xs text-ink-muted">
-          Don&rsquo;t see a house you&rsquo;re after? Message us — we can usually order it in.
+          <T k="page.shopbybrand.don-t-see-a-house-you">Don&rsquo;t see a house you&rsquo;re after? Message us — we can usually order it in.</T>
         </p>
 
         {withoutLogo > 0 && (
           // Said out loud rather than left as a page of grey wordmarks nobody
           // can explain. The shop sees this; a shopper reads it as a list.
           <p className="label mt-4 text-center text-[0.55rem] text-ink-muted">
-            Placeholder — {withoutLogo} house{withoutLogo === 1 ? "" : "s"} shown by name because no
-            logo has been uploaded yet. Add one under Categories &amp; Brands.
+            <T k="page.shopbybrand.placeholder">Placeholder —</T> {withoutLogo} <T k="page.shopbybrand.house">house</T>{withoutLogo === 1 ? "" : "s"} <T k="page.shopbybrand.shown-by-name-because-no-logo">shown by name because no
+            logo has been uploaded yet. Add one under Categories &amp; Brands.</T>
           </p>
         )}
       </section>
@@ -191,7 +192,7 @@ function BrandCell({
         ) : (
           <>
             <MessageCircle className="h-3 w-3" strokeWidth={1.5} />
-            Enquire
+            <T k="page.shopbybrand.enquire">Enquire</T>
           </>
         )}
       </span>

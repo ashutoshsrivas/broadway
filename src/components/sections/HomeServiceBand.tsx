@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MapPin, Phone } from "lucide-react";
 import type { HomeServiceContent } from "@/lib/home-service";
+import { T } from "@/components/edit/T";
 
 /**
  * The home-service band: an optician who travels to the hill towns.
@@ -25,7 +26,7 @@ export function HomeServiceBand({ content }: { content: HomeServiceContent }) {
             />
           ) : (
             <span className="label absolute inset-0 flex items-center justify-center px-6 text-center text-[0.6rem] leading-relaxed text-ink-muted">
-              Placeholder — upload a home-service photograph in the admin panel
+              <T k="sections.homeserviceband.placeholder-upload-a-home-service-photograph">Placeholder — upload a home-service photograph in the admin panel</T>
             </span>
           )}
         </div>
@@ -57,7 +58,7 @@ export function HomeServiceBand({ content }: { content: HomeServiceContent }) {
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/broadway-at-home" className="btn-ink label px-10 py-4">
-              Book a Home Visit
+              <T k="sections.homeserviceband.book-a-home-visit">Book a Home Visit</T>
             </Link>
             {content.phone && (
               <a
@@ -72,7 +73,7 @@ export function HomeServiceBand({ content }: { content: HomeServiceContent }) {
 
           {content.isPlaceholder && (
             <p className="label mt-5 text-[0.55rem] text-clay">
-              Placeholder copy — replace it in Admin → Homepage → Home Service
+              <T k="sections.homeserviceband.placeholder-copy-replace-it-in-admin">Placeholder copy — replace it in Admin → Homepage → Home Service</T>
             </p>
           )}
         </div>

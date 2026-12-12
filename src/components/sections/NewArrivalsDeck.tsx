@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ProductCard } from "@/components/store/ProductCard";
 import type { ProductCardData } from "@/lib/catalog";
+import { T } from "@/components/edit/T";
 
 export type BrandDeck = {
   id: string;
@@ -112,9 +113,9 @@ export function NewArrivalsDeck({
       <div className="mx-auto max-w-[1500px] px-5 py-20 lg:px-10 lg:py-24">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
-            <p className="label text-brass">Just Arrived</p>
+            <p className="label text-brass"><T k="sections.newarrivalsdeck.just-arrived">Just Arrived</T></p>
             <h2 className="display mt-3 text-[clamp(1.85rem,4vw,3rem)]">
-              New on the <em>rack</em>
+              <T k="sections.newarrivalsdeck.new-on-the">New on the</T> <em><T k="sections.newarrivalsdeck.rack">rack</T></em>
             </h2>
           </div>
 
@@ -234,7 +235,7 @@ export function NewArrivalsDeck({
 
         <div className="mt-10">
           <Link href={`/shop?brand=${deck.slug}&sort=newest`} className="label link-rule text-ink-soft">
-            View all new {deck.name} →
+            <T k="sections.newarrivalsdeck.view-all-new">View all new</T> {deck.name} →
           </Link>
         </div>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEditMode } from "@/components/edit/EditMode";
+import { useEditMode } from "@/components/edit/edit-context";
 
 /**
  * Marks a block of the page as editable wording.

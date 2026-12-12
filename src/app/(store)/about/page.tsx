@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { getSettings } from "@/lib/settings";
 import { pageCopy, parseChapters } from "@/lib/page-copy";
 import { EditSpot } from "@/components/edit/EditSpot";
+import { T } from "@/components/edit/T";
 
 export const dynamic = "force-dynamic";
 
@@ -82,7 +83,7 @@ export default async function AboutPage() {
               {copy("copy.about.closingBody")}
             </p>
             <Link href="/stores" className="btn-ink label mt-9 inline-block px-10 py-4">
-              Find a Store
+              <T k="page.about.find-a-store">Find a Store</T>
             </Link>
           </div>
         </EditSpot>

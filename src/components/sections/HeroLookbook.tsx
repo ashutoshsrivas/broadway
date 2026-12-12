@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { T } from "@/components/edit/T";
 
 export type LookbookSlide = {
   id: string;
@@ -487,7 +488,7 @@ export function HeroLookbook({
               className="group hidden shrink-0 items-end gap-3 pb-1 lg:flex"
             >
               <span className="text-right">
-                <span className="label block text-[0.5rem] text-paper/35">Next</span>
+                <span className="label block text-[0.5rem] text-paper/35"><T k="sections.herolookbook.next">Next</T></span>
                 <span className="mt-1 block whitespace-nowrap font-display text-[0.95rem] text-paper/55 transition-colors group-hover:text-paper">
                   {nextSlide.indexLabel ?? nextSlide.heading}
                 </span>

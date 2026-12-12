@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { COPY_KEYS } from "@/lib/page-copy";
+import { UI_KEYS } from "@/lib/ui-text.generated";
 
 /**
  * Homepage settings, as a typed front door onto the StoreSetting table.
@@ -182,10 +183,12 @@ export async function getSettings(): Promise<Partial<Record<SettingKey, string>>
 
 /** Upsert a batch. An empty value deletes the row, so "unset" is a real state. */
 export async function putSettings(entries: Record<string, string>): Promise<void> {
-  // The page-copy keys are generated from a registry rather than listed in
-  // SETTING_KEYS one by one, so they are allowed through here too. Everything
-  // else is still rejected, which is what stops a stray field writing junk.
-  const keys = [...(Object.values(SETTING_KEYS) as string[]), ...COPY_KEYS];
+  // The page-copy keys and the storefront's interface labels are generated
+  // from registries rather than listed in SETTING_KEYS one by one, so they
+  // are allowed through here too -- but only keys those registries actually
+  // contain. Everything else is rejected, which is what stops a stray field,
+  // or a hand-made request, writing junk rows nothing will ever read.
+  const keys = [...(Object.values(SETTING_KEYS) as string[]), ...COPY_KEYS, ...UI_KEYS];
 
   await Promise.all(
     Object.entries(entries)

@@ -11,6 +11,7 @@ import { isPriceHidden } from "@/lib/product-status";
 import { imagesForVariant } from "@/lib/variant-images";
 import { Collapsible } from "@/components/store/Collapsible";
 import type { ProductBlock } from "@/lib/product-copy";
+import { T } from "@/components/edit/T";
 
 /**
  * What the page says about prescription lenses, now that the shopper is no
@@ -205,13 +206,13 @@ export function ProductDetail({
             />
           ) : (
             <div className="flex h-full items-center justify-center">
-              <span className="label text-ink-muted">Broadway Opticians</span>
+              <span className="label text-ink-muted"><T k="store.productdetail.broadway-opticians">Broadway Opticians</T></span>
             </div>
           )}
 
           {save > 0 && (
             <span className="label absolute left-4 top-4 bg-clay px-3 py-2 text-paper">
-              Save {save}%
+              <T k="store.productdetail.save">Save</T> {save}%
             </span>
           )}
         </div>
@@ -243,12 +244,12 @@ export function ProductDetail({
           <p className="label text-brass">{product.brand?.name ?? "Broadway"}</p>
           {(product.isBoExclusive || product.category.isBoExclusive) && (
             <span className="label border border-brass bg-brass/15 px-2.5 py-1 text-[0.6rem] text-brass">
-              ◆ BO Exclusive
+              <T k="store.productdetail.bo-exclusive">◆ BO Exclusive</T>
             </span>
           )}
           {product.isLimitedEdition && (
             <span className="label border border-brass px-2.5 py-1 text-[0.6rem] text-brass">
-              ◆ Limited Edition
+              <T k="store.productdetail.limited-edition">◆ Limited Edition</T>
             </span>
           )}
         </div>
@@ -257,10 +258,10 @@ export function ProductDetail({
 
         {priceHidden ? (
           <>
-            <p className="display mt-6 text-2xl text-brass">Available in store</p>
+            <p className="display mt-6 text-2xl text-brass"><T k="store.productdetail.available-in-store">Available in store</T></p>
             <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-soft">
-              {product.brand?.name} is stocked at our counters only. Message us and we&rsquo;ll
-              confirm the price, the colourways we have, and put one aside for you to try.
+              {product.brand?.name} <T k="store.productdetail.is-stocked-at-our-counters-only">is stocked at our counters only. Message us and we&rsquo;ll
+              confirm the price, the colourways we have, and put one aside for you to try.</T>
             </p>
           </>
         ) : (
@@ -289,7 +290,7 @@ export function ProductDetail({
         {product.variants.length > 0 && (
           <div>
             <div className="flex items-baseline justify-between gap-4">
-              <p className="label">Colour</p>
+              <p className="label"><T k="store.productdetail.colour">Colour</T></p>
               <p className="text-right text-sm text-ink-soft">
                 {variant?.colorName}
                 {variant?.colorCode && (
@@ -371,7 +372,7 @@ export function ProductDetail({
             rel="noopener noreferrer"
             className="btn-ink label mt-8 flex w-full items-center justify-center gap-2.5 py-4"
           >
-            Enquire on WhatsApp
+            <T k="store.productdetail.enquire-on-whatsapp">Enquire on WhatsApp</T>
           </a>
         ) : (
         <div className="mt-8 flex flex-wrap items-stretch gap-3">
@@ -441,13 +442,13 @@ export function ProductDetail({
               className="label flex items-center gap-2 border border-ink px-5 py-3 transition-colors hover:bg-ink hover:text-paper"
             >
               <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.5} />
-              Chat with us
+              <T k="store.productdetail.chat-with-us">Chat with us</T>
             </a>
             <Link
               href="/contact"
               className="label border border-line px-5 py-3 text-ink-soft transition-colors hover:border-ink hover:text-ink"
             >
-              Get in touch
+              <T k="store.productdetail.get-in-touch">Get in touch</T>
             </Link>
           </div>
         </div>
@@ -489,7 +490,7 @@ export function ProductDetail({
                   href={`/brands/${product.brand.slug}`}
                   className="label link-rule mt-4 inline-block text-ink-soft"
                 >
-                  Visit {product.brand.name} →
+                  <T k="store.productdetail.visit">Visit</T> {product.brand.name} →
                 </Link>
               )}
             </Collapsible>
@@ -515,7 +516,7 @@ export function ProductDetail({
               <p className="truncate text-sm font-display">{product.name}</p>
               <p className="mt-0.5 text-xs">
                 {priceHidden ? (
-                  <span className="text-brass">Price in store</span>
+                  <span className="text-brass"><T k="store.productdetail.price-in-store">Price in store</T></span>
                 ) : (
                   <>
                     <span className={save > 0 ? "text-clay" : "text-ink-soft"}>
@@ -538,7 +539,7 @@ export function ProductDetail({
                 rel="noopener noreferrer"
                 className="btn-ink label shrink-0 px-6 py-3.5"
               >
-                Enquire
+                <T k="store.productdetail.enquire">Enquire</T>
               </a>
             ) : (
               <button

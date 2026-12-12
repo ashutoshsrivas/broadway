@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+import { T } from "@/components/edit/T";
 
 export function ProfileForm({
   user,
@@ -40,26 +41,26 @@ export function ProfileForm({
 
   return (
     <form onSubmit={handleSubmit} className="border border-line bg-paper-raised p-7">
-      <h2 className="label-lg">Your Details</h2>
+      <h2 className="label-lg"><T k="account.profileform.your-details">Your Details</T></h2>
       <hr className="rule-deco mt-4 mb-6" />
 
       <div className="space-y-6">
         <label className="block">
-          <span className="label text-ink-muted">Full name</span>
+          <span className="label text-ink-muted"><T k="account.profileform.full-name">Full name</T></span>
           <input name="name" defaultValue={user.name} required className="field mt-1.5" />
         </label>
 
         <label className="block">
-          <span className="label text-ink-muted">Email</span>
+          <span className="label text-ink-muted"><T k="account.profileform.email">Email</T></span>
           <input value={user.email} disabled className="field mt-1.5" />
           {/* Email identifies the account, so it isn't editable here. */}
           <span className="mt-2 block text-xs text-ink-muted">
-            Contact us if you need to change your email.
+            <T k="account.profileform.contact-us-if-you-need-to">Contact us if you need to change your email.</T>
           </span>
         </label>
 
         <label className="block">
-          <span className="label text-ink-muted">Phone</span>
+          <span className="label text-ink-muted"><T k="account.profileform.phone">Phone</T></span>
           <input name="phone" type="tel" defaultValue={user.phone ?? ""} className="field mt-1.5" />
         </label>
       </div>

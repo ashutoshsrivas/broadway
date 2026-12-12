@@ -4,6 +4,7 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useState } from "react";
 import { SlidersHorizontal, X, Check } from "lucide-react";
 import { titleCase } from "@/lib/utils";
+import { T } from "@/components/edit/T";
 
 // Shapes, materials and genders are whatever the shop has actually used —
 // read from the attribute vocabulary, so a word coined in Uploads becomes a
@@ -114,7 +115,7 @@ export function ShopFilters({
       {activeCount > 0 && (
         <button onClick={clearAll} className="label flex items-center gap-2 text-clay">
           <X className="h-3 w-3" strokeWidth={2} />
-          Clear all ({activeCount})
+          <T k="store.shopfilters.clear-all">Clear all (</T>{activeCount})
         </button>
       )}
 
@@ -280,7 +281,7 @@ export function ShopFilters({
         className="label flex items-center gap-2 border border-line px-5 py-3"
       >
         <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.5} />
-        Filters {activeCount > 0 && <span className="text-brass">({activeCount})</span>}
+        <T k="store.shopfilters.filters">Filters</T> {activeCount > 0 && <span className="text-brass">({activeCount})</span>}
       </button>
 
       {mobileOpen && (
@@ -288,7 +289,7 @@ export function ShopFilters({
             <div className="absolute inset-0 bg-ink/45 animate-fade" onClick={() => setMobileOpen(false)} />
           <div className="absolute inset-y-0 right-0 flex w-[88%] max-w-sm flex-col bg-paper animate-slide-left">
             <header className="flex items-center justify-between border-b border-line px-5 py-4">
-              <h2 className="label-lg">Filters</h2>
+              <h2 className="label-lg"><T k="store.shopfilters.filters-2">Filters</T></h2>
               <button onClick={() => setMobileOpen(false)} aria-label="Close filters" className="p-1">
                 <X className="h-5 w-5" strokeWidth={1.5} />
               </button>
@@ -299,7 +300,7 @@ export function ShopFilters({
                 onClick={() => setMobileOpen(false)}
                 className="btn-ink label w-full py-4"
               >
-                Show Results
+                <T k="store.shopfilters.show-results">Show Results</T>
               </button>
             </div>
           </div>
@@ -387,14 +388,14 @@ function SizeRange({
           label="Smallest lens width in millimetres"
           onCommit={(v) => commit(v, hi)}
         />
-        <span className="text-xs text-ink-muted">to</span>
+        <span className="text-xs text-ink-muted"><T k="store.shopfilters.to">to</T></span>
         <NumberBox
           key={`hi-${hi}`}
           value={hi}
           label="Largest lens width in millimetres"
           onCommit={(v) => commit(lo, v)}
         />
-        <span className="text-xs text-ink-muted">mm</span>
+        <span className="text-xs text-ink-muted"><T k="store.shopfilters.mm">mm</T></span>
       </div>
 
       <div className="relative mt-5 h-5">

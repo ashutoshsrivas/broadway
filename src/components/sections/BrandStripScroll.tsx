@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { T } from "@/components/edit/T";
 
 export type StripBrand = {
   id: string;
@@ -36,7 +37,7 @@ export function BrandStripScroll({ brands }: { brands: StripBrand[] }) {
 
   return (
     <section className="marquee-host overflow-hidden border-b border-line bg-paper py-14 lg:py-16">
-      <h2 className="label-lg mb-9 text-center text-ink-soft">Discover Our Luxury Brands</h2>
+      <h2 className="label-lg mb-9 text-center text-ink-soft"><T k="sections.brandstripscroll.discover-our-luxury-brands">Discover Our Luxury Brands</T></h2>
 
       <div
         className="flex w-max animate-marquee"

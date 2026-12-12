@@ -14,6 +14,8 @@ import { Snowfall } from "@/components/store/Snowfall";
 import { getEditState } from "@/lib/edit-mode";
 import { EditMode } from "@/components/edit/EditMode";
 import { EditSpot } from "@/components/edit/EditSpot";
+import { uiOverrides } from "@/lib/ui-text";
+import { T } from "@/components/edit/T";
 
 // The catalogue changes from the admin panel, so the storefront renders per
 // request rather than being frozen at build time.
@@ -73,11 +75,17 @@ export default async function StoreLayout({ children }: { children: React.ReactN
     // `contents` keeps the wrapper out of the layout entirely — the header,
     // main and footer stay direct flex children of body — while still giving
     // the festive stylesheet one ancestor to hang every seasonal rule on.
-    <EditMode admin={edit.admin} editing={edit.editing}>
+    <EditMode
+      admin={edit.admin}
+      editing={edit.editing}
+      // Only the labels the shop has actually rewritten travel to the
+      // browser. On a site nobody has edited this is an empty object.
+      overrides={uiOverrides(settings)}
+    >
       <div className={festive.on ? "contents season-christmas" : "contents"}>
         {settingOn(settings, SETTING_KEYS.comingSoonEnabled) && (
           <p className="label bg-brass px-5 py-2 text-center text-[0.6rem] text-ink">
-            Coming soon is on — visitors see the holding page. You are signed in as an admin.
+            <T k="page.layout.coming-soon-is-on-visitors-see">Coming soon is on — visitors see the holding page. You are signed in as an admin.</T>
           </p>
         )}
         {showStrip && (

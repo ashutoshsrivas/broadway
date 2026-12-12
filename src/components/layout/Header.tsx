@@ -11,6 +11,7 @@ import { BagButton } from "@/components/store/BagButton";
 import { SantaHat } from "@/components/store/SantaHat";
 
 import type { MenuBrand, MenuColumn, MenuItem, MenuPanel } from "@/lib/menu";
+import { T } from "@/components/edit/T";
 
 function subscribeToScroll(onChange: () => void) {
   window.addEventListener("scroll", onChange, { passive: true });
@@ -243,14 +244,14 @@ export function Header({
           />
           <div className="absolute inset-y-0 left-0 flex w-[86%] max-w-sm flex-col bg-paper animate-slide-left">
             <div className="flex items-center justify-between border-b border-line px-5 py-4">
-              <span className="display text-lg tracking-[0.06em]">BROADWAY</span>
+              <span className="display text-lg tracking-[0.06em]"><T k="layout.header.broadway">BROADWAY</T></span>
               <button onClick={() => setMobileOpen(false)} aria-label="Close menu" className="p-1">
                 <X className="h-5 w-5" strokeWidth={1.5} />
               </button>
             </div>
 
             <div className="flex-1 overflow-y-auto px-5 py-6">
-              <p className="label mb-4 text-ink-muted">Shop</p>
+              <p className="label mb-4 text-ink-muted"><T k="layout.header.shop">Shop</T></p>
               <ul className="mb-8 space-y-1">
                 {navLinks.map((link) => (
                   <li key={link.id}>
@@ -299,7 +300,7 @@ export function Header({
                 ))}
               </ul>
 
-              <p className="label mb-4 text-ink-muted">For</p>
+              <p className="label mb-4 text-ink-muted"><T k="layout.header.for">For</T></p>
               <ul className="mb-8 flex gap-2">
                 {AUDIENCES.map((item) => (
                   <li key={item.label}>
@@ -323,27 +324,27 @@ export function Header({
                 </li>
                 <li>
                   <Link href="/account/orders" className="label-lg text-ink-soft">
-                    My Orders
+                    <T k="layout.header.my-orders">My Orders</T>
                   </Link>
                 </li>
                 <li>
                   <Link href="/bo-exclusive" className="label-lg text-brass">
-                    BO Exclusive
+                    <T k="layout.header.bo-exclusive">BO Exclusive</T>
                   </Link>
                 </li>
                 <li>
                   <Link href="/shop-by-brand" className="label-lg text-ink-soft">
-                    Shop by Brand
+                    <T k="layout.header.shop-by-brand">Shop by Brand</T>
                   </Link>
                 </li>
                 <li>
                   <Link href="/stores" className="label-lg text-ink-soft">
-                    Find a Store
+                    <T k="layout.header.find-a-store">Find a Store</T>
                   </Link>
                 </li>
                 <li>
                   <Link href="/about" className="label-lg text-ink-soft">
-                    Our Story
+                    <T k="layout.header.our-story">Our Story</T>
                   </Link>
                 </li>
                 {session?.user && (
@@ -352,7 +353,7 @@ export function Header({
                       onClick={() => signOut({ callbackUrl: "/" })}
                       className="label-lg text-clay"
                     >
-                      Sign Out
+                      <T k="layout.header.sign-out">Sign Out</T>
                     </button>
                   </li>
                 )}
@@ -468,7 +469,7 @@ function DesktopPanel({ panel }: { panel: MenuPanel }) {
       <div className="mx-auto max-w-[1500px] px-10 py-9">
         {panel.kind === "brands" ? (
           <>
-            <p className="label text-brass">Every house we carry</p>
+            <p className="label text-brass"><T k="layout.header.every-house-we-carry">Every house we carry</T></p>
             <div className="mt-6">
               <BrandNameList brands={panel.brands} />
             </div>
@@ -523,7 +524,7 @@ function DrawerPanel({ panel }: { panel: MenuPanel }) {
     <div className="border-b border-line/60 bg-paper-raised px-4 py-5">
       {panel.kind === "brands" ? (
         <>
-          <p className="label text-[0.55rem] text-brass">Every house we carry</p>
+          <p className="label text-[0.55rem] text-brass"><T k="layout.header.every-house-we-carry-2">Every house we carry</T></p>
           <div className="mt-3">
             <BrandNameList brands={panel.brands} compact />
           </div>

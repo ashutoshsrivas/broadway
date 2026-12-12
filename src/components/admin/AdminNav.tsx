@@ -27,7 +27,7 @@ const LINKS = [
   { href: "/admin/categories", label: "Categories", icon: Tags },
   { href: "/admin/orders", label: "Orders", icon: Receipt },
   { href: "/admin/gift-cards", label: "Gift Cards", icon: Gift },
-  { href: "/admin/pages", label: "Pages", icon: FileText },
+  { href: "/admin/pages", label: "Website Text", icon: FileText },
   { href: "/admin/payments", label: "Payments", icon: CreditCard },
 ];
 

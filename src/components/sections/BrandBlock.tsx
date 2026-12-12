@@ -3,6 +3,7 @@ import type { BlockProduct, BrandBlockData } from "@/lib/home-blocks";
 import { brandEnquiryLink } from "@/lib/whatsapp";
 import { formatPrice, discountPct } from "@/lib/utils";
 import { BrandLogo } from "@/components/BrandLogo";
+import { T } from "@/components/edit/T";
 
 /**
  * A brand block: the house's own logo on its own colour, one line of copy and
@@ -86,7 +87,7 @@ export function BrandBlock({
                 onColour ? "text-paper/55" : "text-ink-muted"
               }`}
             >
-              Placeholder — upload this brand&rsquo;s logo under Brands
+              <T k="sections.brandblock.placeholder-upload-this-brand-s-logo">Placeholder — upload this brand&rsquo;s logo under Brands</T>
             </p>
           </div>
         )}
@@ -173,7 +174,7 @@ function BlockFrame({
         )}
         {save > 0 && (
           <span className="label absolute left-3 top-3 bg-clay px-2.5 py-1.5 text-paper">
-            Save {save}%
+            <T k="sections.brandblock.save">Save</T> {save}%
           </span>
         )}
       </div>
@@ -188,7 +189,7 @@ function BlockFrame({
 
       <p className="label mt-2 text-[0.7rem]">
         {product.priceHidden ? (
-          <span className={onColour ? "text-paper/70" : "text-ink-muted"}>Price in store</span>
+          <span className={onColour ? "text-paper/70" : "text-ink-muted"}><T k="sections.brandblock.price-in-store">Price in store</T></span>
         ) : (
           <>
             <span className={save > 0 ? "text-clay" : onColour ? "text-paper/70" : "text-ink-soft"}>

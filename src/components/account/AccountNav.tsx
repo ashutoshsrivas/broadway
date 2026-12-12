@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { Package, MapPin, User, LogOut } from "lucide-react";
+import { T } from "@/components/edit/T";
 
 const LINKS = [
   { href: "/account", label: "Overview", icon: User },
@@ -44,7 +45,7 @@ export function AccountNav() {
             className="label flex w-full shrink-0 items-center gap-3 whitespace-nowrap border border-line px-5 py-3.5 text-clay transition-colors lg:border-0 lg:px-0 lg:pt-5"
           >
             <LogOut className="h-4 w-4" strokeWidth={1.5} />
-            Sign Out
+            <T k="account.accountnav.sign-out">Sign Out</T>
           </button>
         </li>
       </ul>

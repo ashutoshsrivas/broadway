@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/utils";
 import { OrderStatusPill } from "@/components/account/OrderStatusPill";
+import { T } from "@/components/edit/T";
 
 export default async function OrdersPage() {
   const session = await auth();
@@ -20,10 +21,10 @@ export default async function OrdersPage() {
   if (orders.length === 0) {
     return (
       <div className="border border-line bg-paper-raised px-7 py-20 text-center">
-        <p className="display text-3xl">No orders yet</p>
-        <p className="mt-3 text-sm text-ink-soft">Your order history will appear here.</p>
+        <p className="display text-3xl"><T k="page.account.orders.no-orders-yet">No orders yet</T></p>
+        <p className="mt-3 text-sm text-ink-soft"><T k="page.account.orders.your-order-history-will-appear-here">Your order history will appear here.</T></p>
         <Link href="/shop" className="btn-ink label mt-8 inline-block px-10 py-4">
-          Browse Frames
+          <T k="page.account.orders.browse-frames">Browse Frames</T>
         </Link>
       </div>
     );
@@ -66,7 +67,7 @@ export default async function OrdersPage() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-display text-base">{item.productName}</p>
                   <p className="mt-0.5 text-xs text-ink-muted">
-                    {item.variantLabel} · Qty {item.quantity}
+                    {item.variantLabel} <T k="page.account.orders.qty">· Qty</T> {item.quantity}
                   </p>
                 </div>
                 <span className="shrink-0 text-sm">{formatPrice(item.totalPrice)}</span>
@@ -76,10 +77,10 @@ export default async function OrdersPage() {
 
           <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-line px-6 py-5">
             <p className="text-xs leading-relaxed text-ink-muted">
-              Shipping to {order.line1}, {order.city}, {order.state} {order.pincode}
+              <T k="page.account.orders.shipping-to">Shipping to</T> {order.line1}, {order.city}, {order.state} {order.pincode}
             </p>
             <p className="flex items-baseline gap-3">
-              <span className="label text-ink-muted">Total</span>
+              <span className="label text-ink-muted"><T k="page.account.orders.total">Total</T></span>
               <span className="font-display text-xl">{formatPrice(order.total)}</span>
             </p>
           </footer>

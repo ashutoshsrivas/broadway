@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { X, Check, Copy } from "lucide-react";
 import { PROMO_COOKIE, type Promo } from "@/lib/promo";
+import { T } from "@/components/edit/T";
 
 /** A year — long enough that the offer reads as once-per-visitor. */
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
@@ -94,13 +95,13 @@ export function WelcomeOffer({ promo }: { promo: Promo }) {
           <X className="h-4 w-4" strokeWidth={1.5} />
         </button>
 
-        <p className="label text-brass">Welcome</p>
+        <p className="label text-brass"><T k="store.welcomeoffer.welcome">Welcome</T></p>
 
         <h2 id="welcome-offer-heading" className="display mt-4 text-[clamp(2rem,5vw,2.75rem)]">
           {promo.heading}
         </h2>
 
-        <p className="display mt-5 text-5xl text-brass lg:text-6xl">{promo.percent}% off</p>
+        <p className="display mt-5 text-5xl text-brass lg:text-6xl">{promo.percent}<T k="store.welcomeoffer.off">% off</T></p>
 
         <p className="mx-auto mt-5 max-w-sm text-[0.95rem] leading-relaxed text-ink-soft">
           {message}
@@ -115,23 +116,23 @@ export function WelcomeOffer({ promo }: { promo: Promo }) {
             {copied ? (
               <>
                 <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-                Copied
+                <T k="store.welcomeoffer.copied">Copied</T>
               </>
             ) : (
               <>
                 <Copy className="h-3.5 w-3.5" strokeWidth={2} />
-                Copy
+                <T k="store.welcomeoffer.copy">Copy</T>
               </>
             )}
           </span>
         </button>
 
         <button onClick={close} className="btn-ink label mt-4 w-full py-4">
-          Start Shopping
+          <T k="store.welcomeoffer.start-shopping">Start Shopping</T>
         </button>
 
         <p className="mt-4 text-[11px] leading-relaxed text-ink-muted">
-          Valid on your first order only.
+          <T k="store.welcomeoffer.valid-on-your-first-order-only">Valid on your first order only.</T>
         </p>
       </div>
     </div>

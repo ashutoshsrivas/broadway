@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
+import { T } from "@/components/edit/T";
 
 export function LoginForm() {
   const router = useRouter();
@@ -40,12 +41,12 @@ export function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <label className="block">
-        <span className="label text-ink-muted">Email</span>
+        <span className="label text-ink-muted"><T k="account.loginform.email">Email</T></span>
         <input name="email" type="email" required autoComplete="email" className="field mt-1.5" />
       </label>
 
       <label className="block">
-        <span className="label text-ink-muted">Password</span>
+        <span className="label text-ink-muted"><T k="account.loginform.password">Password</T></span>
         <input
           name="password"
           type="password"

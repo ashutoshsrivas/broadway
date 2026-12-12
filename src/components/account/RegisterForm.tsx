@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
+import { T } from "@/components/edit/T";
 
 export function RegisterForm() {
   const router = useRouter();
@@ -46,22 +47,22 @@ export function RegisterForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <label className="block">
-        <span className="label text-ink-muted">Full name</span>
+        <span className="label text-ink-muted"><T k="account.registerform.full-name">Full name</T></span>
         <input name="name" required autoComplete="name" className="field mt-1.5" />
       </label>
 
       <label className="block">
-        <span className="label text-ink-muted">Email</span>
+        <span className="label text-ink-muted"><T k="account.registerform.email">Email</T></span>
         <input name="email" type="email" required autoComplete="email" className="field mt-1.5" />
       </label>
 
       <label className="block">
-        <span className="label text-ink-muted">Phone (optional)</span>
+        <span className="label text-ink-muted"><T k="account.registerform.phone-optional">Phone (optional)</T></span>
         <input name="phone" type="tel" autoComplete="tel" className="field mt-1.5" />
       </label>
 
       <label className="block">
-        <span className="label text-ink-muted">Password</span>
+        <span className="label text-ink-muted"><T k="account.registerform.password">Password</T></span>
         <input
           name="password"
           type="password"
@@ -70,7 +71,7 @@ export function RegisterForm() {
           autoComplete="new-password"
           className="field mt-1.5"
         />
-        <span className="mt-2 block text-xs text-ink-muted">At least 8 characters.</span>
+        <span className="mt-2 block text-xs text-ink-muted"><T k="account.registerform.at-least-8-characters">At least 8 characters.</T></span>
       </label>
 
       {error && (

@@ -1,4 +1,5 @@
 import { formatPrice } from "@/lib/utils";
+import { T } from "@/components/edit/T";
 
 /**
  * The card itself: maroon, with a loose doodle of spectacles repeating
@@ -82,13 +83,13 @@ export function GiftCardArt({
       <div className="relative flex h-full flex-col justify-between p-6 lg:p-8">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="display text-lg leading-none tracking-[0.08em]">BROADWAY</p>
+            <p className="display text-lg leading-none tracking-[0.08em]"><T k="store.giftcardart.broadway">BROADWAY</T></p>
             <p className="label mt-1 text-[0.5rem]" style={{ color: "#E8C98A" }}>
-              Opticians
+              <T k="store.giftcardart.opticians">Opticians</T>
             </p>
           </div>
           <p className="label text-[0.55rem]" style={{ color: "#E8C98A" }}>
-            Gift Card
+            <T k="store.giftcardart.gift-card">Gift Card</T>
           </p>
         </div>
 
@@ -98,7 +99,7 @@ export function GiftCardArt({
           </p>
 
           {recipientName && (
-            <p className="label mt-3 text-[0.6rem] text-paper/75">For {recipientName}</p>
+            <p className="label mt-3 text-[0.6rem] text-paper/75"><T k="store.giftcardart.for">For</T> {recipientName}</p>
           )}
           {message && (
             <p className="mt-2 line-clamp-2 max-w-[22rem] text-xs italic leading-relaxed text-paper/65">
@@ -112,7 +113,7 @@ export function GiftCardArt({
             {code ?? "BO-••••-••••"}
           </p>
           {senderName && (
-            <p className="label text-right text-[0.55rem] text-paper/60">from {senderName}</p>
+            <p className="label text-right text-[0.55rem] text-paper/60"><T k="store.giftcardart.from">from</T> {senderName}</p>
           )}
         </div>
       </div>

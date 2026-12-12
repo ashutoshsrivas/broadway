@@ -5,6 +5,7 @@ import { getSettings } from "@/lib/settings";
 import { getContact } from "@/lib/contact";
 import { pageCopy } from "@/lib/page-copy";
 import { EditSpot } from "@/components/edit/EditSpot";
+import { T } from "@/components/edit/T";
 
 export const dynamic = "force-dynamic";
 
@@ -56,18 +57,18 @@ export default async function StoresPage() {
 
       <div className="mx-auto max-w-[760px] px-5 pb-24 lg:px-10">
         <div className="deco-frame border border-brass/50 bg-paper-raised p-8 sm:p-10">
-          <p className="label mb-4 text-brass">Since 1960</p>
-          <h2 className="display text-3xl">Broadway Opticians</h2>
+          <p className="label mb-4 text-brass"><T k="page.stores.since-1960">Since 1960</T></p>
+          <h2 className="display text-3xl"><T k="page.stores.broadway-opticians">Broadway Opticians</T></h2>
 
           <dl className="mt-6 space-y-4 text-sm text-ink-soft">
             <div className="flex gap-3">
-              <dt className="sr-only">Address</dt>
+              <dt className="sr-only"><T k="page.stores.address">Address</T></dt>
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brass" strokeWidth={1.5} />
               <dd className="leading-relaxed">{contact.address}</dd>
             </div>
 
             <div className="flex gap-3">
-              <dt className="sr-only">Phone</dt>
+              <dt className="sr-only"><T k="page.stores.phone">Phone</T></dt>
               <Phone className="mt-0.5 h-4 w-4 shrink-0 text-brass" strokeWidth={1.5} />
               <dd className="leading-relaxed">
                 <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="hover:text-ink">
@@ -88,7 +89,7 @@ export default async function StoresPage() {
             </div>
 
             <div className="flex gap-3">
-              <dt className="sr-only">Email</dt>
+              <dt className="sr-only"><T k="page.stores.email">Email</T></dt>
               <Mail className="mt-0.5 h-4 w-4 shrink-0 text-brass" strokeWidth={1.5} />
               <dd className="leading-relaxed">
                 <a href={`mailto:${contact.email}`} className="hover:text-ink">
@@ -98,7 +99,7 @@ export default async function StoresPage() {
             </div>
 
             <div className="flex gap-3">
-              <dt className="sr-only">Hours</dt>
+              <dt className="sr-only"><T k="page.stores.hours">Hours</T></dt>
               <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brass" strokeWidth={1.5} />
               <dd className="whitespace-pre-line leading-relaxed">{contact.hours}</dd>
             </div>
@@ -110,7 +111,7 @@ export default async function StoresPage() {
             rel="noopener noreferrer"
             className="label link-rule mt-8 inline-block text-ink-soft"
           >
-            Get directions →
+            <T k="page.stores.get-directions">Get directions →</T>
           </a>
         </div>
       </div>

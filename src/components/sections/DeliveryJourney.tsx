@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { T } from "@/components/edit/T";
 
 /**
  * The route the glasses travel. One path string, used three times: as the
@@ -59,9 +60,9 @@ export function DeliveryJourney() {
   return (
     <section className="border-b border-line bg-paper">
       <div className="mx-auto max-w-[1500px] px-5 py-20 lg:px-10 lg:py-28">
-        <p className="label text-center text-brass">From the Mall to your door</p>
+        <p className="label text-center text-brass"><T k="sections.deliveryjourney.from-the-mall-to-your-door">From the Mall to your door</T></p>
         <h2 className="display mx-auto mt-4 max-w-2xl text-center text-[clamp(1.7rem,4vw,2.6rem)] leading-[1.1]">
-          The frames make the journey, so you don&rsquo;t.
+          <T k="sections.deliveryjourney.the-frames-make-the-journey-so">The frames make the journey, so you don&rsquo;t.</T>
         </h2>
 
         <div
@@ -142,12 +143,12 @@ export function DeliveryJourney() {
 
           <div className="mt-6 flex items-start justify-between gap-6">
             <p className="label max-w-[8rem] text-[0.55rem] leading-relaxed text-ink-muted">
-              The shop
-              <span className="mt-1 block text-ink-soft">The Mall, Mussoorie</span>
+              <T k="sections.deliveryjourney.the-shop">The shop</T>
+              <span className="mt-1 block text-ink-soft"><T k="sections.deliveryjourney.the-mall-mussoorie">The Mall, Mussoorie</T></span>
             </p>
             <p className="label max-w-[8rem] text-right text-[0.55rem] leading-relaxed text-ink-muted">
-              Your door
-              <span className="mt-1 block text-ink-soft">Fitted, and left with you</span>
+              <T k="sections.deliveryjourney.your-door">Your door</T>
+              <span className="mt-1 block text-ink-soft"><T k="sections.deliveryjourney.fitted-and-left-with-you">Fitted, and left with you</T></span>
             </p>
           </div>
         </div>

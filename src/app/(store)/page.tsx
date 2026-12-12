@@ -23,6 +23,7 @@ import { getBrandBlocks, PLACEMENTS } from "@/lib/home-blocks";
 import { getTrustBoxes } from "@/lib/trust";
 import { getHomeService } from "@/lib/home-service";
 import { NEW_FOR_DAYS, newArrivalCutoff } from "@/lib/product-status";
+import { T } from "@/components/edit/T";
 
 export default async function HomePage() {
   // One round of parallel queries for the whole page — each section is a pure
@@ -266,7 +267,7 @@ export default async function HomePage() {
         eyebrow="Featured Picks"
         title={
           <>
-            This season&rsquo;s <em>best sellers</em>
+            <T k="page.page.this-season-s">This season&rsquo;s</T> <em><T k="page.page.best-sellers">best sellers</T></em>
           </>
         }
         blurb="The frames leaving our shelves fastest, chosen by the people who fit them."
@@ -292,20 +293,20 @@ export default async function HomePage() {
       {/* Closing call to the stores — the part of the business a website can't replace. */}
       <section className="mx-auto max-w-[1500px] px-5 py-20 lg:px-10 lg:py-28">
         <div className="deco-frame border border-line bg-paper-raised px-6 py-14 text-center lg:px-16 lg:py-20">
-          <p className="label text-brass">Book an Appointment</p>
+          <p className="label text-brass"><T k="page.page.book-an-appointment">Book an Appointment</T></p>
           <h2 className="display mx-auto mt-4 max-w-2xl text-[clamp(1.85rem,4vw,3rem)]">
-            A frame is only right once it&rsquo;s <em>fitted</em>.
+            <T k="page.page.a-frame-is-only-right-once">A frame is only right once it&rsquo;s</T> <em><T k="page.page.fitted">fitted</T></em>.
           </h2>
           <p className="mx-auto mt-5 max-w-lg text-[0.95rem] leading-relaxed text-ink-soft">
-            Walk into any Broadway store for a complimentary eye test, a lens consultation and a
-            fitting on the house — whether you bought the frame from us or not.
+            <T k="page.page.walk-into-any-broadway-store-for">Walk into any Broadway store for a complimentary eye test, a lens consultation and a
+            fitting on the house — whether you bought the frame from us or not.</T>
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
             <Link href="/stores" className="btn-ink label px-10 py-4">
-              Find a Store
+              <T k="page.page.find-a-store">Find a Store</T>
             </Link>
             <Link href="/contact" className="btn-outline label px-10 py-4">
-              Talk to an Optician
+              <T k="page.page.talk-to-an-optician">Talk to an Optician</T>
             </Link>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { T } from "@/components/edit/T";
 
 type Brand = { name: string; slug: string };
 
@@ -13,7 +14,7 @@ export function BrandStrip({ brands }: { brands: Brand[] }) {
   return (
     <section className="border-y border-line bg-ink py-14 text-paper">
       <div className="mx-auto max-w-[1500px] px-5 lg:px-10">
-        <p className="label text-center text-brass">The Houses We Carry</p>
+        <p className="label text-center text-brass"><T k="sections.brandstrip.the-houses-we-carry">The Houses We Carry</T></p>
 
         <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-10 gap-y-5">
           {brands.map((brand) => (

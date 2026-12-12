@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { T } from "@/components/edit/T";
 
 export type CategoryBox = {
   id: string;
@@ -33,7 +34,7 @@ export function CategoryBoxes({
   return (
     <section className="border-b border-line bg-paper">
       <div className="mx-auto max-w-[1500px] px-5 py-14 lg:px-10 lg:py-20">
-        <h2 className="label text-center text-ink-muted">Shop by Category</h2>
+        <h2 className="label text-center text-ink-muted"><T k="sections.categoryboxes.shop-by-category">Shop by Category</T></h2>
 
         <ul className="mt-9 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
           {categories.map((category) => (
@@ -52,7 +53,7 @@ export function CategoryBoxes({
                   />
                 ) : (
                   <span className="label absolute inset-0 flex items-center justify-center px-3 text-center text-[0.55rem] leading-relaxed text-ink-muted">
-                    Placeholder — add an image to this category
+                    <T k="sections.categoryboxes.placeholder-add-an-image-to-this">Placeholder — add an image to this category</T>
                   </span>
                 )}
 

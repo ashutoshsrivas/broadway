@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader, Prose } from "@/components/PageHeader";
 import { getSettings } from "@/lib/settings";
 import { getShipping } from "@/lib/contact";
+import { T } from "@/components/edit/T";
 
 export const dynamic = "force-dynamic";
 
@@ -18,56 +19,56 @@ export default async function ShippingPage() {
         blurb={`Complimentary on orders above ${shipping.freeAbove}. Everything else is a flat ₹99.`}
       />
       <Prose>
-        <h2>Regular shipping</h2>
+        <h2><T k="page.shipping.regular-shipping">Regular shipping</T></h2>
         <p>
-          Regular delivery takes <strong>{shipping.regular}</strong> once your order leaves us.
+          <T k="page.shipping.regular-delivery-takes">Regular delivery takes</T> <strong>{shipping.regular}</strong> <T k="page.shipping.once-your-order-leaves-us">once your order leaves us.</T>
         </p>
 
-        <h2>Express shipping</h2>
+        <h2><T k="page.shipping.express-shipping">Express shipping</T></h2>
         {shipping.expressIsPlaceholder ? (
           <p>
-            Express delivery is available. The cost and the delivery window are still being
-            confirmed — call the store and we will quote it for your pin code.
+            <T k="page.shipping.express-delivery-is-available-the-cost">Express delivery is available. The cost and the delivery window are still being
+            confirmed — call the store and we will quote it for your pin code.</T>
           </p>
         ) : (
           <p>
-            Express delivery costs <strong>{shipping.expressCost}</strong> and arrives in{" "}
-            <strong>{shipping.expressTime}</strong>. Choose it at checkout.
+            <T k="page.shipping.express-delivery-costs">Express delivery costs</T> <strong>{shipping.expressCost}</strong> <T k="page.shipping.and-arrives-in">and arrives in</T>{" "}
+            <strong>{shipping.expressTime}</strong><T k="page.shipping.choose-it-at-checkout">. Choose it at checkout.</T>
           </p>
         )}
 
-        <h2>Dispatch</h2>
+        <h2><T k="page.shipping.dispatch">Dispatch</T></h2>
         <p>
-          Ready-to-wear frames and sunglasses leave our Delhi warehouse within{" "}
-          <strong>1–2 working days</strong>. Orders that need prescription lenses are cut to your
-          power first and dispatch in <strong>4–7 working days</strong> — our team will call to
-          confirm your prescription before we start.
+          <T k="page.shipping.ready-to-wear-frames-and-sunglasses">Ready-to-wear frames and sunglasses leave our Delhi warehouse within</T>{" "}
+          <strong><T k="page.shipping.1-2-working-days">1–2 working days</T></strong><T k="page.shipping.orders-that-need-prescription-lenses-are">. Orders that need prescription lenses are cut to your
+          power first and dispatch in</T> <strong><T k="page.shipping.4-7-working-days">4–7 working days</T></strong> <T k="page.shipping.our-team-will-call-to-confirm">— our team will call to
+          confirm your prescription before we start.</T>
         </p>
 
-        <h2>Delivery times</h2>
+        <h2><T k="page.shipping.delivery-times">Delivery times</T></h2>
         <ul>
-          <li>Delhi NCR — 1–2 working days after dispatch</li>
-          <li>Metro cities — 2–4 working days</li>
-          <li>Rest of India — 4–7 working days</li>
+          <li><T k="page.shipping.delhi-ncr-1-2-working-days">Delhi NCR — 1–2 working days after dispatch</T></li>
+          <li><T k="page.shipping.metro-cities-2-4-working-days">Metro cities — 2–4 working days</T></li>
+          <li><T k="page.shipping.rest-of-india-4-7-working">Rest of India — 4–7 working days</T></li>
         </ul>
 
-        <h2>Charges</h2>
+        <h2><T k="page.shipping.charges">Charges</T></h2>
         <p>
-          Shipping is <strong>complimentary on every order above {shipping.freeAbove}</strong>. Below that, a
-          flat ₹99 applies, shown at checkout before you pay.
+          <T k="page.shipping.shipping-is">Shipping is</T> <strong><T k="page.shipping.complimentary-on-every-order-above">complimentary on every order above</T> {shipping.freeAbove}</strong><T k="page.shipping.below-that-a-flat-99-applies">. Below that, a
+          flat ₹99 applies, shown at checkout before you pay.</T>
         </p>
 
-        <h2>Tracking</h2>
+        <h2><T k="page.shipping.tracking">Tracking</T></h2>
         <p>
-          You&rsquo;ll get a tracking link by SMS and email the moment your parcel is handed to the
-          courier. You can also see the current status of every order under{" "}
-          <a href="/account/orders">My Orders</a>.
+          <T k="page.shipping.you-ll-get-a-tracking-link">You&rsquo;ll get a tracking link by SMS and email the moment your parcel is handed to the
+          courier. You can also see the current status of every order under</T>{" "}
+          <a href="/account/orders"><T k="page.shipping.my-orders">My Orders</T></a>.
         </p>
 
-        <h2>Cash on Delivery</h2>
+        <h2><T k="page.shipping.cash-on-delivery">Cash on Delivery</T></h2>
         <p>
-          Available across India on orders up to ₹50,000. Please keep the exact amount ready — our
-          couriers cannot always make change.
+          <T k="page.shipping.available-across-india-on-orders-up">Available across India on orders up to ₹50,000. Please keep the exact amount ready — our
+          couriers cannot always make change.</T>
         </p>
       </Prose>
     </>

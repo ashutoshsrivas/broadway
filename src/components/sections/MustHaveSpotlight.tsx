@@ -8,6 +8,7 @@ import { useCartStore } from "@/lib/store";
 import { formatPrice, discountPct } from "@/lib/utils";
 import { EditSpot } from "@/components/edit/EditSpot";
 import { SETTING_KEYS } from "@/lib/settings";
+import { T } from "@/components/edit/T";
 
 export type SpotlightProduct = {
   id: string;
@@ -97,7 +98,7 @@ export function MustHaveSpotlight({
             )}
             {save > 0 && (
               <span className="label absolute left-4 top-4 bg-clay px-3 py-2 text-paper">
-                Save {save}%
+                <T k="sections.musthavespotlight.save">Save</T> {save}%
               </span>
             )}
           </Link>
@@ -155,7 +156,7 @@ export function MustHaveSpotlight({
               href={`/product/${product.slug}`}
               className="mt-7 inline-block border-b border-ink pb-0.5 text-sm text-ink-soft transition-colors hover:border-brass hover:text-brass"
             >
-              View product details
+              <T k="sections.musthavespotlight.view-product-details">View product details</T>
             </Link>
           </div>
         </div>

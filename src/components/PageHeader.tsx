@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { T } from "@/components/edit/T";
 
 /** Shared masthead for every editorial and policy page. */
 export function PageHeader({
@@ -14,7 +15,7 @@ export function PageHeader({
     <header className="mx-auto max-w-[1500px] px-5 pb-10 pt-12 lg:px-10 lg:pt-16">
       <nav className="label mb-7 flex items-center gap-2 text-ink-muted" aria-label="Breadcrumb">
         <Link href="/" className="hover:text-ink">
-          Home
+          <T k="pageheader.home">Home</T>
         </Link>
         <span className="text-brass">/</span>
         <span className="text-ink">{eyebrow}</span>

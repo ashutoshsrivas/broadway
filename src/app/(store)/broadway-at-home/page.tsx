@@ -9,6 +9,7 @@ import { getContact } from "@/lib/contact";
 import { ServiceRail } from "@/components/sections/ServiceRail";
 import { Reveal } from "@/components/store/Reveal";
 import { DeliveryJourney } from "@/components/sections/DeliveryJourney";
+import { T } from "@/components/edit/T";
 
 export const dynamic = "force-dynamic";
 
@@ -71,7 +72,7 @@ export default async function BroadwayAtHomePage() {
             />
           ) : (
             <span className="label absolute inset-0 flex items-center justify-center px-8 text-center text-[0.6rem] text-paper/35">
-              Placeholder — upload a hero photograph in the admin panel
+              <T k="page.broadwayathome.placeholder-upload-a-hero-photograph-in">Placeholder — upload a hero photograph in the admin panel</T>
             </span>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/35" />
@@ -102,7 +103,7 @@ export default async function BroadwayAtHomePage() {
                   className="label flex items-center gap-2.5 bg-paper px-9 py-4 text-ink transition-colors hover:bg-brass"
                 >
                   <Phone className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  Call to book
+                  <T k="page.broadwayathome.call-to-book">Call to book</T>
                 </a>
               )}
               {waHref && (
@@ -113,7 +114,7 @@ export default async function BroadwayAtHomePage() {
                   className="label flex items-center gap-2.5 border border-paper/60 px-9 py-4 text-paper transition-colors hover:bg-paper hover:text-ink"
                 >
                   <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  WhatsApp us
+                  <T k="page.broadwayathome.whatsapp-us">WhatsApp us</T>
                 </a>
               )}
             </div>
@@ -126,7 +127,7 @@ export default async function BroadwayAtHomePage() {
         <section className="border-b border-line bg-[var(--color-accent-butter)]">
           <div className="mx-auto max-w-[1500px] px-5 py-12 lg:px-10 lg:py-14">
             <Reveal>
-              <p className="label text-center text-ink-muted">We travel to</p>
+              <p className="label text-center text-ink-muted"><T k="page.broadwayathome.we-travel-to">We travel to</T></p>
             </Reveal>
             <ul className="mt-7 flex flex-wrap justify-center gap-x-10 gap-y-4 lg:gap-x-16">
               {content.cities.map((city, i) => (
@@ -139,7 +140,7 @@ export default async function BroadwayAtHomePage() {
             </ul>
             <Reveal delay={200}>
               <p className="mt-7 text-center text-sm text-ink-soft">
-                Somewhere else in the hills? Ask us anyway — we travel for a full household.
+                <T k="page.broadwayathome.somewhere-else-in-the-hills-ask">Somewhere else in the hills? Ask us anyway — we travel for a full household.</T>
               </p>
             </Reveal>
           </div>
@@ -151,9 +152,9 @@ export default async function BroadwayAtHomePage() {
       <section className="border-b border-line bg-paper">
         <div className="mx-auto max-w-[1500px] px-5 py-20 lg:px-10 lg:py-28">
           <Reveal>
-            <p className="label text-brass">How a visit goes</p>
+            <p className="label text-brass"><T k="page.broadwayathome.how-a-visit-goes">How a visit goes</T></p>
             <h2 className="display mt-4 max-w-2xl text-[clamp(1.9rem,4.5vw,3rem)] leading-[1.1]">
-              Three steps, and none of them are yours.
+              <T k="page.broadwayathome.three-steps-and-none-of-them">Three steps, and none of them are yours.</T>
             </h2>
           </Reveal>
 
@@ -194,10 +195,10 @@ export default async function BroadwayAtHomePage() {
 
         <div className="relative mx-auto max-w-3xl px-5 py-24 text-center lg:px-10 lg:py-32">
           <Reveal>
-            <p className="label-lg text-brass-soft">Since 1960</p>
+            <p className="label-lg text-brass-soft"><T k="page.broadwayathome.since-1960">Since 1960</T></p>
             <p className="display mt-6 text-[clamp(1.6rem,4vw,2.6rem)] leading-[1.25]">
-              A boutique on the Mall at Mussoorie, in the foothills — and, for fifty years, an
-              optician willing to carry it down the hill to you.
+              <T k="page.broadwayathome.a-boutique-on-the-mall-at">A boutique on the Mall at Mussoorie, in the foothills — and, for fifty years, an
+              optician willing to carry it down the hill to you.</T>
             </p>
           </Reveal>
         </div>
@@ -208,7 +209,7 @@ export default async function BroadwayAtHomePage() {
         <div className="mx-auto grid max-w-[1500px] gap-12 px-5 py-20 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20 lg:px-10 lg:py-24">
           <Reveal>
             <h2 className="display text-[clamp(1.7rem,4vw,2.6rem)] leading-[1.1]">
-              What to expect
+              <T k="page.broadwayathome.what-to-expect">What to expect</T>
             </h2>
             <p className="label mt-6 text-ink-muted">
               {contact.hours}
@@ -224,8 +225,8 @@ export default async function BroadwayAtHomePage() {
 
             {content.isPlaceholder && (
               <p className="label mt-7 border border-dashed border-clay/40 px-5 py-4 text-[0.55rem] leading-relaxed text-clay">
-                Placeholder copy. Paste the shop&rsquo;s own wording into Admin → Homepage →
-                Home Service and this page updates itself.
+                <T k="page.broadwayathome.placeholder-copy-paste-the-shop-s">Placeholder copy. Paste the shop&rsquo;s own wording into Admin → Homepage →
+                Home Service and this page updates itself.</T>
               </p>
             )}
           </Reveal>
@@ -237,9 +238,9 @@ export default async function BroadwayAtHomePage() {
         <div className="mx-auto max-w-[1500px] px-5 py-20 lg:px-10 lg:py-24">
           <Reveal>
             <div className="deco-frame border border-line bg-paper-raised px-6 py-14 text-center lg:px-16 lg:py-20">
-              <p className="label text-brass">Book a home appointment</p>
+              <p className="label text-brass"><T k="page.broadwayathome.book-a-home-appointment">Book a home appointment</T></p>
               <h2 className="display mx-auto mt-5 max-w-2xl text-[clamp(1.8rem,4.5vw,3rem)] leading-[1.1]">
-                Pick a time. We will bring the rest.
+                <T k="page.broadwayathome.pick-a-time-we-will-bring">Pick a time. We will bring the rest.</T>
               </h2>
 
               <div className="mt-10 flex flex-wrap justify-center gap-3">
@@ -260,7 +261,7 @@ export default async function BroadwayAtHomePage() {
                     className="btn-outline label flex items-center gap-2.5 px-10 py-4"
                   >
                     <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.6} />
-                    WhatsApp
+                    <T k="page.broadwayathome.whatsapp">WhatsApp</T>
                   </a>
                 )}
               </div>
@@ -269,21 +270,21 @@ export default async function BroadwayAtHomePage() {
                 <div>
                   <dt className="label flex items-center justify-center gap-2 text-ink-muted">
                     <MapPin className="h-3.5 w-3.5 text-brass" strokeWidth={1.5} />
-                    Store
+                    <T k="page.broadwayathome.store">Store</T>
                   </dt>
                   <dd className="mt-2.5 leading-relaxed text-ink-soft">{contact.address}</dd>
                 </div>
                 <div>
                   <dt className="label flex items-center justify-center gap-2 text-ink-muted">
                     <Clock className="h-3.5 w-3.5 text-brass" strokeWidth={1.5} />
-                    Open
+                    <T k="page.broadwayathome.open">Open</T>
                   </dt>
                   <dd className="mt-2.5 leading-relaxed text-ink-soft">{contact.hours}</dd>
                 </div>
                 <div>
                   <dt className="label flex items-center justify-center gap-2 text-ink-muted">
                     <Phone className="h-3.5 w-3.5 text-brass" strokeWidth={1.5} />
-                    Or email
+                    <T k="page.broadwayathome.or-email">Or email</T>
                   </dt>
                   <dd className="mt-2.5 leading-relaxed text-ink-soft">
                     <a href={`mailto:${contact.email}`} className="hover:text-brass">
@@ -294,9 +295,9 @@ export default async function BroadwayAtHomePage() {
               </dl>
 
               <p className="mt-10 text-sm text-ink-muted">
-                Would rather come in?{" "}
+                <T k="page.broadwayathome.would-rather-come-in">Would rather come in?</T>{" "}
                 <Link href="/stores" className="link-rule text-ink">
-                  Find the store
+                  <T k="page.broadwayathome.find-the-store">Find the store</T>
                 </Link>
               </p>
             </div>

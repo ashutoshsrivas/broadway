@@ -18,6 +18,7 @@ import {
   parseRecentlyViewed,
   recentlyViewedProducts,
 } from "@/lib/recently-viewed";
+import { T } from "@/components/edit/T";
 
 async function getProduct(slug: string) {
   return db.product.findFirst({
@@ -124,7 +125,7 @@ export default async function ProductPage({
       <div className="mx-auto max-w-[1500px] px-5 pb-24 pt-10 lg:px-10 lg:pb-14 lg:pt-14">
         <nav className="label mb-9 flex flex-wrap items-center gap-2 text-ink-muted" aria-label="Breadcrumb">
           <Link href="/" className="hover:text-ink">
-            Home
+            <T k="page.product.slug.home">Home</T>
           </Link>
           <span className="text-brass">/</span>
           <Link href={`/shop?category=${product.category.slug}`} className="hover:text-ink">
@@ -164,11 +165,11 @@ export default async function ProductPage({
         title={
           sameBrand.length > 0 && product.brand ? (
             <>
-              More from <em>{product.brand.name}</em>
+              <T k="page.product.slug.more-from">More from</T> <em>{product.brand.name}</em>
             </>
           ) : (
             <>
-              More from <em>{product.category.name}</em>
+              <T k="page.product.slug.more-from-2">More from</T> <em>{product.category.name}</em>
             </>
           )
         }
@@ -188,7 +189,7 @@ export default async function ProductPage({
           eyebrow="Picked up again"
           title={
             <>
-              Recently <em>viewed</em>
+              <T k="page.product.slug.recently">Recently</T> <em><T k="page.product.slug.viewed">viewed</T></em>
             </>
           }
           products={recentlyViewed}

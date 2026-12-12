@@ -3,6 +3,7 @@ import { PageHeader, Prose } from "@/components/PageHeader";
 import { getSettings } from "@/lib/settings";
 import { pageCopy } from "@/lib/page-copy";
 import { EditSpot } from "@/components/edit/EditSpot";
+import { T } from "@/components/edit/T";
 
 export const dynamic = "force-dynamic";
 
@@ -23,18 +24,18 @@ export default async function ReturnsPage() {
         />
       </EditSpot>
       <Prose>
-        <h2>The 14-day window</h2>
+        <h2><T k="page.returns.the-14-day-window">The 14-day window</T></h2>
         <p>
-          Return any unworn frame within <strong>14 days of delivery</strong> for a full refund or
+          <T k="page.returns.return-any-unworn-frame-within">Return any unworn frame within</T> <strong><T k="page.returns.14-days-of-delivery">14 days of delivery</T></strong> <T k="page.returns.for-a-full-refund-or-an">for a full refund or
           an exchange. The frame must come back in its original case with the tags and brand
-          paperwork intact.
+          paperwork intact.</T>
         </p>
 
-        <h2>What we can&rsquo;t take back</h2>
+        <h2><T k="page.returns.what-we-can-t-take-back">What we can&rsquo;t take back</T></h2>
         <ul>
-          <li>Eyewear fitted with prescription lenses cut to your power</li>
-          <li>Contact lenses, once the seal is broken</li>
-          <li>Anything showing wear, scratches or damage</li>
+          <li><T k="page.returns.eyewear-fitted-with-prescription-lenses-cut">Eyewear fitted with prescription lenses cut to your power</T></li>
+          <li><T k="page.returns.contact-lenses-once-the-seal-is">Contact lenses, once the seal is broken</T></li>
+          <li><T k="page.returns.anything-showing-wear-scratches-or-damage">Anything showing wear, scratches or damage</T></li>
         </ul>
         <p>
           Prescription lenses are ground for one person&rsquo;s eyes and cannot be resold — that is
@@ -42,25 +43,25 @@ export default async function ReturnsPage() {
           them free.
         </p>
 
-        <h2>How to start a return</h2>
+        <h2><T k="page.returns.how-to-start-a-return">How to start a return</T></h2>
         <p>
-          Call us on +91 11 2341 2345 or email{" "}
-          <a href="mailto:care@broadwayopticals.com">care@broadwayopticals.com</a> with your order
+          <T k="page.returns.call-us-on-91-11-2341">Call us on +91 11 2341 2345 or email</T>{" "}
+          <a href="mailto:care@broadwayopticals.com"><T k="page.returns.care-broadwayopticals-com">care@broadwayopticals.com</T></a> <T k="page.returns.with-your-order-number-we-ll">with your order
           number. We&rsquo;ll arrange a pickup where the courier serves, or you can walk into any
-          Broadway store.
+          Broadway store.</T>
         </p>
 
-        <h2>Refunds</h2>
+        <h2><T k="page.returns.refunds">Refunds</T></h2>
         <p>
-          Once your return reaches us and passes inspection, refunds are issued to the original
-          payment method within <strong>5–7 working days</strong>. Cash-on-delivery orders are
-          refunded by bank transfer.
+          <T k="page.returns.once-your-return-reaches-us-and">Once your return reaches us and passes inspection, refunds are issued to the original
+          payment method within</T> <strong><T k="page.returns.5-7-working-days">5–7 working days</T></strong><T k="page.returns.cash-on-delivery-orders-are-refunded">. Cash-on-delivery orders are
+          refunded by bank transfer.</T>
         </p>
 
-        <h2>Free adjustments, forever</h2>
+        <h2><T k="page.returns.free-adjustments-forever">Free adjustments, forever</T></h2>
         <p>
-          Any frame bought from Broadway can be cleaned, tightened and re-fitted free at any of our
-          stores, for as long as you own it. No receipt needed.
+          <T k="page.returns.any-frame-bought-from-broadway-can">Any frame bought from Broadway can be cleaned, tightened and re-fitted free at any of our
+          stores, for as long as you own it. No receipt needed.</T>
         </p>
       </Prose>
     </>
