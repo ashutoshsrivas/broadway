@@ -3,6 +3,8 @@ import { LogoLockup } from "@/components/Logo";
 import { Instagram, Facebook } from "@/components/Icons";
 import { NewsletterForm } from "@/components/layout/NewsletterForm";
 import type { ShopContact } from "@/lib/contact";
+import { EditSpot } from "@/components/edit/EditSpot";
+import { SETTING_KEYS } from "@/lib/settings";
 
 /** The policy pages, as the shop lists them. */
 const CUSTOMER_SERVICES = [
@@ -65,11 +67,13 @@ export function Footer({
           <div>
             <LogoLockup className="h-8 w-auto text-paper" />
             <h2 className="label mt-6 text-brass">About Us</h2>
-            <div className="mt-5 max-w-sm space-y-4 text-sm leading-relaxed text-paper/65">
-              {contact.about.split(/\n{2,}/).map((para, i) => (
-                <p key={i}>{para}</p>
-              ))}
-            </div>
+            <EditSpot label="About Us" keys={[SETTING_KEYS.footerAbout]}>
+              <div className="mt-5 max-w-sm space-y-4 text-sm leading-relaxed text-paper/65">
+                {contact.about.split(/\n{2,}/).map((para, i) => (
+                  <p key={i}>{para}</p>
+                ))}
+              </div>
+            </EditSpot>
           </div>
 
           {/* ── Customer services ── */}
@@ -106,40 +110,51 @@ export function Footer({
           {/* ── Contact ── */}
           <div>
             <h2 className="label text-brass">Contact Us</h2>
-            <address className="mt-5 space-y-4 text-sm not-italic leading-relaxed text-paper/65">
-              <p>{contact.address}</p>
+            <EditSpot
+              label="The shop's details"
+              keys={[
+                SETTING_KEYS.footerAddress,
+                SETTING_KEYS.footerPhone,
+                SETTING_KEYS.footerPhoneAlt,
+                SETTING_KEYS.footerEmail,
+                SETTING_KEYS.footerHours,
+              ]}
+            >
+              <address className="mt-5 space-y-4 text-sm not-italic leading-relaxed text-paper/65">
+                <p>{contact.address}</p>
 
-              <p>
-                <a
-                  href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}
-                  className="transition-colors hover:text-paper"
-                >
-                  {contact.phone}
-                </a>
-              </p>
-
-              {contact.phoneAlt && (
                 <p>
                   <a
-                    href={`tel:${contact.phoneAlt.replace(/[^\d+]/g, "")}`}
+                    href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}
                     className="transition-colors hover:text-paper"
                   >
-                    {contact.phoneAlt}
+                    {contact.phone}
                   </a>
                 </p>
-              )}
 
-              <p>
-                <a
-                  href={`mailto:${contact.email}`}
-                  className="transition-colors hover:text-paper"
-                >
-                  {contact.email}
-                </a>
-              </p>
+                {contact.phoneAlt && (
+                  <p>
+                    <a
+                      href={`tel:${contact.phoneAlt.replace(/[^\d+]/g, "")}`}
+                      className="transition-colors hover:text-paper"
+                    >
+                      {contact.phoneAlt}
+                    </a>
+                  </p>
+                )}
 
-              <p className="whitespace-pre-line">{contact.hours}</p>
-            </address>
+                <p>
+                  <a
+                    href={`mailto:${contact.email}`}
+                    className="transition-colors hover:text-paper"
+                  >
+                    {contact.email}
+                  </a>
+                </p>
+
+                <p className="whitespace-pre-line">{contact.hours}</p>
+              </address>
+            </EditSpot>
 
             {contact.mapsUrl && (
               <a
@@ -152,26 +167,35 @@ export function Footer({
               </a>
             )}
 
-            <div className="mt-7 flex gap-3">
-              <a
-                href={contact.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook"
-                className="border border-paper/20 p-2.5 transition-colors hover:border-brass hover:text-brass"
-              >
-                <Facebook className="h-4 w-4" />
-              </a>
-              <a
-                href={contact.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-                className="border border-paper/20 p-2.5 transition-colors hover:border-brass hover:text-brass"
-              >
-                <Instagram className="h-4 w-4" />
-              </a>
-            </div>
+            <EditSpot
+              label="Social links"
+              keys={[
+                SETTING_KEYS.footerInstagram,
+                SETTING_KEYS.footerFacebook,
+                SETTING_KEYS.footerMapsUrl,
+              ]}
+            >
+              <div className="mt-7 flex gap-3">
+                <a
+                  href={contact.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Facebook"
+                  className="border border-paper/20 p-2.5 transition-colors hover:border-brass hover:text-brass"
+                >
+                  <Facebook className="h-4 w-4" />
+                </a>
+                <a
+                  href={contact.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                  className="border border-paper/20 p-2.5 transition-colors hover:border-brass hover:text-brass"
+                >
+                  <Instagram className="h-4 w-4" />
+                </a>
+              </div>
+            </EditSpot>
           </div>
 
           {/* ── Newsletter ── */}
@@ -186,8 +210,8 @@ export function Footer({
 
         {contact.isPlaceholder && (
           <p className="label mt-12 border border-dashed border-paper/25 px-4 py-3 text-[0.55rem] leading-relaxed text-paper/55">
-            Placeholder details. Set the shop&rsquo;s real address, phone, email, opening hours
-            and map link in Admin → Homepage → Footer &amp; Shipping.
+            Placeholder details. Set the shop&rsquo;s real address, phone, email, opening hours and
+            map link in Admin → Homepage → Footer &amp; Shipping.
           </p>
         )}
       </div>

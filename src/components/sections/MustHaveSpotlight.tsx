@@ -6,6 +6,8 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { useCartStore } from "@/lib/store";
 import { formatPrice, discountPct } from "@/lib/utils";
+import { EditSpot } from "@/components/edit/EditSpot";
+import { SETTING_KEYS } from "@/lib/settings";
 
 export type SpotlightProduct = {
   id: string;
@@ -15,7 +17,13 @@ export type SpotlightProduct = {
   price: number;
   brand: { name: string } | null;
   images: { url: string; alt: string | null }[];
-  variants: { id: string; colorName: string; colorHex: string | null; stock: number; priceOverride: number | null }[];
+  variants: {
+    id: string;
+    colorName: string;
+    colorHex: string | null;
+    stock: number;
+    priceOverride: number | null;
+  }[];
 };
 
 /**
@@ -67,9 +75,11 @@ export function MustHaveSpotlight({
             fine when it was capitals, too quiet once it was not. It is a
             section heading and now reads at the size of one, in the display
             face the other bands use. */}
-        <h2 className="display text-center text-[clamp(1.7rem,4.5vw,2.75rem)] leading-[1.1] text-ink">
-          {heading}
-        </h2>
+        <EditSpot label="This heading" keys={[SETTING_KEYS.mustHaveHeading]}>
+          <h2 className="display text-center text-[clamp(1.7rem,4.5vw,2.75rem)] leading-[1.1] text-ink">
+            {heading}
+          </h2>
+        </EditSpot>
 
         <div className="mt-14 grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
           <Link
@@ -109,7 +119,9 @@ export function MustHaveSpotlight({
                 {formatPrice(price)}
               </span>
               {save > 0 && (
-                <span className="text-sm text-ink-muted line-through">{formatPrice(product.mrp)}</span>
+                <span className="text-sm text-ink-muted line-through">
+                  {formatPrice(product.mrp)}
+                </span>
               )}
             </p>
 

@@ -13,6 +13,7 @@ import { getFestive } from "@/lib/christmas";
 import { Snowfall } from "@/components/store/Snowfall";
 import { getEditState } from "@/lib/edit-mode";
 import { EditMode } from "@/components/edit/EditMode";
+import { EditSpot } from "@/components/edit/EditSpot";
 
 // The catalogue changes from the admin panel, so the storefront renders per
 // request rather than being frozen at build time.
@@ -80,10 +81,12 @@ export default async function StoreLayout({ children }: { children: React.ReactN
           </p>
         )}
         {showStrip && (
-          <AnnouncementBar
-            notices={announcementOn ? festiveNotices : [festive.greeting]}
-            festive={festive.on}
-          />
+          <EditSpot label="The notice strip" keys={[SETTING_KEYS.announcementNotices]}>
+            <AnnouncementBar
+              notices={announcementOn ? festiveNotices : [festive.greeting]}
+              festive={festive.on}
+            />
+          </EditSpot>
         )}
         <Header navLinks={navLinks} festiveEggs={festive.eggs} />
         <main className="flex-1">{children}</main>

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
+import { EditSpot } from "@/components/edit/EditSpot";
+import { SETTING_KEYS } from "@/lib/settings";
 
 export type LogoRowBrand = {
   id: string;
@@ -44,9 +46,11 @@ export function BrandLogoRow({
   return (
     <section className="border-b border-line bg-paper">
       <div className="mx-auto max-w-[1500px] px-5 py-14 lg:px-10 lg:py-16">
-        <h2 className="label text-center text-ink-muted">
-          {heading?.trim() || "The Houses We Carry"}
-        </h2>
+        <EditSpot label="This heading" keys={[SETTING_KEYS.logoRowHeading]}>
+          <h2 className="label text-center text-ink-muted">
+            {heading?.trim() || "The Houses We Carry"}
+          </h2>
+        </EditSpot>
 
         <ul className={`mt-9 grid grid-cols-3 gap-x-4 gap-y-8 ${columns} lg:gap-x-8`}>
           {brands.map((brand) => (

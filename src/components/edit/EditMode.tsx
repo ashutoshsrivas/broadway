@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { COPY_GROUPS, type CopyField } from "@/lib/page-copy";
+import { EXTRA_EDIT_FIELDS } from "@/lib/edit-fields";
 import { EditOverlay } from "@/components/edit/EditOverlay";
 import { CopyEditor } from "@/components/edit/CopyEditor";
 import { EditToggle } from "@/components/edit/EditToggle";
@@ -20,12 +21,19 @@ import { EditToggle } from "@/components/edit/EditToggle";
  * every page, so a shopper's page carries none of this.
  */
 
-/** Every editable field, flattened and looked up by key. */
-const FIELDS: Record<string, CopyField & { group: string; where: string }> = Object.fromEntries(
-  COPY_GROUPS.flatMap((g) =>
-    g.fields.map((f) => [f.key, { ...f, group: g.title, where: g.where }])
-  )
-);
+/**
+ * Every editable field, flattened and looked up by key: the page-copy
+ * registry, plus the settings-backed wording that has its own screen in the
+ * admin panel but should still be clickable on the page.
+ */
+const FIELDS: Record<string, CopyField & { group: string; where: string }> = Object.fromEntries([
+  ...COPY_GROUPS.flatMap((g) =>
+    g.fields.map((f) => [f.key, { ...f, group: g.title, where: g.where }] as const)
+  ),
+  ...EXTRA_EDIT_FIELDS.map(
+    (f) => [f.key, { ...f, group: "The shop's details", where: "" }] as const
+  ),
+]);
 
 type Open = { keys: string[]; label?: string } | null;
 
