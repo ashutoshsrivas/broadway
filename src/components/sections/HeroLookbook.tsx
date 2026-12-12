@@ -23,6 +23,8 @@ export type LookbookSlide = {
   subheading: string | null;
   ctaLabel: string | null;
   ctaHref: string | null;
+  /** Where the whole slide leads. Null leaves it inert. */
+  href?: string | null;
   overlay: number;
   durationMs: number;
 };
@@ -190,6 +192,7 @@ export function HeroLookbook({
   // slides would make the page jump every few seconds, and a veil that came
   // and went would look like a fault.
   const artwork = slides.some((s) => s.artworkOnly);
+  const slideHref = current.href || (artwork ? current.ctaHref : null);
 
   return (
     <section
@@ -273,13 +276,18 @@ export function HeroLookbook({
 
       </div>
 
-      {/* Over finished artwork there is no call-to-action button to press,
-          because there is no caption to put one in — so the picture itself
-          is the link. It covers the picture and nothing else, which is why
-          the wrapper above exists. */}
-      {artwork && current.ctaHref && (
+      {/* The picture itself as a link.
+          Over finished artwork there is no button to press, because there is
+          no caption to put one in, so this is the slide's only way to lead
+          anywhere -- but a photographic slide may carry one too, and the shop
+          sets it per banner. It sits at z-5, below the caption at z-10, so a
+          slide with both a banner link and a button keeps them separate: the
+          button goes where the button goes, the picture around it goes here.
+          Falls back to the button's own link, so banners set up before there
+          was a separate field behave as they did. */}
+      {slideHref && (
         <Link
-          href={current.ctaHref}
+          href={slideHref}
           aria-label={current.ctaLabel || current.heading || "View this collection"}
           className="absolute inset-0 z-[5]"
         />

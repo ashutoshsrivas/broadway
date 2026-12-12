@@ -20,6 +20,9 @@ export const bannerSchema = z.object({
   subheading: z.string().trim().max(400).nullable().optional(),
   ctaLabel: z.string().trim().max(40).nullable().optional(),
   ctaHref: z.string().trim().max(300).nullable().optional(),
+  // Where the banner itself leads. Separate from ctaHref: an artwork slide
+  // has no button, and this is the only link it can carry.
+  href: z.string().trim().max(300).nullable().optional(),
   align: z.enum(["LEFT", "CENTRE", "RIGHT"]).default("LEFT"),
 
   overlay: z.number().int().min(0).max(80).default(35),

@@ -115,7 +115,7 @@ export const COPY_GROUPS: CopyGroup[] = [
     title: "About — our story",
     where: "The Our Story page, reached from the footer and from the green band's link.",
     fields: [
-      { key: "copy.about.eyebrow", label: "Small line above the title", type: "line", default: "Our Story" },
+      { key: "copy.about.eyebrow", label: "Small line above the title", type: "line", default: "About Us" },
       { key: "copy.about.titleTop", label: "Title, plain part", type: "line", default: "On the Mall since" },
       { key: "copy.about.titleEm", label: "Title, italic part", type: "line", default: "1960." },
       {
@@ -123,19 +123,49 @@ export const COPY_GROUPS: CopyGroup[] = [
         label: "Line under the title",
         type: "text",
         default:
-          "One shop, in a hill town, carrying houses you would expect to find in a city. We have been doing it since 1960.",
+          "A niche eyewear boutique in the serene foothills of the Himalayas, at Mussoorie \u2014 the Queen of Hills.",
+      },
+      {
+        key: "copy.about.story",
+        label: "The main paragraph",
+        hint: "The shop's own account of itself, under the photograph. Blank lines start a new paragraph.",
+        type: "text",
+        default:
+          "Founded in the year 1960, Broadway Opticians is a niche eyewear boutique, nestled in the serene foothills of the Himalayas, Mussoorie, which is often referred to as the \u2018Queen of Hills\u2019. We have established ourselves as a leading provider of high-quality eyewear and eye care services. With over six decades of experience, we have developed a loyal customer base and have become one of the most recognised eyewear stores in the nation. Broadway Opticians was started as a store for prescription glasses and daily wear sunglasses and has now expanded its offerings to include almost all of the leading designer brands from around the world.",
+      },
+      {
+        key: "copy.about.quote",
+        label: "The quotation",
+        hint: "Set large and in italic across the page. Leave empty to drop the block entirely.",
+        type: "text",
+        default:
+          "Exceed your customer\u2019s expectations. If you do so, they\u2019ll come back over and over. Give them what they want \u2014 and a little more.",
+      },
+      {
+        key: "copy.about.quoteBy",
+        label: "Who said it",
+        type: "line",
+        default: "Sam Walton",
+      },
+      {
+        key: "copy.about.missionHeading",
+        label: "Mission \u2014 heading",
+        type: "line",
+        default: "Our Mission",
+      },
+      {
+        key: "copy.about.missionBody",
+        label: "Mission \u2014 paragraph",
+        type: "text",
+        default:
+          "Our commitment to customer care is at the core of our success. We go above and beyond to ensure that every customer receives the best possible service. The team at Broadway Opticians is passionate about delivering high-quality eyewear, and their expertise is backed by top-class technological advancements.",
       },
       {
         key: "copy.about.chapters",
-        label: "The four blocks",
-        hint: "One block per paragraph, separated by a blank line, as  kicker | heading | the writing. The kicker is the gold word or year on top.",
+        label: "Extra blocks (optional)",
+        hint: "Empty, and the row does not appear at all. One block per paragraph, separated by a blank line, as  kicker | heading | the writing. The kicker is the gold word or year on top.",
         type: "text",
-        default: [
-          "1960 | The year on the door | Broadway has been fitting eyewear at Mussoorie since 1960. The town was quieter then and is busier now. The work has not moved much either way: somebody looks at your eyes, and somebody fits the frame that follows.",
-          "The Mall | A shop in the hills | We are on the Mall, the road that runs the length of the town, in the foothills of the Himalayas. Mussoorie gets called the Queen of Hills. It is not where most people expect to find the houses we carry, which is half the pleasure of keeping them here.",
-          "The shelves | Chosen one at a time | Sixty-odd houses, picked individually rather than taken as a package. A name on a temple is not a reason to stock it. If a frame does not suit your face we will tell you, even when it is the expensive one and you have already decided you like it.",
-          "The fitting | Before anything is cut | An optician measures first. The width of your face, the bridge, where the frame sits on your ear, how your eye lines up behind the lens. Everything after that is grinding and fitting. It is why we would rather you walked in, and why we will come to you if you cannot.",
-        ].join("\n\n"),
+        default: "",
       },
       {
         key: "copy.about.image",

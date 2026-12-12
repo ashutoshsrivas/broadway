@@ -43,6 +43,9 @@ export const SETTING_KEYS = {
   /** How the New on the Rack brand tabs are labelled: "logo", "name" or "both". */
   newArrivalsTabs: "homepage.newArrivals.tabs",
   /** Heading over the row of brand logos under the must-have spotlight. */
+  /** The "Houses We Carry" logo wall. Off unless the shop turns it on --
+      which houses appear is set per brand, under Brands. */
+  logoRowEnabled: "logoRow.enabled",
   logoRowHeading: "homepage.logoRow.heading",
   /** "hidden" — no category boxes at all. "hover" — revealed on hover. */
   categoryBoxesMode: "homepage.categoryBoxes.mode",

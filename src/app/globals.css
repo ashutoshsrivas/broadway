@@ -1225,24 +1225,12 @@ html:not(.js) .journey-door {
   color: var(--festive-red);
 }
 
-/* A candy ribbon under the header — red, cream and forest cut on the
-   diagonal, which is what makes it read as a stick of rock rather than a
-   row of dashes. Drawn on the sticky header itself so it travels down the
-   page with it. */
-.season-christmas header::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: -4px;
-  height: 4px;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    135deg,
-    var(--festive-red) 0 7px,
-    var(--festive-cream) 7px 14px,
-    var(--color-forest) 14px 21px
-  );
-}
+/* There was a candy ribbon under the header here — red, cream and forest on
+   the diagonal. It is gone at the shop's request. Travelling down the page
+   on the sticky header meant it cut across whatever was behind it, and on a
+   grid of frames it read as a line drawn through the merchandise rather than
+   as trim. The garland hairlines and the fairy lights below do the same job
+   without crossing anything. */
 
 /* Fairy lights along the top of the footer: a line of coloured bulbs strung
    on a brass wire. Three gradients — the wire, then the bulbs in two offset

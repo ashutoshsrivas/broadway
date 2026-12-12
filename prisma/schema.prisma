@@ -386,6 +386,12 @@ model Banner {
   subheading String?     @db.Text
   ctaLabel   String?
   ctaHref    String?
+  /// Where the banner itself goes when clicked. Distinct from ctaHref, which
+  /// is the button's link: a slide that carries the house's own artwork has
+  /// no button at all, and this is the only way to make it lead anywhere.
+  /// Null leaves the slide inert, which is right for a slide that is only an
+  /// announcement.
+  href       String?
   align      BannerAlign @default(LEFT)
 
   /// How dark to veil the media so the caption stays legible, 0–80.

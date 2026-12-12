@@ -17,7 +17,7 @@ import { BrandBlocks } from "@/components/sections/BrandBlock";
 import { CategoryBoxes } from "@/components/sections/CategoryBoxes";
 import { BrandLogoRow } from "@/components/sections/BrandLogoRow";
 import { HomeServiceBand } from "@/components/sections/HomeServiceBand";
-import { SETTING_KEYS, getSettings, settingInt } from "@/lib/settings";
+import { SETTING_KEYS, getSettings, settingInt, settingOn } from "@/lib/settings";
 import { pageCopy } from "@/lib/page-copy";
 import { getBrandBlocks, PLACEMENTS } from "@/lib/home-blocks";
 import { getTrustBoxes } from "@/lib/trust";
@@ -56,7 +56,7 @@ export default async function HomePage() {
       select: {
         id: true, mediaUrl: true, mediaUrlMobile: true, mediaType: true, posterUrl: true,
         eyebrow: true, kicker: true, heading: true, indexLabel: true,
-        subheading: true, ctaLabel: true, ctaHref: true, align: true,
+        subheading: true, ctaLabel: true, ctaHref: true, href: true, align: true,
         overlay: true, durationMs: true, artworkOnly: true, focusY: true,
       },
     }),
@@ -230,17 +230,20 @@ export default async function HomePage() {
         />
       )}
 
-      {/* Six houses, as their own logos, chosen in the admin panel. */}
-      <BrandLogoRow
-        brands={logoRowBrands.map((b) => ({
-          id: b.id,
-          name: b.name,
-          slug: b.slug,
-          logoUrl: b.logoUrl,
-          stocked: b._count.products > 0,
-        }))}
-        heading={settings[SETTING_KEYS.logoRowHeading]}
-      />
+      {/* Six houses, as their own logos. Off unless the shop turns it on;
+          which houses appear is set per brand, under Brands. */}
+      {settingOn(settings, SETTING_KEYS.logoRowEnabled) && (
+        <BrandLogoRow
+          brands={logoRowBrands.map((b) => ({
+            id: b.id,
+            name: b.name,
+            slug: b.slug,
+            logoUrl: b.logoUrl,
+            stocked: b._count.products > 0,
+          }))}
+          heading={settings[SETTING_KEYS.logoRowHeading]}
+        />
+      )}
 
       <BrandStripScroll
         brands={brands.map((b) => ({ ...b, tileUrl: b.tileUrl! }))}

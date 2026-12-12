@@ -19,6 +19,7 @@ type Banner = {
   subheading: string | null;
   ctaLabel: string | null;
   ctaHref: string | null;
+  href: string | null;
   align: "LEFT" | "CENTRE" | "RIGHT";
   overlay: number;
   focusY: number;
@@ -42,6 +43,7 @@ type Draft = {
   subheading: string;
   ctaLabel: string;
   ctaHref: string;
+  href: string;
   align: Banner["align"];
   overlay: number;
   focusY: number;
@@ -61,6 +63,7 @@ const BLANK: Draft = {
   subheading: "",
   ctaLabel: "",
   ctaHref: "",
+  href: "",
   align: "LEFT",
   overlay: 35,
   focusY: 40,
@@ -239,6 +242,30 @@ export function BannerManager({ initial }: { initial: Banner[] }) {
                         <option value="CENTRE">Centre</option>
                         <option value="RIGHT">Right</option>
                       </select>
+                    </label>
+
+                    {/* Where the banner leads. On the row rather than only on
+                        the new-slide form: every slide on the homepage was
+                        added before this field existed, and none of them
+                        should have to be deleted and built again to get a
+                        link. Saved when the field is left, not on every
+                        keystroke. */}
+                    <label className="block min-w-[16rem] flex-1">
+                      <span className="label text-[0.55rem] text-ink-muted">
+                        Where this banner goes when clicked
+                      </span>
+                      <input
+                        type="text"
+                        defaultValue={banner.href ?? ""}
+                        placeholder="/shop?brand=gucci — empty means not clickable"
+                        onBlur={(e) => {
+                          const value = e.target.value.trim();
+                          if (value !== (banner.href ?? "")) {
+                            void patch(banner.id, { href: value || null });
+                          }
+                        }}
+                        className="field-box mt-1 !text-xs"
+                      />
                     </label>
                   </div>
 
@@ -463,6 +490,7 @@ function NewBanner({
         subheading: v.subheading || null,
         ctaLabel: v.ctaLabel || null,
         ctaHref: v.ctaHref || null,
+        href: v.href || null,
       }),
     });
     const data = await res.json().catch(() => ({}));
@@ -602,6 +630,19 @@ function NewBanner({
           </div>
           <Field label="Button label" value={v.ctaLabel} onChange={(x) => set("ctaLabel", x)} placeholder="Shop All Eyewear" />
           <Field label="Button link" value={v.ctaHref} onChange={(x) => set("ctaHref", x)} placeholder="/shop" />
+
+          {/* Separate from the button's link on purpose. A slide carrying a
+              house's own artwork has no button, and this is the only way to
+              make it lead anywhere. Left empty the slide is simply not
+              clickable, which is right for an announcement. */}
+          <div className="sm:col-span-2">
+            <Field
+              label="Where the whole banner goes when clicked"
+              value={v.href}
+              onChange={(x) => set("href", x)}
+              placeholder="/shop?brand=gucci — leave empty and the banner is not clickable"
+            />
+          </div>
 
           <label className="block">
             <span className="label text-ink-muted">Seconds on screen</span>

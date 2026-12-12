@@ -23,6 +23,11 @@ export function HomepageControls({ settings }: { settings: Settings }) {
     (settings[SETTING_KEYS.announcementEnabled] ?? "1") === "1"
   );
   const [notices, setNotices] = useState(settings[SETTING_KEYS.announcementNotices] ?? "");
+  // Off unless the row has been switched on: no default, so an absent setting
+  // means absent band.
+  const [logoRow, setLogoRow] = useState(
+    (settings[SETTING_KEYS.logoRowEnabled] ?? "") === "1"
+  );
   const [mode, setMode] = useState(settings[SETTING_KEYS.categoryBoxesMode] ?? "hidden");
   const [heroStyle, setHeroStyle] = useState(settings[SETTING_KEYS.heroStyle] ?? "lookbook");
   const [tabs, setTabs] = useState(settings[SETTING_KEYS.newArrivalsTabs] ?? "logo");
@@ -209,6 +214,27 @@ export function HomepageControls({ settings }: { settings: Settings }) {
 
       {/* ── The logo row ─────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-end gap-4 border border-line bg-paper-raised p-5">
+        <label className="flex w-full cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
+            checked={logoRow}
+            onChange={(e) => {
+              setLogoRow(e.target.checked);
+              // Empty rather than "0": an unset switch is a deleted row, and
+              // this one is off unless the shop says otherwise.
+              void save(SETTING_KEYS.logoRowEnabled, e.target.checked ? "1" : "");
+            }}
+            className="mt-0.5 h-4 w-4 accent-[#B08D4F]"
+          />
+          <span>
+            <span className="label">Show the brand logo row</span>
+            <span className="mt-1.5 block max-w-xl text-xs leading-relaxed text-ink-muted">
+              A band of brand logos on the homepage, under &ldquo;Eyewear You Must Have&rdquo;.
+              Off at the moment.
+            </span>
+          </span>
+        </label>
+
         <label className="block flex-1">
           <span className="label text-ink-muted">Brand logo row — heading</span>
           <input
@@ -224,9 +250,9 @@ export function HomepageControls({ settings }: { settings: Settings }) {
           />
         </label>
         <p className="w-full text-xs leading-relaxed text-ink-muted">
-          Six houses shown as their own logos, under &ldquo;Eyewear You Must Have&rdquo;. Pick
-          them with the &ldquo;Homepage logo row&rdquo; tick under Categories &amp; Brands — a
-          brand needs a logo uploaded before it can go in.
+          Which houses appear is the &ldquo;Homepage logo row&rdquo; tick against each brand under
+          Categories &amp; Brands &mdash; a brand needs a logo uploaded there before it can go in.
+          Six fit the band comfortably.
         </p>
       </div>
 

@@ -13,6 +13,8 @@ export type Slide = {
   subheading: string | null;
   ctaLabel: string | null;
   ctaHref: string | null;
+  /** Where the whole slide leads. Null leaves it inert. */
+  href?: string | null;
   align: "LEFT" | "CENTRE" | "RIGHT";
   overlay: number;
   durationMs: number;
@@ -145,7 +147,23 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-ink/20" />
 
-            <div className="relative mx-auto flex h-full max-w-[1500px] flex-col justify-center px-5 pb-28 lg:px-10">
+            {/* The picture as a link, set by the shop per banner. It lies
+                under the caption, so a slide with both a banner link and a
+                button keeps the two apart: the button goes where the button
+                goes, the picture around it comes here. Only the slide on
+                screen is reachable by keyboard -- the others are stacked
+                behind it at opacity 0 and would otherwise be tab stops
+                leading somewhere the visitor cannot see. */}
+            {slide.href && (
+              <Link
+                href={slide.href}
+                tabIndex={active ? 0 : -1}
+                aria-label={slide.heading ?? slide.eyebrow ?? "View this collection"}
+                className="absolute inset-0"
+              />
+            )}
+
+            <div className="pointer-events-none relative mx-auto flex h-full max-w-[1500px] flex-col justify-center px-5 pb-28 lg:px-10">
               <div className={`flex max-w-2xl flex-col ${ALIGN[slide.align]} ${
                 slide.align === "CENTRE" ? "mx-auto" : slide.align === "RIGHT" ? "ml-auto" : ""
               }`}>
@@ -185,7 +203,7 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
                     key={`${slide.id}-cta-${index}`}
                     href={slide.ctaHref}
                     tabIndex={active ? 0 : -1}
-                    className={`label mt-9 inline-block bg-paper px-10 py-4 text-ink transition-colors hover:bg-brass ${
+                    className={`label pointer-events-auto mt-9 inline-block bg-paper px-10 py-4 text-ink transition-colors hover:bg-brass ${
                       active ? "animate-rise [animation-delay:320ms]" : "opacity-0"
                     }`}
                   >
