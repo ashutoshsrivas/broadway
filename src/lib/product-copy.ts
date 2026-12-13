@@ -21,53 +21,55 @@ export type ProductBlock = { title: string; body: string; isPlaceholder: boolean
 const DEFAULTS: Record<string, { title: string; body: string }> = {
   [SETTING_KEYS.productAuthenticity]: {
     title: "Authenticity & Warranty Information",
-    body: `Every frame we sell is bought directly from the house or its authorised Indian distributor. We do not deal in grey-market stock. What the house packed is what reaches you: the original case, the cloth, and the manufacturer's documentation where the brand supplies it.
+    body: `Every frame on our shelves comes directly from the house that made it or from its authorised distributor in India. There is no other route into this shop, and no doubt about what you are buying.
 
-Warranty terms belong to the house and differ between them. Most cover manufacturing defects — a hinge that fails, a coating that lifts — from the date of purchase. None cover accidental damage or ordinary wear. Whether a claim ends in a repair, a replacement or something else is the manufacturer's decision rather than ours.
+Each piece carries a warranty of at least a year against manufacturing defects — a hinge that fails, a coating that lifts, a joint that was never true. Accidental damage and ordinary wear fall outside it, as they do everywhere.
 
-Bring the frame and your invoice into the shop and we will file the claim and chase it for you. You should not have to argue with a service desk you have never met.`,
+If something does go wrong, bring the frame and your invoice in. Where the piece is still available we replace it; where it is not, we issue a credit note for what you paid. Either way it is settled here, by us, rather than left to you and a service desk you have never met.`,
   },
   [SETTING_KEYS.productCare]: {
     title: "Product Care",
     body: `Cleaning
 
-1. Use the microfibre cloth that came in the case. A shirt tail or a paper towel drags grit across the coating and leaves fine scratches that cannot be polished out.
-2. If the lenses are properly dirty, rinse them under lukewarm water first so the grit is carried off rather than ground in, then dry them with the cloth.
-3. Use a lens spray made for eyewear. Household cleaners, alcohol and washing-up liquid strip anti-reflective coatings.
+1. Use the microfibre cloth that came in the case. A shirt tail or a paper towel drags grit across the lens and leaves fine scratches that never polish out.
+2. If the lenses are properly dirty, rinse them under lukewarm water first so the grit is carried away rather than ground in, then dry them with the cloth.
+3. Use a cleaning solution made for eyewear. Household sprays, alcohol and washing-up liquid strip the coating off a lens and dull the finish on a frame.
 
 Handling
 
-1. Take the frame off with both hands. One-handed removal is what pulls a front out of true, and it happens slowly enough that you never notice.
+1. Take them off with both hands. One-handed removal is what pulls a front out of true, and it happens slowly enough that you never notice until the fit has gone.
 2. Never set them down lenses-first.
-3. Put them in the case when they are not on your face — not loose in a pocket, not loose in a bag.
+3. Keep them in their case whenever they are not on your face — not loose in a pocket, not loose in a bag.
 
 Protecting
 
-1. Keep them out of a parked car. Heat is what warps an acetate front and lifts a coating, and a dashboard in May will do both.
-2. Keep hairspray, perfume and cleaning sprays off the lenses.
+1. Keep them out of the heat. A parked car on a bright day will warp an acetate front and lift a coating, and neither is repairable.
+2. Keep hairspray, perfume and cleaning sprays away from the lenses and the frame.
 
 Maintenance
 
-1. Check the screws now and then. A hinge left loose wears unevenly, and by the time it is obvious the damage is done.
-2. Bring the frame in once a year — or whenever it feels crooked — for an ultrasonic clean and a re-fit. Both are free, for as long as you own it.`,
+1. Check the screws at the hinges now and then and tighten any that have worked loose. A loose hinge wears unevenly, and by the time it is obvious the damage is done.
+2. Bring them in once a year for a proper clean and a re-fit — or any time they feel crooked.
+
+Looked after this way, a good frame stays a good frame for years rather than seasons.`,
   },
   [SETTING_KEYS.productShipping]: {
     title: "Shipping & Returns Policy",
-    body: `Ready-to-wear frames and sunglasses leave us in 1–2 working days. Anything that needs prescription lenses is cut to your power first and dispatches in 4–7 — we call to confirm the prescription before we start. After dispatch, reckon on 1–2 working days in Delhi NCR, 2–4 to the metros and 4–7 to the rest of India. A tracking link follows by SMS and email.
+    body: `Orders reach you within seven days. National holidays, weather and the occasional emergency are the exceptions, and we will tell you when one of them applies to yours rather than leave you wondering.
 
-Unworn frames can be returned within 14 days, in their original packaging with the case and papers. If something arrives damaged or simply wrong, tell us within 48 hours with a photograph and we will replace it rather than put you through a process.
+Once a parcel leaves us it stays our responsibility. If it is late, lost or damaged on the way, raise it with us and we deal with the carrier ourselves. Orders going abroad may attract customs duty on arrival, which the destination country sets and which is not included in what you pay here.
 
-Approved refunds go back to the payment method you used, within 5–7 working days. Lenses cut to your prescription cannot be returned, which is why we would rather you came in and tried the frame first — or let us bring it to you.
+Sunglasses and frames can be exchanged within seven days of delivery, unworn and returned with their tags and original packaging. Where you would rather not exchange, we issue a credit note for the full value of the order.
 
-Shipping charges, the free-delivery threshold and the full terms are on our Shipping and Returns pages.`,
+Lenses cut to your own prescription cannot be exchanged — they are made for one pair of eyes. It is why we would rather you came in and tried the frame first, or let us bring it to you.`,
   },
   [SETTING_KEYS.productAfterSales]: {
     title: "After-Sales Service",
-    body: `Adjustment, nose-pad replacement, screw tightening and ultrasonic cleaning are done in the shop by our own opticians, free, for as long as you own the frame — and we will do them whether or not the frame came from us.
+    body: `Our opticians handle repairs and adjustments at the counter, free of charge, at any Broadway Opticians shop — whether or not the frame came from us.
 
-Anything that needs the manufacturer, such as a failed hinge under warranty, we coordinate for you and keep the cost down where we can.
+Anything we can do ourselves costs nothing and usually takes minutes: straightening a front, replacing nose pads, tightening a hinge, an ultrasonic clean. Where a repair needs the manufacturer, we handle the correspondence and keep the cost to you as low as it can be kept.
 
-Bring it in whenever it feels crooked. A frame that sits badly is the commonest reason people stop wearing glasses they spent a great deal on.`,
+Bring it in whenever it stops sitting right. A frame that sits badly is the commonest reason people give up on glasses they spent a great deal on.`,
   },
 };
 

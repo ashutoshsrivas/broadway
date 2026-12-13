@@ -10,8 +10,12 @@ import { T } from "@/components/edit/T";
 /** The policy pages, as the shop lists them. */
 const CUSTOMER_SERVICES = [
   { label: "Shipping Policy", href: "/shipping" },
-  { label: "Product Authenticity", href: "/about" },
-  { label: "Product Warranty", href: "/returns" },
+  // Both of these used to go somewhere that said nothing about them --
+  // authenticity to Our Story, warranty to Returns. They point at the page
+  // that actually covers the two now. Two labels for one page on purpose:
+  // people look for one word or the other, and the page answers both.
+  { label: "Product Authenticity", href: "/authenticity" },
+  { label: "Product Warranty", href: "/authenticity" },
   { label: "Return Policy", href: "/returns" },
   { label: "Privacy Policy", href: "/privacy" },
 ];
