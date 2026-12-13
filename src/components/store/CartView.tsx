@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 import { useCartStore } from "@/lib/store";
 import { formatPrice, discountPct } from "@/lib/utils";
-import { shippingFor, FREE_SHIPPING_ABOVE } from "@/lib/shipping";
+import { shippingFor } from "@/lib/shipping";
 import { useHydrated } from "@/lib/use-hydrated";
 import { useCartPricing } from "@/lib/use-cart-pricing";
 import { T } from "@/components/edit/T";
@@ -156,9 +156,15 @@ export function CartView() {
             </div>
           </dl>
 
+          {/* Standard delivery is free on every order, so the only thing
+              shipping can cost now is the express surcharge -- and a line
+              telling someone to spend more to avoid a charge they chose
+              would be nonsense. */}
           {shipping > 0 && (
             <p className="mt-4 border-t border-line pt-4 text-xs text-ink-muted">
-              <T k="store.cartview.add">Add</T> {formatPrice(FREE_SHIPPING_ABOVE - subtotal)} <T k="store.cartview.more-for-complimentary-shipping">more for complimentary shipping.</T>
+              <T k="store.cartview.express-delivery-standard-is-free">
+                That is the express surcharge. Standard delivery is free.
+              </T>
             </p>
           )}
 

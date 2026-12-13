@@ -6,7 +6,7 @@ import { X, Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 import { useCartStore } from "@/lib/store";
 import { useCartPricing } from "@/lib/use-cart-pricing";
 import { formatPrice } from "@/lib/utils";
-import { FREE_SHIPPING_ABOVE, shippingFor } from "@/lib/shipping";
+import { shippingFor } from "@/lib/shipping";
 import { T } from "@/components/edit/T";
 
 export function CartDrawer() {
@@ -19,7 +19,6 @@ export function CartDrawer() {
 
   const subtotal = priced?.subtotal ?? 0;
   const shipping = priced?.shipping ?? shippingFor(subtotal);
-  const toFreeShipping = Math.max(0, FREE_SHIPPING_ABOVE - subtotal);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -68,24 +67,17 @@ export function CartDrawer() {
           </div>
         ) : (
           <>
-            {/* Progress toward free shipping — a live nudge, not a static banner. */}
+            {/* This was a bar filling up towards free shipping. Standard
+                delivery is free on every order now, so there is nothing left
+                to work towards -- a progress bar permanently at 100%, or an
+                "unlocked" badge for something nobody has to unlock, both read
+                as a trick. It just says what is true. */}
             <div className="border-b border-line bg-paper-sunk px-6 py-3.5">
-              {toFreeShipping > 0 ? (
-                <>
-                  <p className="text-xs text-ink-soft">
-                    <T k="store.cartdrawer.add">Add</T> <strong className="text-brass">{formatPrice(toFreeShipping)}</strong> <T k="store.cartdrawer.more-for-complimentary-shipping">more
-                    for complimentary shipping</T>
-                  </p>
-                  <div className="mt-2 h-px w-full bg-line">
-                    <div
-                      className="h-px bg-brass transition-all duration-500"
-                      style={{ width: `${Math.min(100, (subtotal / FREE_SHIPPING_ABOVE) * 100)}%` }}
-                    />
-                  </div>
-                </>
-              ) : (
-                <p className="label text-brass"><T k="store.cartdrawer.complimentary-shipping-unlocked">◆ Complimentary shipping unlocked</T></p>
-              )}
+              <p className="label text-brass">
+                <T k="store.cartdrawer.complimentary-shipping-on-every-order">
+                  ◆ Complimentary shipping on every order
+                </T>
+              </p>
             </div>
 
             <ul className="flex-1 divide-y divide-line overflow-y-auto px-6">

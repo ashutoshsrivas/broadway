@@ -82,8 +82,11 @@ export function FooterSettings({ settings }: { settings: Settings }) {
         <h3 className="label">Shipping</h3>
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           {field(SETTING_KEYS.shippingRegular, "Regular delivery time", "5–7 working days")}
-          {field(SETTING_KEYS.shippingFreeAbove, "Free above", "₹2,000")}
-          {field(SETTING_KEYS.shippingExpressCost, "Express cost", "₹299")}
+          {/* "Free above" is gone. Standard delivery is free on every order
+              now, so a threshold had nothing left to describe, and a box
+              offering to set one that the till would ignore is worse than no
+              box: somebody types ₹2,000 into it and believes it. */}
+          {field(SETTING_KEYS.shippingExpressCost, "Express cost", "₹500")}
           {field(SETTING_KEYS.shippingExpressTime, "Express delivery time", "2–3 working days")}
         </div>
         <p className="mt-4 border-t border-line pt-3 text-xs leading-relaxed text-ink-muted">

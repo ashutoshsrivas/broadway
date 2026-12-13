@@ -55,7 +55,7 @@ Looked after this way, a good frame stays a good frame for years rather than sea
   },
   [SETTING_KEYS.productShipping]: {
     title: "Shipping & Returns Policy",
-    body: `Orders reach you within seven days. National holidays, weather and the occasional emergency are the exceptions, and we will tell you when one of them applies to yours rather than leave you wondering.
+    body: `Standard delivery is free, anywhere in India, whatever the order comes to. Express is ₹500. Orders reach you within seven days; national holidays, weather and the occasional emergency are the exceptions, and we will tell you when one of them applies to yours rather than leave you wondering.
 
 Once a parcel leaves us it stays our responsibility. If it is late, lost or damaged on the way, raise it with us and we deal with the carrier ourselves. Orders going abroad may attract customs duty on arrival, which the destination country sets and which is not included in what you pay here.
 

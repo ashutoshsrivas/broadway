@@ -16,7 +16,7 @@ export default async function ShippingPage() {
       <PageHeader
         eyebrow="Shipping"
         title="Getting your eyewear to you"
-        blurb={`Complimentary on orders above ${shipping.freeAbove}. Everything else is a flat ₹99.`}
+        blurb="Standard delivery is free, anywhere in India, on every order. Express costs ₹500."
       />
       <Prose>
         <h2><T k="page.shipping.regular-shipping">Regular shipping</T></h2>
@@ -54,8 +54,14 @@ export default async function ShippingPage() {
 
         <h2><T k="page.shipping.charges">Charges</T></h2>
         <p>
-          <T k="page.shipping.shipping-is">Shipping is</T> <strong><T k="page.shipping.complimentary-on-every-order-above">complimentary on every order above</T> {shipping.freeAbove}</strong><T k="page.shipping.below-that-a-flat-99-applies">. Below that, a
-          flat ₹99 applies, shown at checkout before you pay.</T>
+          <T k="page.shipping.standard-delivery-is-free-anywhere-in-india">Standard delivery is
+          free, anywhere in India, whatever the order comes to. Express is ₹500, and it is the
+          only thing delivery can cost you.</T>
+        </p>
+        <p>
+          <T k="page.shipping.orders-going-abroad-may-attract-customs">Orders going abroad may
+          attract customs duty on arrival. That is set by the destination country, collected by
+          them rather than by us, and is not included in what you pay here.</T>
         </p>
 
         <h2><T k="page.shipping.tracking">Tracking</T></h2>

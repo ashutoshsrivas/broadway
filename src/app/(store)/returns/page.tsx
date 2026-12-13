@@ -24,11 +24,17 @@ export default async function ReturnsPage() {
         />
       </EditSpot>
       <Prose>
-        <h2><T k="page.returns.the-14-day-window">The 14-day window</T></h2>
+        <h2><T k="page.returns.the-seven-day-window">The seven-day window</T></h2>
         <p>
-          <T k="page.returns.return-any-unworn-frame-within">Return any unworn frame within</T> <strong><T k="page.returns.14-days-of-delivery">14 days of delivery</T></strong> <T k="page.returns.for-a-full-refund-or-an">for a full refund or
-          an exchange. The frame must come back in its original case with the tags and brand
-          paperwork intact.</T>
+          <T k="page.returns.exchange-any-unworn-frame-within">Exchange any unworn frame or pair
+          of sunglasses within</T> <strong><T k="page.returns.seven-days-of-delivery">seven days
+          of delivery</T></strong><T k="page.returns.the-frame-must-come-back-in">. It must come
+          back in its original case with the tags and the brand paperwork intact.</T>
+        </p>
+        <p>
+          <T k="page.returns.where-you-would-rather-not-exchange">Where you would rather not
+          exchange it for something else, we issue a credit note for the full value of the order,
+          good against anything we sell.</T>
         </p>
 
         <h2><T k="page.returns.what-we-can-t-take-back">What we can&rsquo;t take back</T></h2>
@@ -51,11 +57,13 @@ export default async function ReturnsPage() {
           Broadway store.</T>
         </p>
 
-        <h2><T k="page.returns.refunds">Refunds</T></h2>
+        <h2><T k="page.returns.credit-notes">Credit notes</T></h2>
         <p>
-          <T k="page.returns.once-your-return-reaches-us-and">Once your return reaches us and passes inspection, refunds are issued to the original
-          payment method within</T> <strong><T k="page.returns.5-7-working-days">5–7 working days</T></strong><T k="page.returns.cash-on-delivery-orders-are-refunded">. Cash-on-delivery orders are
-          refunded by bank transfer.</T>
+          <T k="page.returns.once-your-return-reaches-us-credit">Once your return reaches us and
+          passes inspection, we issue a credit note for the full value of the order within</T>{" "}
+          <strong><T k="page.returns.5-7-working-days">5–7 working days</T></strong><T k="page.returns.it-does-not-expire-and-can">. It does not expire, and it can be
+          spent on anything in the shop or on the site &mdash; including against a frame that
+          costs more, where you pay only the difference.</T>
         </p>
 
         <h2><T k="page.returns.free-adjustments-forever">Free adjustments, forever</T></h2>

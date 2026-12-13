@@ -1,8 +1,18 @@
 /**
- * Shipping is a single flat rule, free over a threshold. Two constants beat a
- * shipping-zone table for a store with one warehouse and one country.
+ * Standard delivery is free, anywhere in India, on any order. Express is a
+ * flat charge on top.
+ *
+ * It used to be free only above two thousand rupees, with ninety-nine below
+ * it. The shop dropped the threshold: the trust boxes already promised "free
+ * shipping on every order", and a till that charged ninety-nine on a small
+ * order made a liar of them.
+ *
+ * The threshold constant is kept at zero rather than deleted. Every order is
+ * at or above zero, so the rule below reads the same as it always did and
+ * the arithmetic has one shape instead of two -- and a shop that wants a
+ * threshold again changes this number and nothing else.
  */
-export const FREE_SHIPPING_ABOVE = 2000;
+export const FREE_SHIPPING_ABOVE = 0;
 export const SHIPPING_FLAT_RATE = 99;
 
 /** What express costs on top of whatever standard would have been. */
@@ -18,7 +28,7 @@ export const SHIPPING_COPY: Record<
   STANDARD: {
     label: "Standard",
     days: "5–7 working days",
-    note: `Free over ₹${FREE_SHIPPING_ABOVE.toLocaleString("en-IN")}, otherwise ₹${SHIPPING_FLAT_RATE}`,
+    note: "Free, anywhere in India",
   },
   EXPRESS: {
     label: "Express",
@@ -35,9 +45,9 @@ export function asShippingMethod(value: unknown): ShippingMethod {
 /**
  * What to charge for delivery.
  *
- * Express is a surcharge on the standard cost rather than a flat price of its
- * own, so an order already over the free-shipping threshold pays only the
- * ₹500 — which is what "express shipping will be 500 rupees extra" means.
+ * Express is a surcharge on the standard cost rather than a price of its own.
+ * With standard free that makes express a flat ₹500, which is exactly what
+ * "express shipping will be 500 rupees extra" was always meant to mean.
  */
 export function shippingFor(subtotal: number, method: ShippingMethod = "STANDARD"): number {
   const base = subtotal >= FREE_SHIPPING_ABOVE || subtotal === 0 ? 0 : SHIPPING_FLAT_RATE;

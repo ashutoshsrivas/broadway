@@ -27,7 +27,7 @@ const SEED: { id: string; icon: string; title: string; note: string }[] = [
   // asked for payment reassurance in its place. Kept as it is so a store
   // already seeded with these ids has the box rewritten rather than doubled.
   { id: "trust-eye-test", icon: "card", title: "Secure Payments", note: "Encrypted checkout, cards and UPI" },
-  { id: "trust-returns", icon: "returns", title: "14-Day Returns", note: "Unworn frames, no questions" },
+  { id: "trust-returns", icon: "returns", title: "7-Day Exchange", note: "Unworn frames, with their packaging" },
 ];
 
 export async function getTrustBoxes(): Promise<TrustBoxData[]> {

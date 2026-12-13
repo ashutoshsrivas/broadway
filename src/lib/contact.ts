@@ -66,7 +66,9 @@ export function getShipping(settings: Partial<Record<SettingKey, string>>): Ship
     regular: settings[SETTING_KEYS.shippingRegular]?.trim() || "5–7 working days",
     expressCost: expressCost || null,
     expressTime: expressTime || null,
-    freeAbove: settings[SETTING_KEYS.shippingFreeAbove]?.trim() || "₹2,000",
+    // Kept on the type so a shop that brings a threshold back has somewhere
+    // to put it, but nothing reads it while standard delivery is free.
+    freeAbove: settings[SETTING_KEYS.shippingFreeAbove]?.trim() || null,
     // Express is offered but the price and the promise are the shop's to
     // give. Until both are set the page says so rather than inventing them.
     expressIsPlaceholder: !expressCost || !expressTime,
