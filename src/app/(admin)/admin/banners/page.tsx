@@ -11,7 +11,6 @@ import { BrandBlockManager } from "@/components/admin/BrandBlockManager";
 import { TrustBoxManager } from "@/components/admin/TrustBoxManager";
 import { HomepageControls } from "@/components/admin/HomepageControls";
 import { HomeServiceSettings } from "@/components/admin/HomeServiceSettings";
-import { ProductCopySettings } from "@/components/admin/ProductCopySettings";
 import { FooterSettings } from "@/components/admin/FooterSettings";
 import { ComingSoonSettings } from "@/components/admin/ComingSoonSettings";
 import { ShopSettings } from "@/components/admin/ShopSettings";
@@ -217,16 +216,6 @@ export default async function BannersPage() {
         </p>
         <hr className="rule-deco mt-5 mb-6" />
         <HomeServiceSettings settings={settings} />
-      </section>
-
-      <section className="mt-16">
-        <h2 className="label-lg">Product Page</h2>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-soft">
-          The wording every product page carries — the assistance box, and the authenticity,
-          warranty, shipping and after-sales sections.
-        </p>
-        <hr className="rule-deco mt-5 mb-6" />
-        <ProductCopySettings settings={settings} />
       </section>
 
       <section className="mt-16">

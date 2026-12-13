@@ -9,6 +9,7 @@ import { brandTheme } from "@/lib/brand-theme";
 import { SETTING_KEYS, getSettings } from "@/lib/settings";
 import { brandEnquiryLink } from "@/lib/whatsapp";
 import { T } from "@/components/edit/T";
+import { sentenceCase } from "@/lib/sentence-case";
 
 const BRAND_TAKE = 12;
 const SHOP_TAKE = 8;
@@ -184,7 +185,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
               aria-hidden="true"
             />
             <p className="mt-6 whitespace-pre-line text-[1.05rem] leading-relaxed text-[var(--brand-ink-soft)]">
-              {brand.description}
+              {sentenceCase(brand.description, [brand.name])}
             </p>
           </div>
         </section>
@@ -220,7 +221,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
               {brand.story ? (
                 <div className="mt-6 space-y-4 text-[0.95rem] leading-relaxed text-[var(--brand-ink-soft)]">
                   {brand.story.split(/\n{2,}/).map((para, i) => (
-                    <p key={i}>{para}</p>
+                    <p key={i}>{sentenceCase(para, [brand.name])}</p>
                   ))}
                 </div>
               ) : (

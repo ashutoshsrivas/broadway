@@ -12,6 +12,7 @@ import { imagesForVariant } from "@/lib/variant-images";
 import { Collapsible } from "@/components/store/Collapsible";
 import type { ProductBlock } from "@/lib/product-copy";
 import { T } from "@/components/edit/T";
+import { sentenceCase } from "@/lib/sentence-case";
 
 /**
  * What the page says about prescription lenses, now that the shopper is no
@@ -155,6 +156,12 @@ export function ProductDetail({
   const price = variant?.priceOverride ?? product.price;
   const save = priceHidden ? 0 : discountPct(product.mrp, price);
   const inStock = (variant?.stock ?? 0) > 0;
+
+  // The houses write their copy in capitals for their own lookbooks and it
+  // arrives in the catalogue that way. Their own names are handed in so they
+  // keep their capital when the shouting is taken out of the rest.
+  const properNouns = [product.brand?.name, product.name].filter(Boolean) as string[];
+  const prose = (text: string) => sentenceCase(text, properNouns);
 
   const specs = [
     ["Frame shape", product.shape],
@@ -463,7 +470,7 @@ export function ProductDetail({
                   asked for and not seven. */}
               {product.description && (
                 <p className="mb-6 whitespace-pre-line text-[0.95rem] leading-relaxed text-ink-soft">
-                  {product.description}
+                  {prose(product.description)}
                 </p>
               )}
               <dl className="grid gap-x-8 sm:grid-cols-2">
@@ -483,7 +490,7 @@ export function ProductDetail({
           {product.brand?.description && (
             <Collapsible title="About Brand">
               <p className="whitespace-pre-line text-[0.95rem] leading-relaxed text-ink-soft">
-                {product.brand.description}
+                {prose(product.brand.description)}
               </p>
               {product.brand.slug && (
                 <Link

@@ -4,18 +4,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
-  LayoutDashboard,
-  GalleryHorizontal,
-  Package,
-  Tags,
-  Receipt,
-  Store,
-  LogOut,
-  Upload,
-  Gift,
   CreditCard,
   FileText,
+  GalleryHorizontal,
+  Gift,
+  LayoutDashboard,
+  LogOut,
+  Package,
   Pencil,
+  Receipt,
+  ScrollText,
+  Store,
+  Tags,
+  Upload,
 } from "lucide-react";
 import { EDIT_COOKIE } from "@/lib/edit-cookie";
 
@@ -28,6 +29,7 @@ const LINKS = [
   { href: "/admin/orders", label: "Orders", icon: Receipt },
   { href: "/admin/gift-cards", label: "Gift Cards", icon: Gift },
   { href: "/admin/pages", label: "Website Text", icon: FileText },
+  { href: "/admin/policies", label: "Policies", icon: ScrollText },
   { href: "/admin/payments", label: "Payments", icon: CreditCard },
 ];
 
