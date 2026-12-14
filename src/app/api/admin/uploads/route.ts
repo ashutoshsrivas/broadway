@@ -35,7 +35,6 @@ const schema = z.object({
   isLimitedEdition: z.boolean().default(false),
   isBoExclusive: z.boolean().default(false),
   stock: z.number().int().min(0).max(100000).default(0),
-  sku: z.string().trim().max(60).optional(),
   images: z.array(z.string().trim().min(1))
     .max(12, { message: "That is more than 12 pictures for one colourway." })
     .default([]),
@@ -121,15 +120,6 @@ export async function POST(req: NextRequest) {
 
     const slug = await uniqueSlug(d.brand ? `${d.brand} ${d.name}` : d.name);
 
-    // A blank SKU gets a generated one — it is uniquely indexed, and an empty
-    // string would collide on the second product saved without one.
-    const sku =
-      d.sku?.trim() ||
-      `${slug.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 14)}-${(colour ?? "STD")
-        .toUpperCase()
-        .replace(/[^A-Z0-9]/g, "")
-        .slice(0, 6)}`;
-
     const product = await db.product.create({
       data: {
         name: d.name,
@@ -150,7 +140,7 @@ export async function POST(req: NextRequest) {
         isNewArrival: true,
         images: { create: d.images.map((url, i) => ({ url, sortOrder: i })) },
         variants: {
-          create: [{ sku, colorName: colour ?? "Standard", stock: d.stock }],
+          create: [{ colorName: colour ?? "Standard", stock: d.stock }],
         },
       },
       select: { id: true, slug: true, name: true },
@@ -160,7 +150,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     if (typeof err === "object" && err !== null && (err as { code?: string }).code === "P2002") {
       return NextResponse.json(
-        { error: "That SKU is already used by another product." },
+        { error: "Another product already uses that web address." },
         { status: 409 }
       );
     }

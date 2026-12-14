@@ -29,7 +29,6 @@ const PRESCRIPTION_NOTE =
 
 type Variant = {
   id: string;
-  sku: string;
   colorName: string;
   colorCode: string | null;
   colorHex: string | null;
@@ -172,7 +171,7 @@ export function ProductDetail({
     ["Best for", product.gender],
     ["Colour", variant?.colorName],
     ["Colour code", variant?.colorCode],
-    // Where it was made, in place of the SKU. Our own stock code meant
+    // Where it was made. Our own stock code once sat here, and meant
     // nothing to a shopper; the house's colour code, just above, is the one
     // they actually quote back to us.
     ["Made in", product.countryOfOrigin],

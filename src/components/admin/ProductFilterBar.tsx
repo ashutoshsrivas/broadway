@@ -116,7 +116,7 @@ export function ProductFilterBar({
               }
               if (e.key === "Escape") setQ("");
             }}
-            placeholder="Search by model, SKU, colour or house…"
+            placeholder="Search by model, colour, colour code or house…"
             aria-label="Search products"
             // field-box sets its own padding and is defined outside Tailwind's
             // utility layer, so it wins over pl-9. Inline is what actually

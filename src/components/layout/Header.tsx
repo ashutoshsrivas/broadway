@@ -432,14 +432,22 @@ function BrandNameList({
   brands: MenuBrand[];
   compact?: boolean;
 }) {
+  // CSS columns, not a grid. A grid fills left to right, so the alphabet
+  // ran Akila, Akoni, Alexander McQueen across the top row and you read it
+  // in rows while the eye wants to read a list down a column. Columns flow
+  // top to bottom and wrap at the end, which is how a printed directory
+  // sets a name list -- and it needs no row count worked out in advance,
+  // so the shop can add houses without the layout being retuned.
   return (
     <ul
-      className={`grid gap-x-8 gap-y-0.5 ${
-        compact ? "grid-cols-2" : "grid-cols-4 xl:grid-cols-6"
+      className={`gap-x-8 [column-fill:balance] ${
+        compact ? "columns-2" : "columns-4 xl:columns-6"
       }`}
     >
       {brands.map((brand) => (
-        <li key={brand.slug}>
+        // break-inside-avoid so a long house name is never split with half
+        // of it at the foot of one column and half at the head of the next.
+        <li key={brand.slug} className="break-inside-avoid">
           <Link
             href={brandHref(brand)}
             className={`label block py-1.5 text-[0.65rem] transition-colors hover:text-brass ${

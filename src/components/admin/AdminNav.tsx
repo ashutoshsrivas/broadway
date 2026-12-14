@@ -14,6 +14,7 @@ import {
   Pencil,
   Receipt,
   ScrollText,
+  Gem,
   Store,
   Tags,
   Upload,
@@ -26,6 +27,7 @@ const LINKS = [
   { href: "/admin/banners", label: "Homepage", icon: GalleryHorizontal },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/categories", label: "Categories", icon: Tags },
+  { href: "/admin/brands", label: "Brands", icon: Gem },
   { href: "/admin/orders", label: "Orders", icon: Receipt },
   { href: "/admin/gift-cards", label: "Gift Cards", icon: Gift },
   { href: "/admin/pages", label: "Website Text", icon: FileText },
@@ -37,7 +39,7 @@ export function AdminNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="px-3 pb-4 lg:px-3 lg:pb-6">
+    <nav className="px-3 pb-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-3 lg:pb-6">
       <ul className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
         {LINKS.map(({ href, label, icon: Icon, exact }) => {
           const active = exact ? pathname === href : pathname.startsWith(href);

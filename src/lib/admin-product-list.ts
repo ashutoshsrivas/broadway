@@ -89,7 +89,6 @@ export function adminProductWhere(f: AdminProductFilters): Prisma.ProductWhereIn
       OR: [
         { name: { contains: f.q } },
         { brand: { name: { contains: f.q } } },
-        { variants: { some: { sku: { contains: f.q } } } },
         { variants: { some: { colorName: { contains: f.q } } } },
         { variants: { some: { colorCode: { contains: f.q } } } },
       ],

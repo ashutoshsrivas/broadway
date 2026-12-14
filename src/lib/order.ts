@@ -31,7 +31,6 @@ export type PricedLine = {
   variantId: string;
   productName: string;
   variantLabel: string;
-  sku: string;
   imageUrl: string | null;
   quantity: number;
   unitPrice: number;
@@ -96,7 +95,6 @@ export async function repriceCart(
         variantId: requested.variantId,
         productName: "This item",
         variantLabel: "",
-        sku: "",
         imageUrl: null,
         quantity: requested.quantity,
         unitPrice: 0,
@@ -127,7 +125,6 @@ export async function repriceCart(
       variantId: variant.id,
       productName: brand ? `${brand} ${product.name}` : product.name,
       variantLabel: variant.colorName,
-      sku: variant.sku,
       imageUrl: product.images[0]?.url ?? null,
       quantity: requested.quantity,
       unitPrice,

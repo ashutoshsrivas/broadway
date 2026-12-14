@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { MAX_PRODUCT_IMAGES } from "@/lib/limits";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-guard";
@@ -31,7 +30,6 @@ const variantSchema = z.object({
   id: z.string().optional(),
   // Blank is fine — one is generated below. Requiring it here was why a
   // product would not save until someone invented a code.
-  sku: z.string().trim().max(60).optional(),
   colorName: z.string().trim().min(1, "Colour name is required").max(80),
   colorCode: z.string().trim().max(40).optional(),
   colorHex: z.string().trim().max(9).optional(),
@@ -68,9 +66,11 @@ export const productSchema = z.object({
   // expected array to have <=8 items", which explains nothing and loses the
   // save. The ceiling is here to stop a runaway upload, not to ration
   // photographs, so it sits where a real product will not reach it.
-  images: z.array(imageSchema).max(MAX_PRODUCT_IMAGES, {
-    message: `That is more than ${MAX_PRODUCT_IMAGES} pictures — remove a few and save again.`,
-  }),
+  // No ceiling. There was one, at eight, then at forty, and the shop asked
+  // for neither. Nothing here is expensive: each photograph is uploaded on
+  // its own to /api/upload and what this route receives is a list of URLs, so
+  // a frame with a hundred shots is a slightly longer piece of JSON.
+  images: z.array(imageSchema),
   variants: z.array(variantSchema).min(1, "Add at least one colour"),
 });
 
@@ -88,16 +88,6 @@ export function resolveVariantId(
 ): string | null {
   if (variantIndex === null) return null;
   return variantIds[variantIndex] ?? null;
-}
-
-/**
- * A readable SKU from the product and colour, for when none is given.
- * The index keeps two colourways of the same frame apart.
- */
-export function skuFor(name: string, colour: string, index: number): string {
-  const part = (v: string, n: number) =>
-    v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, n) || "X";
-  return `${part(name, 12)}-${part(colour, 6)}${index > 0 ? `-${index + 1}` : ""}`;
 }
 
 /** A product's slug must be unique; append -2, -3… until it is. */
@@ -172,11 +162,10 @@ export async function POST(req: NextRequest) {
       // A nested create returns the rows in no particular order, and the
       // photos below need to know exactly which colourway is which.
       const variantIds: string[] = [];
-      for (const [i, v] of variants.entries()) {
+      for (const v of variants) {
         const row = await tx.productVariant.create({
           data: {
             productId: created.id,
-            sku: v.sku?.trim() || skuFor(fields.name, v.colorName, i),
             colorName: v.colorName,
             colorCode: v.colorCode || null,
             colorHex: v.colorHex || null,
@@ -205,7 +194,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ product }, { status: 201 });
   } catch (err) {
     if (typeof err === "object" && err !== null && (err as { code?: string }).code === "P2002") {
-      return NextResponse.json({ error: "That SKU is already used by another product." }, { status: 409 });
+      return NextResponse.json({ error: "Another product already uses that web address." }, { status: 409 });
     }
     console.error("Product create failed", err);
     return NextResponse.json({ error: "Could not save the product." }, { status: 500 });

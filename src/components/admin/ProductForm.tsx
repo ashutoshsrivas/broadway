@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { MAX_PRODUCT_IMAGES } from "@/lib/limits";
-import { Plus, Trash2, Upload, X } from "lucide-react";
+import { Plus, Trash2, X } from "lucide-react";
+import { ImageDrop } from "@/components/admin/ImageDrop";
 import { titleCase } from "@/lib/utils";
 import { NumberField } from "@/components/admin/NumberField";
 
@@ -17,7 +17,6 @@ type VariantDraft = {
       the database has never seen. An existing colourway uses its own id; a
       freshly added row gets a thrown-away one. Never sent to the server. */
   key: string;
-  sku: string;
   colorName: string;
   colorCode: string;
   colorHex: string;
@@ -83,7 +82,7 @@ export const BLANK_PRODUCT: ProductFormValues = {
 
 /** A colourway row with nothing filled in. */
 function blankVariant(key: string): VariantDraft {
-  return { key, sku: "", colorName: "", colorCode: "", colorHex: "#2A1F17", priceOverride: "", stock: "1" };
+  return { key, colorName: "", colorCode: "", colorHex: "#2A1F17", priceOverride: "", stock: "1" };
 }
 
 export function ProductForm({
@@ -119,25 +118,11 @@ export function ProductForm({
   const handleUpload = async (files: FileList | null) => {
     if (!files?.length) return;
 
-    // Checked here as well as on the server. Finding out that a product has
-    // too many photographs only when Save is pressed means the upload, the
-    // tagging and every other edit on the form were done for nothing.
-    const room = MAX_PRODUCT_IMAGES - values.images.length;
-    if (room <= 0) {
-      toast.error(`This product already has ${MAX_PRODUCT_IMAGES} pictures, the most it can hold.`);
-      return;
-    }
-    if (files.length > room) {
-      toast.error(
-        `Only ${room} more picture${room === 1 ? "" : "s"} will fit — the first ${room} will be added.`
-      );
-    }
-
     setUploading(true);
 
     // Uploaded one at a time so a single rejected file (wrong type, too large)
     // doesn't discard the others.
-    for (const file of Array.from(files).slice(0, room)) {
+    for (const file of Array.from(files)) {
       const body = new FormData();
       body.append("file", file);
       const res = await fetch("/api/upload", { method: "POST", body });
@@ -198,7 +183,6 @@ export function ProductForm({
       })),
       variants: values.variants.map((v) => ({
         id: v.id,
-        sku: v.sku.trim(),
         colorName: v.colorName.trim(),
         colorCode: v.colorCode.trim() || undefined,
         colorHex: v.colorHex || undefined,
@@ -489,17 +473,7 @@ export function ProductForm({
           </ul>
         )}
 
-        <label className="label flex cursor-pointer items-center justify-center gap-2.5 border border-dashed border-line py-7 text-ink-muted transition-colors hover:border-brass hover:text-brass">
-          <Upload className="h-4 w-4" strokeWidth={1.5} />
-          {uploading ? "Uploading…" : "Upload Images"}
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/avif"
-            multiple
-            onChange={(e) => handleUpload(e.target.files)}
-            className="sr-only"
-          />
-        </label>
+        <ImageDrop onFiles={handleUpload} busy={uploading} />
       </Section>
 
       {/* ── Variants ── */}
@@ -510,16 +484,7 @@ export function ProductForm({
         <ul className="space-y-4">
           {values.variants.map((variant, i) => (
             <li key={variant.key} className="border border-line bg-paper p-5">
-              <div className="grid gap-4 sm:grid-cols-[1fr_1fr_1fr_auto_1fr_1fr_auto] sm:items-end">
-                <Label text="SKU" hint="Generated if blank">
-                  <input
-                    value={variant.sku}
-                    onChange={(e) => setVariant(i, { sku: e.target.value })}
-                    placeholder="auto"
-                    className="field-box"
-                  />
-                </Label>
-
+              <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto_1fr_1fr_auto] sm:items-end">
                 <Label text="Colour name">
                   <input
                     value={variant.colorName}
@@ -596,6 +561,70 @@ export function ProductForm({
                   <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                 </button>
               </div>
+
+              {/* Which photographs belong to this colourway.
+                  The same tagging has always been possible from the other
+                  end -- a dropdown under each picture up in Images -- but
+                  that asks you to hold the colour in your head and visit
+                  every photo to find its two. From here you see the frame
+                  you are describing and pick its shots. Both ends write the
+                  one field, so they can never disagree.
+
+                  A photo belongs to one colourway or to none: tagging it
+                  here takes it off whichever colour had it, which is the
+                  honest behaviour -- a picture of the tortoiseshell is not
+                  also a picture of the black. */}
+              {values.images.length > 0 && (
+                <div className="mt-4 border-t border-line pt-4">
+                  <p className="label text-[0.6rem] text-ink-muted">
+                    Photographs of this colourway
+                  </p>
+                  <ul className="mt-2.5 flex flex-wrap gap-2">
+                    {values.images.map((image, n) => {
+                      const mine = image.variantKey === variant.key;
+                      const takenBy = values.variants.find(
+                        (v) => v.key === image.variantKey && v.key !== variant.key,
+                      );
+                      return (
+                        <li key={`${variant.key}-${image.url}-${n}`}>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setImage(n, { variantKey: mine ? null : variant.key })
+                            }
+                            title={
+                              mine
+                                ? "Tagged to this colourway — click to untag"
+                                : takenBy
+                                  ? `Currently tagged to ${takenBy.colorName.trim() || "another colourway"} — click to move it here`
+                                  : "Shared by all colours — click to tag it to this one"
+                            }
+                            className={`relative block h-14 w-14 overflow-hidden border transition-opacity ${
+                              mine
+                                ? "border-brass ring-2 ring-brass"
+                                : "border-line opacity-55 hover:opacity-100"
+                            }`}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={image.url} alt="" className="h-full w-full object-cover" />
+                            {takenBy && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute inset-x-0 bottom-0 h-1.5"
+                                style={{ backgroundColor: takenBy.colorHex }}
+                              />
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <p className="mt-2 text-[11px] leading-relaxed text-ink-muted">
+                    Untagged photographs show for every colour. A coloured bar means another
+                    colourway has claimed that shot.
+                  </p>
+                </div>
+              )}
             </li>
           ))}
         </ul>

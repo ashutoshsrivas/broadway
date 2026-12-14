@@ -60,7 +60,6 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           variants: product.variants.map((variant) => ({
             id: variant.id,
             key: variant.id,
-            sku: variant.sku,
             colorName: variant.colorName,
             colorCode: variant.colorCode ?? "",
             colorHex: variant.colorHex ?? "#2A1F17",

@@ -325,10 +325,10 @@ model ProductVariant {
   productId String
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
-  sku           String  @unique
   colorName     String
   /// The house's own code for this colourway, as printed on the arm —
-  /// "L0205", "col. 086". Shoppers quote it; our SKU means nothing to them.
+  /// "L0205", "col. 086". This is the one shoppers quote, which is why it is
+  /// the one that stayed when our own internal SKU was dropped.
   colorCode     String?
   colorHex      String?
   /// Overrides Product.price for this colourway only. Null = use the product price.
@@ -342,7 +342,11 @@ model ProductVariant {
   updatedAt DateTime @updatedAt
 
   @@index([productId])
-  @@index([sku])
+  /// Took over from the SKU as the way a colourway is identified. The seed
+  /// upserts on it, so re-seeding updates a colourway in place rather than
+  /// creating a second one and orphaning an id an order already points at.
+  /// It also stops the same colour being added to one frame twice.
+  @@unique([productId, colorName])
 }
 
 enum BannerMedia {
@@ -758,6 +762,10 @@ model OrderItem {
 
   productName  String
   variantLabel String?
+  /// Our old internal stock code, kept only for orders placed while it
+  /// existed. Nothing writes this any more -- the field was dropped from
+  /// ProductVariant -- but deleting the column would rewrite what those
+  /// orders say was sold, so it stays, null on everything new.
   sku          String?
   imageUrl     String?
 

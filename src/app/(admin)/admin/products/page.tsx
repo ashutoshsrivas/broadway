@@ -13,6 +13,31 @@ import {
   parseAdminFilters,
 } from "@/lib/admin-product-list";
 
+/**
+ * The page numbers to draw, with nulls where a run was skipped.
+ *
+ * Seven slots at most, and always the same seven, so the row does not change
+ * width as you page through it -- buttons that move while you are reaching
+ * for them are how you end up on page twelve.
+ */
+function pageNumbers(current: number, total: number): (number | null)[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+
+  const out: (number | null)[] = [1];
+  let from = Math.max(2, current - 1);
+  let to = Math.min(total - 1, current + 1);
+
+  // Near either end there is no gap to show, so spend those slots on numbers.
+  if (current <= 3) to = 4;
+  if (current >= total - 2) from = total - 3;
+
+  if (from > 2) out.push(null);
+  for (let n = from; n <= to; n++) out.push(n);
+  if (to < total - 1) out.push(null);
+  out.push(total);
+  return out;
+}
+
 export default async function AdminProductsPage({
   searchParams,
 }: {
@@ -204,15 +229,44 @@ export default async function AdminProductsPage({
           <p className="label text-ink-muted">
             Showing {firstRow + 1}–{Math.min(firstRow + products.length, matching)} of {matching}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             {filters.page > 1 && (
               <Link href={pageHref(filters.page - 1)} className="label border border-line px-4 py-2.5 hover:border-brass hover:text-brass">
                 Previous
               </Link>
             )}
-            <span className="label px-2 text-ink-muted">
-              Page {filters.page} of {pages}
-            </span>
+
+            {/* Numbered pages, so page nine is one click rather than eight.
+                Only a window of them is drawn: two hundred frames is twenty
+                pages today and a row of twenty numbers is not a navigation
+                aid, it is wallpaper. First and last are always there, the
+                current page keeps a neighbour either side, and the gap
+                between shows as an ellipsis. */}
+            {pageNumbers(filters.page, pages).map((n, i) =>
+              n === null ? (
+                <span key={`gap-${i}`} className="label px-1 text-ink-muted" aria-hidden="true">
+                  &hellip;
+                </span>
+              ) : n === filters.page ? (
+                <span
+                  key={n}
+                  aria-current="page"
+                  className="label border border-brass bg-brass px-4 py-2.5 text-ink"
+                >
+                  {n}
+                </span>
+              ) : (
+                <Link
+                  key={n}
+                  href={pageHref(n)}
+                  aria-label={`Page ${n}`}
+                  className="label border border-line px-4 py-2.5 hover:border-brass hover:text-brass"
+                >
+                  {n}
+                </Link>
+              ),
+            )}
+
             {filters.page < pages && (
               <Link href={pageHref(filters.page + 1)} className="label border border-line px-4 py-2.5 hover:border-brass hover:text-brass">
                 Next

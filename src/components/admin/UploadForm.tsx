@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { Upload, X, Sparkles, Check } from "lucide-react";
+import { X, Sparkles, Check } from "lucide-react";
+import { ImageDrop } from "@/components/admin/ImageDrop";
 import { AttributeCombobox } from "@/components/admin/AttributeCombobox";
 import type { Candidate, Kind } from "@/lib/attributes";
 import { formatPrice, discountPct } from "@/lib/utils";
@@ -24,7 +25,6 @@ const BLANK = {
   shape: "",
   size: "",
   countryOfOrigin: "",
-  sku: "",
   stock: "0",
   isLimitedEdition: false,
   isBoExclusive: false,
@@ -93,7 +93,6 @@ export function UploadForm({
         shape: v.shape.trim() || undefined,
         size: v.size.trim() || undefined,
         countryOfOrigin: v.countryOfOrigin.trim() || undefined,
-        sku: v.sku.trim() || undefined,
         stock: Number(v.stock || 0),
         isLimitedEdition: v.isLimitedEdition,
         isBoExclusive: v.isBoExclusive,
@@ -333,16 +332,6 @@ export function UploadForm({
             />
           </label>
 
-          <label className="block">
-            <span className="label text-ink-muted">SKU</span>
-            <input
-              value={v.sku}
-              onChange={(e) => set("sku", e.target.value)}
-              placeholder="auto"
-              className="field-box mt-1.5"
-            />
-            <span className="mt-1.5 block text-[11px] text-ink-muted">Generated if blank</span>
-          </label>
         </div>
       </section>
 
@@ -389,17 +378,7 @@ export function UploadForm({
           </ul>
         )}
 
-        <label className="label flex cursor-pointer items-center justify-center gap-2.5 border border-dashed border-line py-7 text-ink-muted transition-colors hover:border-brass hover:text-brass">
-          <Upload className="h-4 w-4" strokeWidth={1.5} />
-          {uploading ? "Uploading…" : "Upload Images"}
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/avif"
-            multiple
-            onChange={(e) => handleUpload(e.target.files)}
-            className="sr-only"
-          />
-        </label>
+        <ImageDrop onFiles={handleUpload} busy={uploading} />
 
         <label className="mt-5 block">
           <span className="label text-ink-muted">Description</span>

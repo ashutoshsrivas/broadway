@@ -28,7 +28,7 @@ async function freeValue(
  * homepage the moment the button was pressed, which is not what anybody means
  * by "duplicate".
  *
- * Slug and SKU are both unique in the database, so they are not copied --
+ * The slug is unique in the database, so it is not copied --
  * each is given the first free "-copy" name. The pictures are shared by
  * address rather than re-uploaded: the same file serving two products costs
  * nothing, and the copy is usually about to have its own photographs anyway.
@@ -83,13 +83,9 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
     const variantMap = new Map<string, string>();
 
     for (const variant of source.variants) {
-      const sku = await freeValue(variant.sku, async (c) =>
-        Boolean(await tx.productVariant.findUnique({ where: { sku: c }, select: { id: true } }))
-      );
       const madeVariant = await tx.productVariant.create({
         data: {
           productId: created.id,
-          sku,
           colorName: variant.colorName,
           colorCode: variant.colorCode,
           colorHex: variant.colorHex,

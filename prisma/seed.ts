@@ -467,19 +467,15 @@ async function main() {
       ],
     });
 
-    // Variants are upserted on SKU so re-seeding never orphans an id that an
-    // order item already points at.
+    // Upserted on (product, colour) so re-seeding never orphans an id that an
+    // order item already points at. This used to key on the SKU, which the
+    // shop no longer keeps.
     for (const colour of seed.colours) {
-      const sku = `${seed.slug.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 14)}-${colour.name
-        .toUpperCase()
-        .replace(/[^A-Z0-9]/g, "")
-        .slice(0, 8)}`;
       await db.productVariant.upsert({
-        where: { sku },
-        update: { colorName: colour.name, colorHex: colour.hex, stock: colour.stock },
+        where: { productId_colorName: { productId: product.id, colorName: colour.name } },
+        update: { colorHex: colour.hex, stock: colour.stock },
         create: {
           productId: product.id,
-          sku,
           colorName: colour.name,
           colorHex: colour.hex,
           stock: colour.stock,

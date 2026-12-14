@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-guard";
-import { productSchema, resolveVariantId, skuFor } from "../route";
+import { productSchema, resolveVariantId } from "../route";
 import { slugify } from "@/lib/utils";
 import { resolveValue } from "@/lib/attributes";
 import { syncSoldOut } from "@/lib/stock-status";
@@ -66,9 +66,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       // index in the payload to a row in the database.
       const variantIds: string[] = [];
 
-      for (const [index, v] of variants.entries()) {
+      for (const v of variants) {
         const data = {
-          sku: v.sku?.trim() || skuFor(fields.name, v.colorName, index),
           colorName: v.colorName,
           colorCode: v.colorCode || null,
           colorHex: v.colorHex || null,
@@ -109,7 +108,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     return NextResponse.json({ ok: true });
   } catch (err) {
     if (typeof err === "object" && err !== null && (err as { code?: string }).code === "P2002") {
-      return NextResponse.json({ error: "That SKU is already used by another product." }, { status: 409 });
+      return NextResponse.json({ error: "Another product already uses that web address." }, { status: 409 });
     }
     console.error("Product update failed", err);
     return NextResponse.json({ error: "Could not save the product." }, { status: 500 });
