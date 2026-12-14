@@ -357,11 +357,6 @@ model ProductVariant {
   updatedAt DateTime @updatedAt
 
   @@index([productId])
-  /// Took over from the SKU as the way a colourway is identified. The seed
-  /// upserts on it, so re-seeding updates a colourway in place rather than
-  /// creating a second one and orphaning an id an order already points at.
-  /// It also stops the same colour being added to one frame twice.
-  @@unique([productId, colorName])
 }
 
 enum BannerMedia {

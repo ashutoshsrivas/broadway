@@ -60,18 +60,36 @@ export const productSchema = z.object({
   isLimitedEdition: z.boolean().optional(),
   isBoExclusive: z.boolean().optional(),
   isPreviewOnly: z.boolean().optional(),
-  // Eight was far too few. A frame in four colourways, photographed from the
-  // front and the side, is eight pictures before anything is shown on a face
-  // -- so the shop hit the limit on ordinary products and was told "Too big:
-  // expected array to have <=8 items", which explains nothing and loses the
-  // save. The ceiling is here to stop a runaway upload, not to ration
-  // photographs, so it sits where a real product will not reach it.
   // No ceiling. There was one, at eight, then at forty, and the shop asked
   // for neither. Nothing here is expensive: each photograph is uploaded on
   // its own to /api/upload and what this route receives is a list of URLs, so
   // a frame with a hundred shots is a slightly longer piece of JSON.
   images: z.array(imageSchema),
-  variants: z.array(variantSchema).min(1, "Add at least one colour"),
+  variants: z
+    .array(variantSchema)
+    .min(1, "Add at least one colour")
+    // Two colourways with the same name on one frame is always a mistake --
+    // a half-finished duplicate, or the same colour added twice -- and it
+    // leaves the shop with two rows that look identical and hold different
+    // stock. The database could enforce it, but a unique constraint answers
+    // with a violation; this answers with the colour that is doubled.
+    .superRefine((variants, ctx) => {
+      const seen = new Map<string, number>();
+      variants.forEach((v, i) => {
+        const name = v.colorName.trim().toLowerCase();
+        if (!name) return;
+        const first = seen.get(name);
+        if (first === undefined) {
+          seen.set(name, i);
+          return;
+        }
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [i, "colorName"],
+          message: `This frame already has a colourway called "${v.colorName.trim()}". Give it a different name, or remove one of the two.`,
+        });
+      });
+    }),
 });
 
 /**

@@ -468,20 +468,35 @@ async function main() {
       ],
     });
 
-    // Upserted on (product, colour) so re-seeding never orphans an id that an
-    // order item already points at. This used to key on the SKU, which the
-    // shop no longer keeps a field for.
+    // Matched on (product, colour) so re-seeding updates a colourway in place
+    // and never orphans an id an order item already points at. This keyed on
+    // the SKU until the shop stopped keeping one.
+    //
+    // Found and then written, rather than upserted. An upsert would need a
+    // unique constraint on the pair, and adding one to a live database is a
+    // migration someone has to run by hand before the deploy will go through
+    // -- a lot of ceremony for a development seed. The same protection lives
+    // in the product API instead, where it can say what is wrong in words.
     for (const colour of seed.colours) {
-      await db.productVariant.upsert({
-        where: { productId_colorName: { productId: product.id, colorName: colour.name } },
-        update: { colorHex: colour.hex, stock: colour.stock },
-        create: {
-          productId: product.id,
-          colorName: colour.name,
-          colorHex: colour.hex,
-          stock: colour.stock,
-        },
+      const existing = await db.productVariant.findFirst({
+        where: { productId: product.id, colorName: colour.name },
+        select: { id: true },
       });
+      if (existing) {
+        await db.productVariant.update({
+          where: { id: existing.id },
+          data: { colorHex: colour.hex, stock: colour.stock },
+        });
+      } else {
+        await db.productVariant.create({
+          data: {
+            productId: product.id,
+            colorName: colour.name,
+            colorHex: colour.hex,
+            stock: colour.stock,
+          },
+        });
+      }
     }
   }
 
