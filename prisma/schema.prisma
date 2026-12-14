@@ -325,10 +325,25 @@ model ProductVariant {
   productId String
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
+  /// Our old internal stock code. Nothing reads or writes it any more -- the
+  /// field is gone from the admin, the API and the storefront -- but the
+  /// column stays for now, nullable, holding what it already held.
+  ///
+  /// This is on purpose. Dropping a column is the one schema change that
+  /// cannot be made under a running site: deploy/update.sh pushes the schema
+  /// before it builds, so for the length of a build the live process would be
+  /// querying a column the database no longer has, and the site is public. A
+  /// column nobody reads costs nothing and can be dropped in a quiet moment,
+  /// once no running process remembers it:
+  ///
+  ///   ALTER TABLE ProductVariant DROP COLUMN sku;
+  ///
+  /// and then this field comes out of the schema.
+  sku           String?
   colorName     String
   /// The house's own code for this colourway, as printed on the arm —
   /// "L0205", "col. 086". This is the one shoppers quote, which is why it is
-  /// the one that stayed when our own internal SKU was dropped.
+  /// the one that stayed when our own internal SKU went.
   colorCode     String?
   colorHex      String?
   /// Overrides Product.price for this colourway only. Null = use the product price.

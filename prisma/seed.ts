@@ -1,7 +1,8 @@
 /**
  * Seed the Broadway Opticians catalogue.
  *
- * Idempotent: every write is an upsert keyed on a slug or SKU, so running it
+ * Idempotent: every write is an upsert keyed on a slug, or on a product and
+ * colour, so running it
  * twice refreshes the demo data instead of duplicating it.
  *
  *   npm run db:seed
@@ -469,7 +470,7 @@ async function main() {
 
     // Upserted on (product, colour) so re-seeding never orphans an id that an
     // order item already points at. This used to key on the SKU, which the
-    // shop no longer keeps.
+    // shop no longer keeps a field for.
     for (const colour of seed.colours) {
       await db.productVariant.upsert({
         where: { productId_colorName: { productId: product.id, colorName: colour.name } },
