@@ -319,15 +319,23 @@ export function HeroLookbook({
       {/* ── The copy ──
           Held to the left third on a wide screen and set small, so the
           banner behind it is the thing being looked at. Absent entirely over
-          finished artwork, where every word is already in the picture. */}
+          finished artwork, where every word is already in the picture.
+
+          pointer-events-none on this box is what makes the banner clickable
+          at all. It is flex-1, so it covers the whole picture, and at z-10 it
+          sits over the slide's own link at z-5 -- every click on the
+          photograph was landing on this empty column instead of the link
+          beneath it. The copy inside takes its pointer events back, so the
+          words stay selectable and the button and edit handles still work;
+          only the empty space is let through. */}
       {!artwork && (
-      <div className="relative z-10 mx-auto flex w-full max-w-[1500px] flex-1 flex-col justify-end px-5 pb-5 pt-[calc(var(--header-h,5rem)+1.5rem)] lg:px-10 lg:pb-8 lg:pt-[calc(var(--header-h,7rem)+2rem)]">
+      <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-[1500px] flex-1 flex-col justify-end px-5 pb-5 pt-[calc(var(--header-h,5rem)+1.5rem)] lg:px-10 lg:pb-8 lg:pt-[calc(var(--header-h,7rem)+2rem)]">
         {/* ── Copy ──
             Hidden entirely over finished artwork: the headline and the
             wordmark are already in the picture, and a second set in the
             shop's own type would collide with them. The whole slide is still
             a link where the banner names one — see the overlay below. */}
-        <div className={`relative min-w-0 lg:max-w-[46ch] ${artwork ? "hidden" : ""}`}>
+        <div className={`pointer-events-auto relative min-w-0 lg:max-w-[46ch] ${artwork ? "hidden" : ""}`}>
           {/* The counter has moved up here, beside the kicker, where it reads
               as the folio of a printed page instead of as a slider's score. */}
           <div className="flex items-baseline gap-4">
