@@ -24,10 +24,10 @@ export default async function ReturnsPage() {
         />
       </EditSpot>
       <Prose>
-        <h2><T k="page.returns.the-seven-day-window">The seven-day window</T></h2>
+        <h2><T k="page.returns.the-14-day-window">The 14-day window</T></h2>
         <p>
           <T k="page.returns.exchange-any-unworn-frame-within">Exchange any unworn frame or pair
-          of sunglasses within</T> <strong><T k="page.returns.seven-days-of-delivery">seven days
+          of sunglasses within</T> <strong><T k="page.returns.14-days-of-delivery">14 days
           of delivery</T></strong><T k="page.returns.the-frame-must-come-back-in">. It must come
           back in its original case with the tags and the brand paperwork intact.</T>
         </p>

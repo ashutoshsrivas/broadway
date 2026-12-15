@@ -239,7 +239,7 @@ export const COPY_GROUPS: CopyGroup[] = [
         key: "copy.returns.blurb",
         label: "Line underneath",
         type: "text",
-        default: "Seven days to exchange unworn eyewear, and a free re-fit at any store for as long as you own them.",
+        default: "Fourteen days to exchange unworn eyewear, and a free re-fit at any store for as long as you own them.",
       },
     ],
   },

@@ -380,9 +380,9 @@ export const UI_AREAS: UiArea[] = [
   {
     area: "Returns page",
     labels: [
-    { key: "ui.page.returns.the-seven-day-window", default: "The seven-day window" },
+    { key: "ui.page.returns.the-14-day-window", default: "The 14-day window" },
     { key: "ui.page.returns.exchange-any-unworn-frame-within", default: "Exchange any unworn frame or pair of sunglasses within" },
-    { key: "ui.page.returns.seven-days-of-delivery", default: "seven days of delivery" },
+    { key: "ui.page.returns.14-days-of-delivery", default: "14 days of delivery" },
     { key: "ui.page.returns.the-frame-must-come-back-in", default: ". It must come back in its original case with the tags and the brand paperwork intact." },
     { key: "ui.page.returns.where-you-would-rather-not-exchange", default: "Where you would rather not exchange it for something else, we issue a credit note for the full value of the order, good against anything we sell." },
     { key: "ui.page.returns.what-we-can-t-take-back", default: "What we can’t take back" },

@@ -59,7 +59,7 @@ Looked after this way, a good frame stays a good frame for years rather than sea
 
 Once a parcel leaves us it stays our responsibility. If it is late, lost or damaged on the way, raise it with us and we deal with the carrier ourselves. Orders going abroad may attract customs duty on arrival, which the destination country sets and which is not included in what you pay here.
 
-Sunglasses and frames can be exchanged within seven days of delivery, unworn and returned with their tags and original packaging. Where you would rather not exchange, we issue a credit note for the full value of the order.
+Sunglasses and frames can be exchanged within 14 days of delivery, unworn and returned with their tags and original packaging. Where you would rather not exchange, we issue a credit note for the full value of the order.
 
 Lenses cut to your own prescription cannot be exchanged — they are made for one pair of eyes. It is why we would rather you came in and tried the frame first, or let us bring it to you.`,
   },
