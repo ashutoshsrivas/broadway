@@ -116,7 +116,15 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
         // in viewport height crops a different slice off every screen. The
         // floor is for narrow phones, where 16:9 is only ~210px tall and the
         // house name and breadcrumb would have nowhere to sit.
-        className="relative isolate aspect-[16/9] max-h-[80svh] min-h-[20rem] overflow-hidden bg-ink"
+        //
+        // w-full is load-bearing, and its absence was a real bug: with only a
+        // ratio and a max height, a cap that bites makes the ratio give back
+        // WIDTH to keep itself, so on a wide short window the cover shrank to
+        // 1351px of a 1920px screen and left a band of empty paper down the
+        // right. A definite width means the ratio can only drive the height,
+        // the cap trims that, and object-cover takes the crop off the picture
+        // where it belongs.
+        className="relative isolate aspect-[16/9] w-full max-h-[80svh] min-h-[20rem] overflow-hidden bg-ink"
         style={!poster && coverFill ? { backgroundColor: coverFill } : undefined}
       >
         {poster && (
