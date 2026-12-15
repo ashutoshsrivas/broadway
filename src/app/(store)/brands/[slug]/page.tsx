@@ -251,9 +251,19 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
 
       {inStock ? (
         /* ── Their frames ──
-           On the shop's own paper: a grid of photographs and prices has to
-           stay legible, whatever colour the house's canvas is. */
-        <section className="bg-paper text-ink">
+           On the house's own canvas while that canvas is light, so the page
+           does not run cream-white-cream through the middle of itself. The
+           original rule was that a grid of photographs and prices has to stay
+           legible whatever colour the house picks -- that was about dark
+           canvases, and it still holds: on one, this drops back to the shop's
+           paper rather than printing prices on near-black. */
+        <section
+          className={
+            theme.onDark
+              ? "bg-paper text-ink"
+              : "bg-[var(--brand-surface)] text-[var(--brand-ink)]"
+          }
+        >
           <div className="mx-auto max-w-[1500px] px-5 py-16 lg:px-10 lg:py-20">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
