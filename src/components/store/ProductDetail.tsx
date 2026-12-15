@@ -445,14 +445,14 @@ export function ProductDetail({
               href={enquiry}
               target="_blank"
               rel="noopener noreferrer"
-              className="label flex items-center gap-2 border border-ink px-5 py-3 transition-colors hover:bg-ink hover:text-paper"
+              className="label flex items-center gap-2 border border-forest bg-forest px-5 py-3 text-paper transition-opacity hover:opacity-85"
             >
               <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.5} />
               <T k="store.productdetail.chat-with-us">Chat with us</T>
             </a>
             <Link
               href="/contact"
-              className="label border border-line px-5 py-3 text-ink-soft transition-colors hover:border-ink hover:text-ink"
+              className="label border border-ink bg-ink px-5 py-3 text-paper transition-opacity hover:opacity-85"
             >
               <T k="store.productdetail.get-in-touch">Get in touch</T>
             </Link>

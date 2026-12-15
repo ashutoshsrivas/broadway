@@ -1540,10 +1540,13 @@ body.snow-flurry .snow-flake:nth-child(2n) {
 }
 
 /* ── The switch ── */
+/* The shopper's WhatsApp pill owns the bottom-right corner, so the admin's
+   edit pill stacks above it. Only an admin ever sees both, and only an admin
+   is affected by the offset. */
 .edit-toggle {
   position: fixed;
   right: 1rem;
-  bottom: 1rem;
+  bottom: 4.6rem;
   z-index: 95;
   display: flex;
   flex-direction: column;
@@ -1603,4 +1606,33 @@ body.snow-flurry .snow-flake:nth-child(2n) {
   background-color: rgba(176, 141, 79, 0.24);
   box-shadow: 0 0 0 2px rgba(176, 141, 79, 0.24);
   outline: none;
+}
+
+/* ── The WhatsApp pill ──
+   Deliberately the same shape as .edit-toggle-btn: the shop asked for that
+   look. Kept below the edit pill's z-index so an admin mid-edit is never
+   blocked by it. */
+.whatsapp-pill {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 94;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.7rem 1.05rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border: 1px solid var(--color-ink);
+  box-shadow: 0 10px 26px -14px rgba(42, 31, 23, 0.8);
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.whatsapp-pill:hover {
+  background: var(--color-forest);
+  border-color: var(--color-forest);
 }

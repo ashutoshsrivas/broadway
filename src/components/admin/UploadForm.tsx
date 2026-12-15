@@ -20,6 +20,7 @@ const BLANK = {
   mrp: "",
   price: "",
   gender: "",
+  isKids: false,
   colour: "",
   material: "",
   shape: "",
@@ -102,6 +103,7 @@ export function UploadForm({
         mrp: Number(v.mrp),
         price: Number(v.price || v.mrp),
         gender: v.gender.trim() || undefined,
+        isKids: v.isKids,
         colour: v.colour.trim(),
         material: v.material.trim() || undefined,
         shape: v.shape.trim() || undefined,
@@ -125,7 +127,7 @@ export function UploadForm({
 
     toast.success(`${data.product.name} is live`);
     // Keep brand and category — uploading a run of one brand is the common case.
-    setV({ ...BLANK, brand: v.brand, category: v.category, gender: v.gender });
+    setV({ ...BLANK, brand: v.brand, category: v.category, gender: v.gender, isKids: v.isKids });
     router.refresh();
   };
 
@@ -168,8 +170,18 @@ export function UploadForm({
             options={vocab.GENDER}
             onCreated={onCreated}
             placeholder="Unisex"
-            hint="Men, Women, Kids, Unisex — or anything else"
+            hint="Men, Women, Unisex — or anything else. Kids has its own tick box."
           />
+
+          <label className="flex items-center gap-3 text-sm text-ink-soft">
+            <input
+              type="checkbox"
+              checked={v.isKids}
+              onChange={(e) => set("isKids", e.target.checked)}
+              className="h-4 w-4 accent-[#B08D4F]"
+            />
+            This is a kids&rsquo; frame
+          </label>
 
           {/* Brand and category are their own tables, so they create rows there
               rather than in the attribute vocabulary. Same typing behaviour. */}

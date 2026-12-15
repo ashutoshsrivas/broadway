@@ -18,6 +18,8 @@ export const SETTING_KEYS = {
   instagramUrl: "homepage.instagram.url",
   instagramHeading: "homepage.instagram.heading",
   whatsappNumber: "shop.whatsapp",
+  /** What the floating Contact us pill writes into WhatsApp for the shopper. */
+  whatsappGreeting: "shop.whatsappGreeting",
   editorialEveryRows: "shop.editorial.everyRows",
   exclusiveLabel: "exclusive.label",
   exclusiveTitle: "exclusive.title",

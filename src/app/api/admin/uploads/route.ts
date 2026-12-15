@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { isKidsProduct } from "@/lib/kids";
 import { requireAdmin } from "@/lib/admin-guard";
 import { resolveValue } from "@/lib/attributes";
 import { slugify } from "@/lib/utils";
@@ -26,6 +27,7 @@ const schema = z.object({
   price: z.number().positive("Price must be greater than zero"),
 
   gender: z.string().trim().max(60).optional(),
+  isKids: z.boolean().optional(),
   colour: z.string().trim().min(1, "Give the frame a colour").max(60),
   material: z.string().trim().max(60).optional(),
   shape: z.string().trim().max(60).optional(),
@@ -130,6 +132,7 @@ export async function POST(req: NextRequest) {
         mrp: d.mrp,
         price: d.price,
         gender: gender ?? "Unisex",
+        isKids: isKidsProduct(d.isKids, gender),
         shape,
         material,
         size,

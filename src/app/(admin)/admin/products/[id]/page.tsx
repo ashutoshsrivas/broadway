@@ -39,6 +39,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           mrp: String(product.mrp),
           price: String(product.price),
           gender: product.gender,
+          isKids: product.isKids,
           shape: product.shape ?? "",
           material: product.material ?? "",
           size: product.size ?? "",

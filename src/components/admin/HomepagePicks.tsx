@@ -28,6 +28,7 @@ export function HomepagePicks({
     introducingBrandId: settings[keys.introducingBrandId] ?? "",
     introducingEyebrow: settings[keys.introducingEyebrow] ?? "",
     whatsappNumber: settings[keys.whatsappNumber] ?? "",
+    whatsappGreeting: settings[keys.whatsappGreeting] ?? "",
   });
   const [saving, setSaving] = useState(false);
 
@@ -42,6 +43,7 @@ export function HomepagePicks({
         [keys.introducingBrandId]: v.introducingBrandId,
         [keys.introducingEyebrow]: v.introducingEyebrow,
         [keys.whatsappNumber]: v.whatsappNumber,
+        [keys.whatsappGreeting]: v.whatsappGreeting,
       }),
     });
     setSaving(false);
@@ -149,6 +151,17 @@ export function HomepagePicks({
           placeholder="+91 99999 72580"
           inputMode="numeric"
           className="field-box max-w-xs"
+        />
+
+        <p className="mt-6 text-xs leading-relaxed text-ink-muted">
+          The message the floating <strong>Contact us</strong> button writes for the shopper before
+          they hit send. Leave it empty for the standard one.
+        </p>
+        <input
+          value={v.whatsappGreeting}
+          onChange={(e) => setV({ ...v, whatsappGreeting: e.target.value })}
+          placeholder="Hi Broadway Opticians — I would like to ask about a frame."
+          className="field-box mt-2.5 w-full"
         />
       </section>
 

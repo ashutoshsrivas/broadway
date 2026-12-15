@@ -130,6 +130,7 @@ export const UI_AREAS: UiArea[] = [
     { key: "ui.store.productcard.bo-exclusive", default: "BO Exclusive" },
     { key: "ui.store.productcard.save", default: "Save" },
     { key: "ui.store.productcard.new", default: "New" },
+    { key: "ui.store.productcard.kids", default: "Kids" },
     { key: "ui.store.productcard.sold-out", default: "Sold Out" },
     { key: "ui.store.productcard.price-in-store-enquire", default: "Price in store · Enquire" },
     ],
@@ -492,6 +493,7 @@ export const UI_AREAS: UiArea[] = [
     { key: "ui.page.authenticity.returns-and-exchange-terms", default: "returns and exchange terms" },
     { key: "ui.page.layout.coming-soon-is-on-visitors-see", default: "Coming soon is on — visitors see the holding page. You are signed in as an admin." },
     { key: "ui.pageheader.home", default: "Home" },
+    { key: "ui.store.whatsappbutton.contact-us", default: "Contact us" },
     ],
   },
 ];

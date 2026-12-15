@@ -33,6 +33,7 @@ export type ProductFormValues = {
   mrp: string;
   price: string;
   gender: string;
+  isKids: boolean;
   shape: string;
   material: string;
   size: string;
@@ -64,6 +65,7 @@ export const BLANK_PRODUCT: ProductFormValues = {
   mrp: "",
   price: "",
   gender: "Unisex",
+  isKids: false,
   shape: "",
   material: "",
   size: "",
@@ -181,6 +183,7 @@ export function ProductForm({
       mrp: Number(values.mrp),
       price: Number(values.price),
       gender: values.gender.trim() || "Unisex",
+      isKids: values.isKids,
       shape: values.shape.trim() || null,
       material: values.material.trim() || null,
       size: values.size.trim() || null,
@@ -694,6 +697,18 @@ export function ProductForm({
                 className="h-4 w-4 accent-[#B08D4F]"
               />
               Show in Featured Picks on the homepage
+            </label>
+            {/* Kept with the listing ticks rather than beside Gender,
+                because it is not a fourth gender -- a child's frame still
+                has one. See the note on Product.isKids in the schema. */}
+            <label className="flex items-center gap-3 text-sm text-ink-soft">
+              <input
+                type="checkbox"
+                checked={values.isKids}
+                onChange={(e) => set("isKids", e.target.checked)}
+                className="h-4 w-4 accent-[#B08D4F]"
+              />
+              This is a kids&rsquo; frame
             </label>
             <label className="flex items-center gap-3 text-sm text-ink-soft">
               <input

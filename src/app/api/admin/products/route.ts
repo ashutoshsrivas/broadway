@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { isKidsProduct } from "@/lib/kids";
 import { requireAdmin } from "@/lib/admin-guard";
 import { slugify } from "@/lib/utils";
 import { resolveValue } from "@/lib/attributes";
@@ -48,6 +49,7 @@ export const productSchema = z.object({
   // lib/attributes.ts. Not enums, so the shop can coin a new shape or material
   // without a migration.
   gender: z.string().trim().max(60).optional(),
+  isKids: z.boolean().optional(),
   shape: z.string().trim().max(60).nullable().optional(),
   material: z.string().trim().max(60).nullable().optional(),
   size: z.string().trim().max(60).nullable().optional(),
@@ -165,6 +167,7 @@ export async function POST(req: NextRequest) {
         data: {
           ...fields,
           gender: gender ?? "Unisex",
+          isKids: isKidsProduct(fields.isKids, gender),
           shape,
           material,
           size,

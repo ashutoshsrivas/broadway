@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { isKidsProduct } from "@/lib/kids";
 import { requireAdmin } from "@/lib/admin-guard";
 import { productSchema, resolveVariantId } from "../route";
 import { slugify } from "@/lib/utils";
@@ -44,6 +45,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
         data: {
           ...fields,
           gender: gender ?? "Unisex",
+          isKids: isKidsProduct(fields.isKids, gender),
           shape,
           material,
           size,

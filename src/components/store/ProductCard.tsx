@@ -84,7 +84,7 @@ export function ProductCard({
             </div>
           )}
 
-          {/* Badges — at most two, so the image stays the hero. */}
+          {/* Badges — kept few, so the image stays the hero. */}
           <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
             {exclusive && (
               <span className="label bg-brass px-2.5 py-1.5 text-ink"><T k="store.productcard.bo-exclusive">BO Exclusive</T></span>
@@ -94,6 +94,12 @@ export function ProductCard({
             )}
             {fresh && (
               <span className="label bg-ink px-2.5 py-1.5 text-paper"><T k="store.productcard.new">New</T></span>
+            )}
+            {/* A child's frame is worth saying on the tile: it is the one
+                thing a parent is scanning for, and the photograph of a small
+                frame looks much like the photograph of a large one. */}
+            {product.isKids && (
+              <span className="label bg-forest px-2.5 py-1.5 text-paper"><T k="store.productcard.kids">Kids</T></span>
             )}
           </div>
 
@@ -122,16 +128,25 @@ export function ProductCard({
           </Link>
         </h3>
 
+        {/* The colourway line is a link to its own colourway, like the
+            photograph and the name above it. It used to be plain text, so on
+            a tile that is a colour, the colour was the one part of the tile
+            that did nothing when you clicked it. */}
         {variant && (
-          <p className="mt-1.5 flex items-center gap-2 text-xs text-ink-muted">
-            {variant.colorHex && (
-              <span
-                aria-hidden="true"
-                className="h-2.5 w-2.5 shrink-0 rounded-full border border-line"
-                style={{ backgroundColor: variant.colorHex }}
-              />
-            )}
-            <span className="truncate">{variant.colorName}</span>
+          <p className="mt-1.5 text-xs text-ink-muted">
+            <Link
+              href={href}
+              className="flex items-center gap-2 transition-colors hover:text-ink"
+            >
+              {variant.colorHex && (
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 shrink-0 rounded-full border border-line"
+                  style={{ backgroundColor: variant.colorHex }}
+                />
+              )}
+              <span className="truncate">{variant.colorName}</span>
+            </Link>
           </p>
         )}
 
@@ -150,15 +165,27 @@ export function ProductCard({
           </div>
         )}
 
+        {/* Each dot opens the frame on that colourway rather than on the
+            default one. The swatches sit outside the tile's own link, so
+            these are siblings of it and not links inside a link. They are
+            small, so the tap target is padded out past the dot itself. */}
         {colours.length > 1 && (
-          <ul className="mt-3 flex items-center gap-1.5" aria-label="Available colours">
-            {colours.map((variant) => (
-              <li
-                key={variant.id}
-                title={variant.colorName}
-                className="h-2.5 w-2.5 rounded-full border border-line"
-                style={{ backgroundColor: variant.colorHex! }}
-              />
+          <ul className="mt-3 flex items-center gap-0.5" aria-label="Available colours">
+            {colours.map((colour) => (
+              <li key={colour.id}>
+                <Link
+                  href={`/product/${product.slug}?variant=${encodeURIComponent(colour.id)}`}
+                  title={colour.colorName}
+                  className="block p-1"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="block h-2.5 w-2.5 rounded-full border border-line transition-transform hover:scale-125"
+                    style={{ backgroundColor: colour.colorHex! }}
+                  />
+                  <span className="sr-only">{colour.colorName}</span>
+                </Link>
+              </li>
             ))}
             {product.variants.length > colours.length && (
               <li className="ml-0.5 text-[10px] text-ink-muted">

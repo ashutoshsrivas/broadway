@@ -245,6 +245,14 @@ model Product {
   // means a past product keeps the words it was filed under even if someone
   // later renames the vocabulary entry.
   gender          String     @default("Unisex")
+  /// Children's eyewear, as a flag rather than a gender.
+  ///
+  /// "Kids" is not a fourth value for gender, because it is a different
+  /// question: a child's frame is still a boy's, a girl's or neither, and the
+  /// shop wanted a tick box rather than a choice that silently discards the
+  /// answer it already gave. The shop floor filter treats it as a fourth
+  /// option all the same, which is what a shopper expects to see.
+  isKids          Boolean    @default(false)
   shape           String?
   material        String?
   /// Frame width as written on the arm — "52-18-140", "Medium", "52 mm".

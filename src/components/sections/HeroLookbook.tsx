@@ -192,7 +192,12 @@ export function HeroLookbook({
   // slides would make the page jump every few seconds, and a veil that came
   // and went would look like a fault.
   const artwork = slides.some((s) => s.artworkOnly);
-  const slideHref = current.href || (artwork ? current.ctaHref : null);
+  // The whole banner is a link to wherever its button points. It used to fall
+  // back to the button's link only on artwork decks, so a photograph deck
+  // whose banner had no separate link of its own was a picture you could not
+  // click -- with a "Shop KUBORAUM" underneath it that you could. Nobody
+  // reads that as two different things.
+  const slideHref = current.href || current.ctaHref;
 
   return (
     <section

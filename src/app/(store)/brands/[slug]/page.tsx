@@ -112,7 +112,11 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
     <div style={theme.style} className="bg-[var(--brand-surface)] text-[var(--brand-ink)]">
       {/* ── Cover ── */}
       <section
-        className="relative isolate h-[46svh] min-h-[20rem] overflow-hidden bg-ink lg:h-[58svh]"
+        // 16:9, because the shop supplies these at 1920x1080 and a cover sized
+        // in viewport height crops a different slice off every screen. The
+        // floor is for narrow phones, where 16:9 is only ~210px tall and the
+        // house name and breadcrumb would have nowhere to sit.
+        className="relative isolate aspect-[16/9] max-h-[80svh] min-h-[20rem] overflow-hidden bg-ink"
         style={!poster && coverFill ? { backgroundColor: coverFill } : undefined}
       >
         {poster && (
@@ -191,56 +195,59 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
         </section>
       )}
 
-      {/* ── The long read, for the premium houses ── */}
-      {brand.isPremium && (
-        <section className="border-b border-[var(--brand-rule)] grain">
-          <div className="mx-auto grid max-w-[1500px] gap-10 px-5 py-16 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-10 lg:py-24">
-            <div className="deco-frame relative aspect-[4/5] overflow-hidden bg-[var(--brand-rule)] lg:order-last">
-              {brand.storyImageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={brand.storyImageUrl}
-                  alt=""
-                  loading="lazy"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <span className="label absolute inset-0 flex items-center justify-center px-6 text-center text-[0.6rem] leading-relaxed text-[var(--brand-ink-soft)]">
-                  <T k="page.brands.slug.placeholder-upload-a-photograph-for-this">Placeholder — upload a photograph for this house under
-                  Categories &amp; Brands</T>
-                </span>
-              )}
-            </div>
-
-            <div>
-              <p className="label-lg text-[var(--brand)]"><T k="page.brands.slug.the-house-2">The House</T></p>
-              <h2 className="display mt-4 text-[clamp(1.8rem,4.5vw,3rem)] leading-[1.1]">
-                {brand.name}
-              </h2>
-
-              {brand.story ? (
-                <div className="mt-6 space-y-4 text-[0.95rem] leading-relaxed text-[var(--brand-ink-soft)]">
-                  {brand.story.split(/\n{2,}/).map((para, i) => (
-                    <p key={i}>{sentenceCase(para, [brand.name])}</p>
-                  ))}
-                </div>
-              ) : (
-                <p className="label mt-6 max-w-md border border-dashed border-[var(--brand-rule)] px-5 py-4 text-[0.55rem] leading-relaxed text-[var(--brand-ink-soft)]">
-                  <T k="page.brands.slug.placeholder-the-story-for-this-house">Placeholder — the story for this house has not arrived yet.
-                  Paste it under Categories &amp; Brands and it appears here.</T>
-                </p>
-              )}
-
-              <Link
-                href={`/shop?brand=${brand.slug}`}
-                className="label mt-9 inline-block border border-[var(--brand)] px-10 py-4 text-[var(--brand)] transition-opacity hover:opacity-70"
-              >
-                <T k="page.brands.slug.shop-the-collection">Shop the Collection</T>
-              </Link>
-            </div>
+      {/* ── The long read ──
+           Every house gets this, premium or not. It was gated on isPremium,
+           which meant most houses had a page that stopped at the cover: the
+           flag decides how a house is promoted elsewhere, not whether it is
+           allowed a story. Houses without one show the placeholder, which is
+           the prompt to go and write it. */}
+      <section className="border-b border-[var(--brand-rule)] grain">
+        <div className="mx-auto grid max-w-[1500px] gap-10 px-5 py-16 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-10 lg:py-24">
+          <div className="deco-frame relative aspect-[4/5] overflow-hidden bg-[var(--brand-rule)] lg:order-last">
+            {brand.storyImageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={brand.storyImageUrl}
+                alt=""
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <span className="label absolute inset-0 flex items-center justify-center px-6 text-center text-[0.6rem] leading-relaxed text-[var(--brand-ink-soft)]">
+                <T k="page.brands.slug.placeholder-upload-a-photograph-for-this">Placeholder — upload a photograph for this house under
+                Categories &amp; Brands</T>
+              </span>
+            )}
           </div>
-        </section>
-      )}
+
+          <div>
+            <p className="label-lg text-[var(--brand)]"><T k="page.brands.slug.the-house-2">The House</T></p>
+            <h2 className="display mt-4 text-[clamp(1.8rem,4.5vw,3rem)] leading-[1.1]">
+              {brand.name}
+            </h2>
+
+            {brand.story ? (
+              <div className="mt-6 space-y-4 text-[0.95rem] leading-relaxed text-[var(--brand-ink-soft)]">
+                {brand.story.split(/\n{2,}/).map((para, i) => (
+                  <p key={i}>{sentenceCase(para, [brand.name])}</p>
+                ))}
+              </div>
+            ) : (
+              <p className="label mt-6 max-w-md border border-dashed border-[var(--brand-rule)] px-5 py-4 text-[0.55rem] leading-relaxed text-[var(--brand-ink-soft)]">
+                <T k="page.brands.slug.placeholder-the-story-for-this-house">Placeholder — the story for this house has not arrived yet.
+                Paste it under Categories &amp; Brands and it appears here.</T>
+              </p>
+            )}
+
+            <Link
+              href={`/shop?brand=${brand.slug}`}
+              className="label mt-9 inline-block border border-[var(--brand)] px-10 py-4 text-[var(--brand)] transition-opacity hover:opacity-70"
+            >
+              <T k="page.brands.slug.shop-the-collection">Shop the Collection</T>
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {inStock ? (
         /* ── Their frames ──

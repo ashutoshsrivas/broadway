@@ -11,6 +11,7 @@ import { ComingSoon } from "@/components/store/ComingSoon";
 import { isAdmin } from "@/lib/auth";
 import { getFestive } from "@/lib/christmas";
 import { Snowfall } from "@/components/store/Snowfall";
+import { WhatsAppButton } from "@/components/store/WhatsAppButton";
 import { getEditState } from "@/lib/edit-mode";
 import { EditMode } from "@/components/edit/EditMode";
 import { EditSpot } from "@/components/edit/EditSpot";
@@ -101,6 +102,10 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         <Footer contact={getContact(settings)} festiveEggs={festive.eggs} />
         <CartDrawer />
         <WelcomeOffer promo={promo} />
+        <WhatsAppButton
+          number={settings[SETTING_KEYS.whatsappNumber]}
+          message={settings[SETTING_KEYS.whatsappGreeting]}
+        />
         {festive.snow && <Snowfall />}
       </div>
     </EditMode>

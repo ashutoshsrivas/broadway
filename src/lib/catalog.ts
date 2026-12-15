@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
+import { KIDS_FACET } from "@/lib/kids";
 import { EXCLUSIVE_WHERE } from "@/lib/exclusive";
 import { listableWhere } from "@/lib/product-status";
 
@@ -39,6 +40,7 @@ export const productCardSelect = {
   shape: true,
   isNewArrival: true,
   isBoExclusive: true,
+  isKids: true,
   isPreviewOnly: true,
   createdAt: true,
   soldOutAt: true,
@@ -103,9 +105,25 @@ function buildWhere(f: ShopFilters, forVariants = false): Prisma.ProductWhereInp
   if (f.exclusive) and.push(EXCLUSIVE_WHERE);
   // "Save" means the selling price actually undercuts the printed MRP.
   if (f.sale) and.push({ price: { lt: db.product.fields.mrp } });
-  if (and.length) where.AND = and;
   if (f.brand?.length) where.brand = { slug: { in: f.brand } };
-  if (f.gender?.length) where.gender = { in: f.gender };
+  // "Kids" arrives in the same list as Men and Women because that is how the
+  // shop floor filter presents it, but it is a different column. Split out
+  // and OR-ed, so picking Women and Kids together means "either", the way
+  // picking Men and Women already did.
+  if (f.gender?.length) {
+    const wantsKids = f.gender.some((g) => g.toLowerCase() === KIDS_FACET.toLowerCase());
+    const plainGenders = f.gender.filter((g) => g.toLowerCase() !== KIDS_FACET.toLowerCase());
+    if (wantsKids && plainGenders.length) {
+      and.push({
+        OR: [{ isKids: true }, { gender: { in: [...plainGenders, KIDS_FACET] } }],
+      });
+    } else if (wantsKids) {
+      and.push({ OR: [{ isKids: true }, { gender: KIDS_FACET }] });
+    } else {
+      where.gender = { in: plainGenders };
+    }
+  }
+  if (and.length) where.AND = and;
   if (f.shape?.length) where.shape = { in: f.shape };
   if (f.material?.length) where.material = { in: f.material };
   // Colour lives on the colourway, not the product, so a colour filter asks
@@ -245,7 +263,7 @@ export async function findProducts(f: ShopFilters) {
  * a shape coined in Uploads becomes a filter the moment a product uses it.
  */
 export async function shopFacets() {
-  const [categories, brands, shapeRows, materialRows, sizeRows, genderRows, colourRows] =
+  const [categories, brands, shapeRows, materialRows, sizeRows, genderRows, colourRows, kidsCount] =
     await Promise.all([
     db.category.findMany({
       where: { isActive: true },
@@ -292,6 +310,7 @@ export async function shopFacets() {
       orderBy: { colorName: "asc" },
       select: { colorName: true },
     }),
+    db.product.count({ where: { status: "ACTIVE", ...listableWhere(), isKids: true } }),
   ]);
 
   // Commonest first, then alphabetical, so the list a shopper scans opens
@@ -309,7 +328,13 @@ export async function shopFacets() {
   return {
     categories,
     brands,
-    genders: used(genderRows, (r) => r.gender),
+    // Kids is appended rather than grouped, because it comes from a boolean
+    // and not from the gender column. Only shown once something carries it:
+    // an option that returns nothing is worse than no option.
+    genders: [
+      ...used(genderRows, (r) => r.gender),
+      ...(kidsCount > 0 ? [KIDS_FACET] : []),
+    ],
     shapes: used(shapeRows, (r) => r.shape),
     materials: used(materialRows, (r) => r.material),
     sizes: used(sizeRows, (r) => r.size),

@@ -62,6 +62,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
         mrp: source.mrp,
         price: source.price,
         gender: source.gender,
+        isKids: source.isKids,
         shape: source.shape,
         material: source.material,
         size: source.size,
