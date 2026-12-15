@@ -366,8 +366,14 @@ input[type="number"] {
 }
 /* Pause only when the pointer is actually over a tile, not merely somewhere
    in the band. Hovering the heading or the gap between cards used to stop the
-   whole strip, which read as the animation stuttering. */
-.marquee-host:has(.marquee-item:hover) .animate-marquee {
+   whole strip, which read as the animation stuttering.
+
+   Scoped to .marquee-scope rather than .marquee-host, which is a separate
+   thing despite the names: marquee-host also picks up the forest-green
+   festive background a few hundred lines down. A band that wants to move
+   does not necessarily want to turn green in December, so moving is what
+   this class means and nothing else. */
+.marquee-scope:has(.marquee-item:hover) .animate-marquee {
   animation-play-state: paused;
 }
 

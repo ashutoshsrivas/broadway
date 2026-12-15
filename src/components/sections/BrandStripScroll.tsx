@@ -38,7 +38,7 @@ export function BrandStripScroll({ brands }: { brands: StripBrand[] }) {
   const run = Array.from({ length: repeats }, () => brands).flat();
 
   return (
-    <section className="marquee-host overflow-hidden border-b border-line bg-paper py-14 lg:py-16">
+    <section className="marquee-host marquee-scope overflow-hidden border-b border-line bg-paper py-14 lg:py-16">
       <h2 className="marquee-heading label-lg mb-9 text-center text-ink-soft"><T k="sections.brandstripscroll.discover-our-luxury-brands">Discover Our Luxury Brands</T></h2>
 
       <div

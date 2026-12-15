@@ -73,6 +73,20 @@ export function UploadForm({
     setUploading(false);
   };
 
+  /** Same again for an image dragged from another tab: a link, not a file. */
+  const handleUploadUrl = async (url: string) => {
+    setUploading(true);
+    const res = await fetch("/api/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) toast.error(data.error ?? "Could not fetch that image.");
+    else setV((prev) => ({ ...prev, images: [...prev.images, data.url] }));
+    setUploading(false);
+  };
+
   const submit = async (status: "ACTIVE" | "DRAFT") => {
     setSubmitting(true);
     setError(null);
@@ -378,7 +392,7 @@ export function UploadForm({
           </ul>
         )}
 
-        <ImageDrop onFiles={handleUpload} busy={uploading} />
+        <ImageDrop onFiles={handleUpload} onUrl={handleUploadUrl} busy={uploading} />
 
         <label className="mt-5 block">
           <span className="label text-ink-muted">Description</span>

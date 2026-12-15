@@ -214,7 +214,7 @@ export const COPY_GROUPS: CopyGroup[] = [
         label: "Shop by Brand — line underneath",
         type: "text",
         default:
-          "Listed A to Z. Every house has a page of its own; one with nothing on the shelf right now has a WhatsApp enquiry on it, and we can usually order it in.",
+          "Listed A to Z. Every house has a page of its own, and a WhatsApp enquiry on it — tell us the shape, the colour or a model number and we will come straight back to you.",
       },
       { key: "copy.contact.eyebrow", label: "Contact — small line", type: "line", default: "Contact Us" },
       { key: "copy.contact.titleTop", label: "Contact — title, plain part", type: "line", default: "Talk to an" },

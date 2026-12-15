@@ -273,20 +273,24 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
           </div>
         </section>
       ) : (
-        /* ── Nothing on the shelf, so the ask is the page ──
-           Said plainly rather than apologised for: a shop that can order a
-           house in is more use to someone than a shop that pretends to have
-           it. This one stays in the house's colours — it is still their
-           page, and there is nothing here that needs the shop's palette. */
+        /* ── Nothing listed yet, so the ask is the page ──
+           This used to open "Not on the shelf today" and go on to explain
+           that the house was ordered in rather than stocked. True, and the
+           shop would rather not lead with it: what a customer wants from
+           this page is a way to ask, not an account of how the stockroom
+           works. So it asks what they are after. Nothing here claims the
+           frame is in the back either -- the invitation is the whole page.
+
+           It stays in the house's colours. It is still their page. */
         <section className="mx-auto max-w-2xl px-5 py-16 text-center lg:py-24">
           <span className="mx-auto block h-0.5 w-12 bg-[var(--brand)]" aria-hidden="true" />
           <h2 className="display mt-6 text-[clamp(1.6rem,3.5vw,2.4rem)] leading-[1.15]">
-            <T k="page.brands.slug.not-on-the-shelf">Not on the shelf</T> <em><T k="page.brands.slug.today">today.</T></em>
+            <T k="page.brands.slug.something-particular-in">Something particular in</T> <em><T k="page.brands.slug.mind">mind?</T></em>
           </h2>
           <p className="mx-auto mt-5 max-w-md text-[0.95rem] leading-relaxed text-[var(--brand-ink-soft)]">
-            <T k="page.brands.slug.we-carry">We carry</T> {brand.name} <T k="page.brands.slug.to-order-rather-than-in-stock">to order rather than in stock. Tell us what you are after —
-            a shape, a colour, a model number — and we will tell you what we can get and how
-            long it will take.</T>
+            <T k="page.brands.slug.the">The</T> {brand.name} <T k="page.brands.slug.range-runs-wider-than-any-one-page">range runs wider than any one page.
+            Tell us the shape, the colour, or a model number if you have one, and we will come
+            straight back to you.</T>
           </p>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
@@ -316,17 +320,14 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
           <div className="mx-auto max-w-[1500px] px-5 py-16 lg:px-10 lg:py-20">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="label text-brass">{inStock ? "Keep Looking" : "In the Meantime"}</p>
+                {/* One heading for both cases now. It used to say "In the
+                    Meantime / On the shelf now" when the house had nothing
+                    listed, which only means something as a contrast with the
+                    house above it -- it told the reader, in the politest
+                    possible way, that what they came for was not here. */}
+                <p className="label text-brass">Keep Looking</p>
                 <h2 className="display mt-3 text-[clamp(1.6rem,3.5vw,2.5rem)]">
-                  {inStock ? (
-                    <>
-                      <T k="page.brands.slug.more-from-the">More from the</T> <em><T k="page.brands.slug.shop">shop</T></em>
-                    </>
-                  ) : (
-                    <>
-                      <T k="page.brands.slug.on-the-shelf">On the shelf</T> <em><T k="page.brands.slug.now">now</T></em>
-                    </>
-                  )}
+                  <T k="page.brands.slug.more-from-the">More from the</T> <em><T k="page.brands.slug.shop">shop</T></em>
                 </h2>
               </div>
               <Link href="/shop" className="label link-rule pb-1 text-ink-soft">

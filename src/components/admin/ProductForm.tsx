@@ -142,6 +142,30 @@ export function ProductForm({
     setUploading(false);
   };
 
+  /**
+   * An image dragged in from another browser tab, which hands over a link
+   * rather than a file. The server fetches it -- the browser cannot, because
+   * the other site's images are not ours to read with a script.
+   */
+  const handleUploadUrl = async (url: string) => {
+    setUploading(true);
+    const res = await fetch("/api/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      toast.error(data.error ?? "Could not fetch that image.");
+    } else {
+      setValues((prev) => ({
+        ...prev,
+        images: [...prev.images, { url: data.url, variantKey: null }],
+      }));
+    }
+    setUploading(false);
+  };
+
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitting(true);
@@ -473,7 +497,7 @@ export function ProductForm({
           </ul>
         )}
 
-        <ImageDrop onFiles={handleUpload} busy={uploading} />
+        <ImageDrop onFiles={handleUpload} onUrl={handleUploadUrl} busy={uploading} />
       </Section>
 
       {/* ── Variants ── */}

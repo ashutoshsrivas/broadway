@@ -129,7 +129,7 @@ export default async function ShopByBrandPage() {
         )}
 
         <p className="mt-10 text-center text-xs text-ink-muted">
-          <T k="page.shopbybrand.don-t-see-a-house-you">Don&rsquo;t see a house you&rsquo;re after? Message us — we can usually order it in.</T>
+          <T k="page.shopbybrand.don-t-see-a-house-you">Don&rsquo;t see a house you&rsquo;re after? Message us and we&rsquo;ll come straight back to you.</T>
         </p>
 
         {withoutLogo > 0 && (

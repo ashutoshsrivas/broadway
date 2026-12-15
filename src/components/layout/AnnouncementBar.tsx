@@ -42,7 +42,7 @@ export function AnnouncementBar({
   );
 
   return (
-    <div className="marquee-host overflow-hidden bg-ink" aria-label="Store notices">
+    <div className="marquee-host marquee-scope overflow-hidden bg-ink" aria-label="Store notices">
       <div
         className="flex w-max animate-marquee"
         style={{ ["--marquee-duration" as string]: "46s" }}
