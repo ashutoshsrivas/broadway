@@ -49,6 +49,7 @@ export default async function AdminBrandsPage() {
           accentHex: b.accentHex,
           surfaceHex: b.surfaceHex,
           showInLogoRow: b.showInLogoRow,
+          showInDesignerEdit: b.showInDesignerEdit,
           showInMenuTop: b.showInMenuTop,
           showInMenuLuxury: b.showInMenuLuxury,
           posterHasLogo: b.posterHasLogo,

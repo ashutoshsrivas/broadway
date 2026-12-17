@@ -99,11 +99,18 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
     select: productCardSelect,
   });
 
-  // The cover, in the order the shop asked for: the house's own poster if
-  // there is one, otherwise its logo centred on its own colour. A poster that
-  // already carries the logo is left alone — printing ours over the top of
-  // theirs is the one thing a brand will notice.
-  const poster = brand.bannerUrl ?? brand.tileUrl;
+  // The cover is the house's own poster, or nothing. It used to fall back to
+  // the strip photograph, which meant a house with no poster of its own got a
+  // lifestyle shot stretched to 16:9 and dimmed under a wash — the shop asked
+  // for the plainer answer instead: no poster, logo centred on the house's own
+  // colour. A poster that already carries the logo is left alone — printing
+  // ours over the top of theirs is the one thing a brand will notice.
+  const poster = brand.bannerUrl;
+
+  // The photograph beside the story. The strip photo stands in when no story
+  // photo has been uploaded, so one upload dresses both the homepage strip and
+  // this section rather than the shop having to supply the same picture twice.
+  const houseImage = brand.storyImageUrl ?? brand.tileUrl;
   const theme = brandTheme(brand);
   const coverFill = brand.accentHex?.trim() || brand.surfaceHex?.trim() || null;
   const showLogoOverPoster = Boolean(brand.logoUrl) && !brand.posterHasLogo;
@@ -212,10 +219,10 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
       <section className="border-b border-[var(--brand-rule)] grain">
         <div className="mx-auto grid max-w-[1500px] gap-10 px-5 py-16 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-10 lg:py-24">
           <div className="deco-frame relative aspect-[4/5] overflow-hidden bg-[var(--brand-rule)] lg:order-last">
-            {brand.storyImageUrl ? (
+            {houseImage ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={brand.storyImageUrl}
+                src={houseImage}
                 alt=""
                 loading="lazy"
                 className="h-full w-full object-cover"

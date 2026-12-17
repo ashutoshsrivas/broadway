@@ -256,6 +256,48 @@ export function HomepageControls({ settings }: { settings: Settings }) {
         </p>
       </div>
 
+      {/* ── The designer edit ────────────────────────────────────────────── */}
+      <div className="flex flex-wrap items-end gap-4 border border-line bg-paper-raised p-5">
+        <span className="label w-full text-ink-muted">Designer edit</span>
+
+        <label className="block flex-1">
+          <span className="label text-ink-muted">Small line above</span>
+          <input
+            defaultValue={settings[SETTING_KEYS.designerEditEyebrow] ?? ""}
+            placeholder="Designer Houses"
+            onBlur={(e) => {
+              const value = e.target.value.trim();
+              if (value !== (settings[SETTING_KEYS.designerEditEyebrow] ?? "")) {
+                void save(SETTING_KEYS.designerEditEyebrow, value);
+              }
+            }}
+            className="field-box mt-1.5 !text-xs"
+          />
+        </label>
+
+        <label className="block flex-1">
+          <span className="label text-ink-muted">Heading</span>
+          <input
+            defaultValue={settings[SETTING_KEYS.designerEditHeading] ?? ""}
+            placeholder="The Designer Edit"
+            onBlur={(e) => {
+              const value = e.target.value.trim();
+              if (value !== (settings[SETTING_KEYS.designerEditHeading] ?? "")) {
+                void save(SETTING_KEYS.designerEditHeading, value);
+              }
+            }}
+            className="field-box mt-1.5 !text-xs"
+          />
+        </label>
+
+        <p className="w-full text-xs leading-relaxed text-ink-muted">
+          A card per house &mdash; its logo on its own colour with three of its frames beneath
+          &mdash; on the homepage, under For Him / For Her. Which houses appear is the
+          &ldquo;Designer edit&rdquo; tick against each brand under Categories &amp; Brands. The
+          whole band disappears when none are ticked.
+        </p>
+      </div>
+
       {/* ── Category boxes ──────────────────────────────────────────────── */}
       <div className="border border-line bg-paper-raised p-5">
         <span className="label text-ink-muted">Category boxes</span>

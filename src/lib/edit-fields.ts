@@ -90,6 +90,18 @@ export const EXTRA_EDIT_FIELDS: CopyField[] = [
     type: "line",
     default: "The Houses We Carry",
   },
+  {
+    key: SETTING_KEYS.designerEditEyebrow,
+    label: "Designer edit — small line above the heading",
+    type: "line",
+    default: "Designer Houses",
+  },
+  {
+    key: SETTING_KEYS.designerEditHeading,
+    label: "Designer edit — heading",
+    type: "line",
+    default: "The Designer Edit",
+  },
 ];
 
 export const EXTRA_EDIT_KEYS = EXTRA_EDIT_FIELDS.map((f) => f.key);

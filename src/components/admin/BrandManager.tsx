@@ -55,6 +55,7 @@ export type BrandRow = {
   accentHex: string | null;
   surfaceHex: string | null;
   showInLogoRow: boolean;
+  showInDesignerEdit: boolean;
   showInMenuTop: boolean;
   showInMenuLuxury: boolean;
   posterHasLogo: boolean;
@@ -114,6 +115,7 @@ export function BrandManager({ initial }: { initial: BrandRow[] }) {
         accentHex: null,
         surfaceHex: null,
         showInLogoRow: false,
+        showInDesignerEdit: false,
         showInMenuTop: false,
         showInMenuLuxury: false,
         posterHasLogo: false,
@@ -181,13 +183,13 @@ export function BrandManager({ initial }: { initial: BrandRow[] }) {
               <BrandImage
                 label="Strip photo"
                 url={brand.tileUrl}
-                hint="Lifestyle shot"
+                hint="Also the story photo"
                 onChange={(tileUrl) => void patch(brand.id, { tileUrl })}
               />
               <BrandImage
                 label="Page banner"
                 url={brand.bannerUrl}
-                hint="Wide"
+                hint="Blank shows the logo"
                 onChange={(bannerUrl) => void patch(brand.id, { bannerUrl })}
               />
             </div>
@@ -371,9 +373,9 @@ export function BrandManager({ initial }: { initial: BrandRow[] }) {
               />
               <Toggle
                 label="Brand strip"
-                hint={!brand.tileUrl ? "Needs a strip photo" : undefined}
+                hint={!brand.tileUrl && !brand.storyImageUrl ? "Needs a photo" : undefined}
                 checked={brand.showInBrandStrip}
-                disabled={!brand.tileUrl}
+                disabled={!brand.tileUrl && !brand.storyImageUrl}
                 onChange={(v) => void patch(brand.id, { showInBrandStrip: v })}
               />
               <Toggle
@@ -398,6 +400,12 @@ export function BrandManager({ initial }: { initial: BrandRow[] }) {
                 checked={brand.showInLogoRow}
                 disabled={!brand.logoUrl}
                 onChange={(v) => void patch(brand.id, { showInLogoRow: v })}
+              />
+              <Toggle
+                label="Designer edit"
+                hint="Homepage, under For Him / For Her"
+                checked={brand.showInDesignerEdit}
+                onChange={(v) => void patch(brand.id, { showInDesignerEdit: v })}
               />
               <Toggle
                 label="Menu · top brands"
@@ -425,31 +433,35 @@ export function BrandManager({ initial }: { initial: BrandRow[] }) {
               />
             </div>
 
-            {brand.isPremium && (
-              <div className="mt-4 space-y-3 border-t border-line pt-4">
-                <label className="block">
-                  <span className="label text-ink-muted">The house&rsquo;s story</span>
-                  <textarea
-                    defaultValue={brand.story ?? ""}
-                    onBlur={(e) => {
-                      const story = e.target.value.trim();
-                      if (story !== (brand.story ?? "")) {
-                        void patch(brand.id, { story: story || null });
-                      }
-                    }}
-                    rows={5}
-                    placeholder="The long read. Blank lines start a new paragraph. Until this is filled in the page shows a labelled placeholder."
-                    className="field-box mt-1 resize-y !text-xs"
-                  />
-                </label>
-                <BrandImage
-                  label="Story photo"
-                  url={brand.storyImageUrl}
-                  hint="Portrait works best"
-                  onChange={(storyImageUrl) => void patch(brand.id, { storyImageUrl })}
+            {/* The story and its photograph. These used to be hidden unless
+                "Premium house" was ticked, which left a trap: the brand page
+                shows the long read for every house and tells the shop to come
+                here and write it, and for most houses the box to write it in
+                was not on the screen. That toggle still decides how a house is
+                promoted; it no longer decides whether anyone can type. */}
+            <div className="mt-4 space-y-3 border-t border-line pt-4">
+              <label className="block">
+                <span className="label text-ink-muted">The house&rsquo;s story</span>
+                <textarea
+                  defaultValue={brand.story ?? ""}
+                  onBlur={(e) => {
+                    const story = e.target.value.trim();
+                    if (story !== (brand.story ?? "")) {
+                      void patch(brand.id, { story: story || null });
+                    }
+                  }}
+                  rows={5}
+                  placeholder="The long read. Blank lines start a new paragraph. Until this is filled in the page shows a labelled placeholder."
+                  className="field-box mt-1 resize-y !text-xs"
                 />
-              </div>
-            )}
+              </label>
+              <BrandImage
+                label="Story photo"
+                url={brand.storyImageUrl}
+                hint={brand.tileUrl ? "Blank uses the strip photo" : "Portrait works best"}
+                onChange={(storyImageUrl) => void patch(brand.id, { storyImageUrl })}
+              />
+            </div>
           </li>
         ))}
       </ul>

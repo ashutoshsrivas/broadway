@@ -16,6 +16,7 @@ import { InstagramBand } from "@/components/sections/InstagramBand";
 import { BrandBlocks } from "@/components/sections/BrandBlock";
 import { CategoryBoxes } from "@/components/sections/CategoryBoxes";
 import { BrandLogoRow } from "@/components/sections/BrandLogoRow";
+import { DesignerEdit } from "@/components/sections/DesignerEdit";
 import { HomeServiceBand } from "@/components/sections/HomeServiceBand";
 import { SETTING_KEYS, getSettings, settingInt, settingOn } from "@/lib/settings";
 import { pageCopy } from "@/lib/page-copy";
@@ -48,6 +49,7 @@ export default async function HomePage() {
     brandBlocks,
     trustBoxes,
     logoRowBrands,
+    editHouses,
     homeCategories,
   ] = await Promise.all([
     db.banner.findMany({
@@ -68,11 +70,20 @@ export default async function HomePage() {
     }),
     // The strip needs an image as well as the flag — an entry without one is
     // just a gap in the run.
+    //
+    // Either photograph will do. The strip photo and the one beside the story
+    // on the brand page are the same picture by design, so whichever of the
+    // two the shop uploaded is the one both places use.
     db.brand.findMany({
-      where: { showInBrandStrip: true, tileUrl: { not: null } },
+      where: {
+        showInBrandStrip: true,
+        OR: [{ tileUrl: { not: null } }, { storyImageUrl: { not: null } }],
+      },
       orderBy: { sortOrder: "asc" },
       take: 20,
-      select: { id: true, name: true, slug: true, tileUrl: true, logoUrl: true },
+      select: {
+        id: true, name: true, slug: true, tileUrl: true, storyImageUrl: true, logoUrl: true,
+      },
     }),
     db.discoverPanel.findMany({
       where: { isActive: true },
@@ -124,6 +135,34 @@ export default async function HomePage() {
         slug: true,
         logoUrl: true,
         _count: { select: { products: { where: { status: "ACTIVE" } } } },
+      },
+    }),
+    // The designer edit, under For Him / For Her. Each house brings a few of
+    // its own frames; a house with none still gets its card, so the band
+    // stays the list of houses the shop chose rather than a list of what
+    // happens to be in stock this week.
+    db.brand.findMany({
+      where: { showInDesignerEdit: true },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      take: 12,
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        logoUrl: true,
+        accentHex: true,
+        surfaceHex: true,
+        products: {
+          where: { status: "ACTIVE" },
+          orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+          take: 3,
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true } },
+          },
+        },
       },
     }),
     db.category.findMany({
@@ -223,6 +262,13 @@ export default async function HomePage() {
 
       <DiscoverSplit panels={discoverPanels} />
 
+      {/* The houses the shop is pushing, each with a few of its frames. */}
+      <DesignerEdit
+        houses={editHouses}
+        eyebrow={settings[SETTING_KEYS.designerEditEyebrow]}
+        heading={settings[SETTING_KEYS.designerEditHeading]}
+      />
+
       {mustHave && mustHave.variants.length > 0 && (
         <MustHaveSpotlight
           product={mustHave}
@@ -246,7 +292,7 @@ export default async function HomePage() {
       )}
 
       <BrandStripScroll
-        brands={brands.map((b) => ({ ...b, tileUrl: b.tileUrl! }))}
+        brands={brands.map((b) => ({ ...b, tileUrl: (b.tileUrl ?? b.storyImageUrl)! }))}
       />
 
       <ServiceRail boxes={trustBoxes} />

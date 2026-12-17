@@ -141,52 +141,60 @@ model Category {
 }
 
 model Brand {
-  id                String  @id @default(cuid())
-  name              String
-  slug              String  @unique
+  id                 String  @id @default(cuid())
+  name               String
+  slug               String  @unique
   /// The brand's own logo, transparent PNG or WebP — what the "Our Brands"
   /// wall shows. Distinct from tileUrl, which is a photograph.
-  logoUrl           String?
+  logoUrl            String?
   /// Lifestyle photograph for the scrolling strip. A logo on white looks
   /// wrong there and a photo looks wrong on the logo wall, so these are two
   /// fields rather than one reused badly.
-  tileUrl           String?
+  tileUrl            String?
   /// The brand's poster — the cover of its own page.
-  bannerUrl         String?
+  bannerUrl          String?
   /// The poster already has the house's logo printed on it, so the page must
   /// not lay ours over the top of it. Posters supplied by a brand usually do;
   /// a plain lifestyle photograph usually does not.
-  posterHasLogo     Boolean @default(false)
+  posterHasLogo      Boolean @default(false)
   /// A house whose frames run ₹70,000 and up. Gets a longer, quieter detail
   /// area on its page for the story and the making, rather than a paragraph
   /// and a grid.
-  isPremium         Boolean @default(false)
+  isPremium          Boolean @default(false)
   /// The long-form story for a premium house. Blank lines start a paragraph.
-  story             String? @db.Text
+  story              String? @db.Text
   /// A single photograph beside that story.
-  storyImageUrl     String?
+  storyImageUrl      String?
   /// A paragraph or two about the house, shown under that banner.
-  description       String? @db.Text
+  description        String? @db.Text
   /// Shown in the homepage brand strip.
-  isFeatured        Boolean @default(false)
+  isFeatured         Boolean @default(false)
   /// Gets a tab in the "New Arrivals" deck under the hero. Separate from
   /// isFeatured because the roll-call and the deck are different shelves —
   /// a house can be worth naming without having new stock worth showing.
-  showInNewArrivals Boolean @default(false)
+  showInNewArrivals  Boolean @default(false)
   /// Appears in the scrolling brand strip. Needs tileUrl to be worth showing,
   /// so the storefront filters on both.
-  showInBrandStrip  Boolean @default(false)
+  showInBrandStrip   Boolean @default(false)
   /// Stocked in store only. The frames are listed and browsable but carry no
   /// price and cannot be added to a bag — buying goes through WhatsApp.
-  isStoreExclusive  Boolean @default(false)
+  isStoreExclusive   Boolean @default(false)
   /// One of the six houses in the logo row under "Eyewear You Must Have".
   /// Needs logoUrl to be worth showing, so the storefront filters on both.
-  showInLogoRow     Boolean @default(false)
+  showInLogoRow      Boolean @default(false)
+  /// In the designer edit on the homepage — the band under For Him / For Her
+  /// that shows a house's mark with a few of its frames beneath it.
+  ///
+  /// A flag rather than a list of names in the code, because which houses the
+  /// shop wants to push is exactly the sort of thing that changes without a
+  /// developer being asked. A house with nothing on the shelf still shows:
+  /// the card says so and points at the house's own page.
+  showInDesignerEdit Boolean @default(false)
   /// Listed under "Top brands" in the Sunglasses and Optical Frames menus.
   /// The shop picks six to eight.
-  showInMenuTop     Boolean @default(false)
+  showInMenuTop      Boolean @default(false)
   /// Listed under "Exclusive luxury" in those same menus — three or four.
-  showInMenuLuxury  Boolean @default(false)
+  showInMenuLuxury   Boolean @default(false)
   /// Whether the house appears in the A–Z on Shop by Brand.
   ///
   /// Off is not deletion: the house keeps its products, its page and every
@@ -194,11 +202,11 @@ model Brand {
   /// the shop wants for a name it has stopped carrying but does not want to
   /// lose, and it is the safe answer to "take this one off the list" — a
   /// delete would take the frames with it.
-  isListed          Boolean @default(true)
+  isListed           Boolean @default(true)
   /// Backdrop colour for the brand — used behind the logo on the brand page
   /// when there is no poster, and behind a homepage brand block. Hex, with
   /// the hash ("#8B1D24"). Null falls back to the house cream.
-  accentHex         String?
+  accentHex          String?
   /// The house's own page colour: the canvas its website sits on. Most houses
   /// are near-black or near-white, and getting that one decision right is
   /// most of what makes a brand page read as that brand rather than as ours.
@@ -207,8 +215,8 @@ model Brand {
   /// There is deliberately no field for the text colour. It is worked out
   /// from this one, so the shop cannot save a pair nobody can read — see
   /// lib/brand-theme.ts.
-  surfaceHex        String?
-  sortOrder         Int     @default(0)
+  surfaceHex         String?
+  sortOrder          Int     @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

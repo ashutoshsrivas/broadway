@@ -52,6 +52,24 @@ function contrast(a: Rgb, b: Rgb): number {
 const PAPER = "#F7F3EC";
 const INK = "#2A1F17";
 
+/**
+ * Whether a patch of a house's own colour should carry light type and a mark
+ * knocked out to white, rather than dark type and the mark as drawn.
+ *
+ * Measured rather than guessed at a brightness threshold, because the colours
+ * that matter here are the middling ones. Chloé's tan and Maybach's champagne
+ * are neither light nor dark, and a threshold has to put them on one side or
+ * the other; comparing both candidates says plainly that dark type on tan is
+ * three times more readable than white, which is the answer anyone looking at
+ * it would give. Tom Ford's black still comes back white, as it must.
+ */
+export function prefersLightInk(hex?: string | null): boolean {
+  const rgb = parseHex(hex);
+  // No colour means the patch is painted in our own ink, which is dark.
+  if (!rgb) return true;
+  return contrast(rgb, parseHex(PAPER)!) >= contrast(rgb, parseHex(INK)!);
+}
+
 export type BrandTheme = {
   /** Hang this on the page root; everything below reads the custom properties. */
   style: CSSProperties;

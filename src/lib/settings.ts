@@ -49,6 +49,11 @@ export const SETTING_KEYS = {
       which houses appear is set per brand, under Brands. */
   logoRowEnabled: "logoRow.enabled",
   logoRowHeading: "homepage.logoRow.heading",
+  /** The designer edit under For Him / For Her — which houses appear is set
+      per brand, under Brands, so the band switches itself off when none are
+      ticked and needs no enable flag of its own. */
+  designerEditEyebrow: "homepage.designerEdit.eyebrow",
+  designerEditHeading: "homepage.designerEdit.heading",
   /** "hidden" — no category boxes at all. "hover" — revealed on hover. */
   categoryBoxesMode: "homepage.categoryBoxes.mode",
   /** How many products a homepage grid shows on a phone before "See more". */
