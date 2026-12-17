@@ -96,9 +96,21 @@ export function DesignerEdit({
             rather than stored, so a pale tan does not end up carrying a white
             logo. A house with no colour set falls back to the shop's ink,
             which reads as "chosen" just as clearly. */}
-        {/* A phone scrolls the row sideways; a desktop wraps it onto a second
-            line instead. The shop can tick a twelfth house without the
-            twelfth tab disappearing off the edge of the screen. */}
+        {/* A phone scrolls the row sideways; a desktop divides the row between
+            however many houses are ticked, and wraps only when they will not
+            fit at a sensible width.
+
+            Fixed-width tabs were the first attempt and nine of them missed a
+            1440px row by 44 pixels, which left Tiffany sitting alone on a
+            second line looking like a mistake. Sizing them off the row rather
+            than off a number in this file means the band takes nine or twelve
+            without anyone having to come back and re-measure it.
+
+            min-w-0 is what keeps them equal. A flex item will not shrink
+            below its own content by default, so "Roberto Cavalli" claimed
+            more of the row than "Chloé" and the tabs came out ragged. The
+            query caps the band at twelve houses, which at this width is
+            still a comfortable tab. */}
         <div
           role="tablist"
           aria-label="Designer houses"
@@ -130,7 +142,7 @@ export function DesignerEdit({
                   });
                 }}
                 style={chosen ? { backgroundColor: fill, borderColor: fill } : undefined}
-                className={`group flex h-[4.25rem] shrink-0 items-center justify-center border px-5 transition-colors lg:h-20 lg:px-4 ${
+                className={`group flex h-[4.25rem] shrink-0 items-center justify-center border px-5 transition-colors lg:h-20 lg:min-w-0 lg:flex-1 lg:basis-24 lg:px-4 ${
                   chosen ? "" : "border-line bg-paper hover:border-ink-muted"
                 }`}
               >
@@ -139,7 +151,7 @@ export function DesignerEdit({
                     src={h.logoUrl}
                     name={h.name}
                     invert={chosen && onDark}
-                    className={`h-6 w-[7rem] transition-all lg:h-7 ${
+                    className={`h-6 w-[7rem] transition-all lg:h-7 lg:w-full ${
                       chosen ? "opacity-100" : "opacity-45 grayscale group-hover:opacity-80 group-hover:grayscale-0"
                     }`}
                   />
@@ -148,7 +160,7 @@ export function DesignerEdit({
                   // uploaded does not come out as a narrower tab than the
                   // ones either side of it.
                   <span
-                    className={`label w-[7rem] truncate text-center transition-colors ${
+                    className={`label w-[7rem] truncate text-center transition-colors lg:w-full ${
                       chosen
                         ? onDark
                           ? "text-paper"
