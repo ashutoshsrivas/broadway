@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { isEnquiryOnly } from "@/lib/product-status";
 
 /** Where on the homepage a brand block can sit. */
 export const PLACEMENTS = {
@@ -21,7 +22,8 @@ export type BlockProduct = {
   mrp: number;
   price: number;
   imageUrl: string | null;
-  priceHidden: boolean;
+  /** Shown but not sold here: the price stands, the bag does not. */
+  enquiryOnly: boolean;
 };
 
 export type BrandBlockData = {
@@ -89,6 +91,7 @@ export async function getBrandBlocks(): Promise<Record<string, BrandBlockData[]>
           slug: true,
           mrp: true,
           price: true,
+          isPreviewOnly: true,
           brand: { select: { isStoreExclusive: true } },
           images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } },
         },
@@ -105,7 +108,10 @@ export async function getBrandBlocks(): Promise<Record<string, BrandBlockData[]>
         mrp: p.mrp,
         price: p.price,
         imageUrl: p.images[0]?.url ?? null,
-        priceHidden: Boolean(p.brand?.isStoreExclusive),
+        // Read off the frame as well as its house. The block tile used to
+        // ask only the house, so a single preview-only frame inside an
+        // ordinary house went out of here looking like any other.
+        enquiryOnly: isEnquiryOnly(p),
       },
     ])
   );

@@ -750,10 +750,12 @@ export function ProductForm({
               <span className="min-w-0">
                 <span className="block text-ink">Preview only</span>
                 <span className="mt-1 block text-xs leading-relaxed text-ink-muted">
-                  Shown but not sold. The frame keeps its photographs, specs and colourways;
-                  the price, the bag and the checkout go, and in their place is a WhatsApp
-                  enquiry carrying this frame&rsquo;s name, colour and link. The same can be
-                  set for a whole house under Categories &amp; Brands.
+                  Shown and priced, but not sold here. The frame keeps its photographs,
+                  specs, colourways and price; the bag and the checkout go, and in their
+                  place is a WhatsApp enquiry carrying this frame&rsquo;s name, colour and
+                  link. It wears a &ldquo;Preview Only&rdquo; tag in place of &ldquo;New&rdquo;
+                  and says it is subject to availability. The same can be set for a whole
+                  house under Categories &amp; Brands.
                 </span>
               </span>
             </label>

@@ -62,13 +62,20 @@ export function listableWhere(): Prisma.ProductWhereInput {
 }
 
 /**
- * Shown but not sold: no price, no bag, no checkout — the enquiry instead.
+ * Shown but not sold here: the price stands, the bag and the checkout go, and
+ * an enquiry takes their place.
+ *
+ * It used to hide the price as well, and the shop has asked for the opposite:
+ * a shopper who cannot see a number assumes the worst and leaves, where one
+ * who can see it knows whether the piece is worth the phone call. So the price
+ * is shown and only the buying is withheld — these are pieces the shop will
+ * not promise to have on the shelf, not pieces it will not quote for.
  *
  * Set either on the frame itself or on its house, and true if either says so.
- * Both exist because the shop needs both: a house it only sells in person,
- * and a single piece it will not put a number against on a public page.
+ * Both exist because the shop needs both: a house it only sells across the
+ * counter, and a single piece it holds back from the checkout.
  */
-export function isPriceHidden(product: {
+export function isEnquiryOnly(product: {
   isPreviewOnly?: boolean | null;
   brand?: { isStoreExclusive?: boolean | null } | null;
 }): boolean {

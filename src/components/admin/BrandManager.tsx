@@ -385,7 +385,7 @@ export function BrandManager({ initial }: { initial: BrandRow[] }) {
               />
               <Toggle
                 label="Preview only (whole house)"
-                hint="No price, no bag — WhatsApp enquiry instead"
+                hint="Priced but not sold — WhatsApp enquiry instead"
                 checked={brand.isStoreExclusive}
                 onChange={(v) => void patch(brand.id, { isStoreExclusive: v })}
               />

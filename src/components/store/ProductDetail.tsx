@@ -7,7 +7,7 @@ import { Minus, Plus, ShoppingBag, Check, MessageCircle } from "lucide-react";
 import { useCartStore } from "@/lib/store";
 import { formatPrice, discountPct, titleCase } from "@/lib/utils";
 import { productEnquiryLink } from "@/lib/whatsapp";
-import { isPriceHidden } from "@/lib/product-status";
+import { isEnquiryOnly } from "@/lib/product-status";
 import { imagesForVariant } from "@/lib/variant-images";
 import { Collapsible } from "@/components/store/Collapsible";
 import type { ProductBlock } from "@/lib/product-copy";
@@ -85,9 +85,10 @@ export function ProductDetail({
   /** This page's own address, so an enquiry can carry it. */
   pageUrl?: string | null;
 }) {
-  // Shown but not sold — set on this frame or on its whole house. Browsable
-  // in full, with no price and no bag; buying goes through WhatsApp.
-  const priceHidden = isPriceHidden(product);
+  // Shown but not sold here — set on this frame or on its whole house. The
+  // page is the full page, price included; what goes is the bag and the
+  // checkout, and an enquiry stands in their place.
+  const enquiryOnly = isEnquiryOnly(product);
   // Open on the colourway the shopper arrived for — a tile in the shop grid
   // links here with ?variant= when colourways are listed separately — and
   // otherwise on the first one that can actually be bought, so the default
@@ -153,7 +154,9 @@ export function ProductDetail({
   const setCartOpen = useCartStore((s) => s.setIsOpen);
 
   const price = variant?.priceOverride ?? product.price;
-  const save = priceHidden ? 0 : discountPct(product.mrp, price);
+  // A saving is an offer, and this page is not making one on a frame the
+  // checkout will not take. The price itself still shows.
+  const save = enquiryOnly ? 0 : discountPct(product.mrp, price);
   const inStock = (variant?.stock ?? 0) > 0;
 
   // The houses write their copy in capitals for their own lookbooks and it
@@ -258,36 +261,46 @@ export function ProductDetail({
               <T k="store.productdetail.limited-edition">◆ Limited Edition</T>
             </span>
           )}
+          {/* In ink rather than brass: the two chips beside it are flattery,
+              and this one is a fact the shopper needs before they read the
+              price under it. */}
+          {enquiryOnly && (
+            <span className="label border border-ink px-2.5 py-1 text-[0.6rem] text-ink">
+              <T k="store.productdetail.preview-only">Preview Only</T>
+            </span>
+          )}
         </div>
         <h1 className="display mt-3 text-[clamp(1.9rem,4.5vw,3rem)]">{product.name}</h1>
         <p className="label mt-3 text-ink-muted">{product.category.name}</p>
 
-        {priceHidden ? (
-          <>
-            <p className="display mt-6 text-2xl text-brass"><T k="store.productdetail.available-in-store">Available in store</T></p>
-            <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-soft">
-              {product.brand?.name} <T k="store.productdetail.is-stocked-at-our-counters-only">is stocked at our counters only. Message us and we&rsquo;ll
-              confirm the price, the colourways we have, and put one aside for you to try.</T>
-            </p>
-          </>
-        ) : (
-          <>
-            <div className="mt-6 flex items-baseline gap-3">
-              <span className={`font-display text-3xl ${save > 0 ? "text-clay" : ""}`}>
-                {formatPrice(price)}
-              </span>
-              {save > 0 && (
-                <span className="text-base text-ink-muted line-through">
-                  {formatPrice(product.mrp)}
-                </span>
-              )}
-            </div>
-            <p className="mt-1.5 text-xs text-ink-muted">
-              {product.category.gstPercent
-                ? `MRP inclusive of ${product.category.gstPercent}% GST`
-                : "Inclusive of all taxes"}
-            </p>
-          </>
+        {/* The price is the price, whether or not this page will sell it.
+            Hiding it was costing the shop the shoppers it most wanted to
+            hear from: the ones who would have called about a frame but will
+            not call to find out what it costs. */}
+        <div className="mt-6 flex items-baseline gap-3">
+          <span className={`font-display text-3xl ${save > 0 ? "text-clay" : ""}`}>
+            {formatPrice(price)}
+          </span>
+          {save > 0 && (
+            <span className="text-base text-ink-muted line-through">
+              {formatPrice(product.mrp)}
+            </span>
+          )}
+        </div>
+        <p className="mt-1.5 text-xs text-ink-muted">
+          {product.category.gstPercent
+            ? `MRP inclusive of ${product.category.gstPercent}% GST`
+            : "Inclusive of all taxes"}
+        </p>
+
+        {enquiryOnly && (
+          <p className="mt-4 max-w-sm border-l-2 border-brass/50 pl-4 text-sm leading-relaxed text-ink-soft">
+            <T k="store.productdetail.subject-to-availability-note">
+              This piece is subject to availability — kindly contact us to know
+              more, and we&rsquo;ll confirm what we have and put one aside for you
+              to try.
+            </T>
+          </p>
         )}
 
         <hr className="rule-deco my-8" />
@@ -371,7 +384,7 @@ export function ProductDetail({
         )}
 
         <div ref={buyRowRef}>
-        {priceHidden ? (
+        {enquiryOnly ? (
           <a
             href={enquiry}
             target="_blank"
@@ -431,14 +444,14 @@ export function ProductDetail({
           </p>
 
           {/* The glazing note keeps its brass rule, so it still reads as its
-              own point inside the box rather than as a second paragraph.
-              Hidden on a preview-only frame, which has no price to glaze
-              against and sells through the enquiry instead. */}
-          {!priceHidden && (
-            <p className="mt-4 border-l-2 border-brass/50 pl-4 text-sm leading-relaxed text-ink-soft">
-              {prescriptionNote?.trim() || PRESCRIPTION_NOTE}
-            </p>
-          )}
+              own point inside the box rather than as a second paragraph. It
+              used to be hidden on a preview-only frame, on the grounds that
+              there was no price to glaze against; there is one now, and what
+              a lens costs in it is exactly what someone enquiring wants to
+              know. */}
+          <p className="mt-4 border-l-2 border-brass/50 pl-4 text-sm leading-relaxed text-ink-soft">
+            {prescriptionNote?.trim() || PRESCRIPTION_NOTE}
+          </p>
 
           <div className="mt-4 flex flex-wrap gap-2.5">
             <a
@@ -521,24 +534,23 @@ export function ProductDetail({
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-display">{product.name}</p>
               <p className="mt-0.5 text-xs">
-                {priceHidden ? (
-                  <span className="text-brass"><T k="store.productdetail.price-in-store">Price in store</T></span>
-                ) : (
-                  <>
-                    <span className={save > 0 ? "text-clay" : "text-ink-soft"}>
-                      {formatPrice(price)}
-                    </span>
-                    {save > 0 && (
-                      <span className="ml-2 text-ink-muted line-through">
-                        {formatPrice(product.mrp)}
-                      </span>
-                    )}
-                  </>
+                <span className={save > 0 ? "text-clay" : "text-ink-soft"}>
+                  {formatPrice(price)}
+                </span>
+                {save > 0 && (
+                  <span className="ml-2 text-ink-muted line-through">
+                    {formatPrice(product.mrp)}
+                  </span>
+                )}
+                {enquiryOnly && (
+                  <span className="ml-2 text-brass">
+                    <T k="store.productdetail.subject-to-availability">Subject to availability</T>
+                  </span>
                 )}
               </p>
             </div>
 
-            {priceHidden ? (
+            {enquiryOnly ? (
               <a
                 href={enquiry}
                 target="_blank"

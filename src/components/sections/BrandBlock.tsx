@@ -158,7 +158,9 @@ function BlockFrame({
   product: BlockProduct;
   onColour: boolean;
 }) {
-  const save = product.priceHidden ? 0 : discountPct(product.mrp, product.price);
+  // No saving quoted against a frame the checkout will not take; the price
+  // itself shows, as it now does everywhere else.
+  const save = product.enquiryOnly ? 0 : discountPct(product.mrp, product.price);
 
   return (
     <Link href={`/product/${product.slug}`} className="group block">
@@ -188,21 +190,25 @@ function BlockFrame({
       </p>
 
       <p className="label mt-2 text-[0.7rem]">
-        {product.priceHidden ? (
-          <span className={onColour ? "text-paper/70" : "text-ink-muted"}><T k="sections.brandblock.price-in-store">Price in store</T></span>
-        ) : (
-          <>
-            <span className={save > 0 ? "text-clay" : onColour ? "text-paper/70" : "text-ink-soft"}>
-              {formatPrice(product.price)}
-            </span>
-            {save > 0 && (
-              <span className={`ml-2 line-through ${onColour ? "text-paper/45" : "text-ink-muted"}`}>
-                {formatPrice(product.mrp)}
-              </span>
-            )}
-          </>
+        <span className={save > 0 ? "text-clay" : onColour ? "text-paper/70" : "text-ink-soft"}>
+          {formatPrice(product.price)}
+        </span>
+        {save > 0 && (
+          <span className={`ml-2 line-through ${onColour ? "text-paper/45" : "text-ink-muted"}`}>
+            {formatPrice(product.mrp)}
+          </span>
         )}
       </p>
+
+      {product.enquiryOnly && (
+        <p
+          className={`label mt-1.5 text-[0.6rem] ${
+            onColour ? "text-brass-soft" : "text-brass"
+          }`}
+        >
+          <T k="sections.brandblock.subject-to-availability">Subject to availability</T>
+        </p>
+      )}
     </Link>
   );
 }

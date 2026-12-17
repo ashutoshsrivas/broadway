@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatPrice, discountPct } from "@/lib/utils";
 import { isExclusive } from "@/lib/exclusive";
-import { isNew, isSoldOut, isPriceHidden } from "@/lib/product-status";
+import { isNew, isSoldOut, isEnquiryOnly } from "@/lib/product-status";
 import { imagesForVariant } from "@/lib/variant-images";
 import type { ProductCardData } from "@/lib/catalog";
 import { T } from "@/components/edit/T";
@@ -29,16 +29,22 @@ export function ProductCard({
       than from the frame. */
   variant?: ProductCardData["variants"][number] | null;
 }) {
-  const priceHiddenEarly = isPriceHidden(product);
+  // Shown but not sold here — the price stands, the bag does not.
+  const enquiryOnly = isEnquiryOnly(product);
   const price = variant?.priceOverride ?? product.price;
-  const save = priceHiddenEarly ? 0 : discountPct(product.mrp, price);
+  // No saving is quoted against a piece that cannot be put in a bag. The
+  // price is a fact about the frame; a discount is an offer, and an offer on
+  // something the checkout will not take is a promise the tile cannot keep.
+  const save = enquiryOnly ? 0 : discountPct(product.mrp, price);
   const exclusive = isExclusive(product);
-  const fresh = isNew(product, newDays);
+  // "Preview only" takes the New badge's place rather than stacking with it.
+  // Both are the same kind of claim about a frame's standing, and the one
+  // that changes what a shopper can do outranks the one about its age.
+  const fresh = !enquiryOnly && isNew(product, newDays);
   // A colourway tile is sold out when *that* colour is, which is a different
   // question from whether the frame has been withdrawn. Fall back to the
   // frame's own state when the tile is the frame.
   const soldOut = variant ? variant.stock <= 0 : isSoldOut(product);
-  const priceHidden = priceHiddenEarly;
   // A colourway tile shows that colourway's own photographs. Before photos
   // could be tagged, a Gunmetal tile showed whatever the frame's first photo
   // happened to be — usually the gold one.
@@ -91,6 +97,13 @@ export function ProductCard({
             )}
             {save > 0 && (
               <span className="label bg-clay px-2.5 py-1.5 text-paper"><T k="store.productcard.save">Save</T> {save}%</span>
+            )}
+            {enquiryOnly && (
+              // Outlined rather than filled: the other badges are the shop
+              // shouting, and this one is the shop explaining.
+              <span className="label border border-ink bg-paper px-2.5 py-1.5 text-ink">
+                <T k="store.productcard.preview-only">Preview Only</T>
+              </span>
             )}
             {fresh && (
               <span className="label bg-ink px-2.5 py-1.5 text-paper"><T k="store.productcard.new">New</T></span>
@@ -150,19 +163,24 @@ export function ProductCard({
           </p>
         )}
 
-        {/* A store-exclusive house is listed without a price — the frames are
-            browsable but only sold across the counter. */}
-        {priceHidden ? (
-          <p className="label mt-2.5 text-brass"><T k="store.productcard.price-in-store-enquire">Price in store · Enquire</T></p>
-        ) : (
-          <div className="mt-2 flex items-baseline gap-2.5">
-            <span className={`text-sm font-medium ${save > 0 ? "text-clay" : ""}`}>
-              {formatPrice(price)}
-            </span>
-            {save > 0 && (
-              <span className="text-xs text-ink-muted line-through">{formatPrice(product.mrp)}</span>
-            )}
-          </div>
+        {/* The price shows on every tile, a preview-only frame included. What
+            changes for those is what comes after it: not a bag, but a line
+            saying the frame is not promised and who to ask. */}
+        <div className="mt-2 flex items-baseline gap-2.5">
+          <span className={`text-sm font-medium ${save > 0 ? "text-clay" : ""}`}>
+            {formatPrice(price)}
+          </span>
+          {save > 0 && (
+            <span className="text-xs text-ink-muted line-through">{formatPrice(product.mrp)}</span>
+          )}
+        </div>
+
+        {enquiryOnly && (
+          <p className="label mt-1.5 text-[0.6rem] leading-relaxed text-brass">
+            <T k="store.productcard.subject-to-availability-enquire">
+              Subject to availability · Enquire
+            </T>
+          </p>
         )}
 
         {/* Each dot opens the frame on that colourway rather than on the

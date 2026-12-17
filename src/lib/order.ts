@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { shippingFor, type ShippingMethod } from "@/lib/shipping";
 import { toRupees } from "@/lib/utils";
 import { syncSoldOut } from "@/lib/stock-status";
+import { isEnquiryOnly } from "@/lib/product-status";
 import { commitGiftCard } from "@/lib/gift-card";
 
 /**
@@ -79,7 +80,7 @@ export async function repriceCart(
     include: {
       product: {
         include: {
-          brand: { select: { name: true } },
+          brand: { select: { name: true, isStoreExclusive: true } },
           images: { orderBy: { sortOrder: "asc" }, take: 1 },
         },
       },
@@ -115,6 +116,12 @@ export async function repriceCart(
 
     let issue: string | null = null;
     if (product.status !== "ACTIVE") issue = "No longer available.";
+    // A preview-only frame is priced but not sold here, and the storefront
+    // offers no bag button for one. That was the whole of the protection
+    // until now: nothing stopped a stale bag, a shared link or a hand-made
+    // request from carrying one to checkout. The rule belongs where every
+    // price is derived, so the bag, the quote and the order all refuse it.
+    else if (isEnquiryOnly(product)) issue = "Available on enquiry only.";
     else if (variant.stock === 0) issue = "Sold out.";
     else if (variant.stock < requested.quantity) {
       issue = `Only ${variant.stock} left.`;
