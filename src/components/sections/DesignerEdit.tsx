@@ -1,10 +1,14 @@
+"use client";
+
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { useState } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { ProductCard } from "@/components/store/ProductCard";
 import { SectionHeading } from "@/components/sections/SectionHeading";
 import { EditSpot } from "@/components/edit/EditSpot";
 import { SETTING_KEYS } from "@/lib/settings";
 import { prefersLightInk } from "@/lib/brand-theme";
+import type { ProductCardData } from "@/lib/catalog";
 import { T } from "@/components/edit/T";
 
 export type EditHouse = {
@@ -14,29 +18,34 @@ export type EditHouse = {
   logoUrl: string | null;
   accentHex: string | null;
   surfaceHex: string | null;
-  products: {
-    id: string;
-    name: string;
-    slug: string;
-    images: { url: string; alt: string | null }[];
-  }[];
+  products: ProductCardData[];
 };
 
 export const DESIGNER_EDIT_EYEBROW = "Designer Houses";
 export const DESIGNER_EDIT_HEADING = "The Designer Edit";
 
-/** Three frames is what fits a card without the thumbnails turning to stamps. */
-const FRAMES_PER_HOUSE = 3;
+/** The shop's own ink, for a house that has not been given a colour yet. */
+const NO_COLOUR = "#2A1F17";
 
 /**
- * The designer edit — a house's mark on the house's own colour, with a few of
- * its frames directly beneath it.
+ * The designer edit — the houses the shop is pushing, tabbed, each tab opening
+ * on that house's frames.
  *
- * It sits under For Him / For Her and answers a question the rest of the
- * homepage does not: which designers does this shop actually carry? The brand
- * strip further down is photographs and the logo row is marks alone; neither
- * shows a single frame. Here the mark and the stock are in the same card, so
- * the name and the thing it is attached to arrive together.
+ * Deliberately the same furniture as "New on the rack": a row of houses by
+ * their own marks, and the chosen house's stock in the catalogue tile every
+ * other grid on the site uses. A shopper learns the control once.
+ *
+ * Three things are different on purpose, so the two bands are not mistaken for
+ * each other half a screen apart:
+ *
+ *   - the chosen house's tab is filled with that house's own colour, where the
+ *     arrivals deck keeps every tab on paper and marks the active one with a
+ *     brass rule. The colour is the whole idea of this band — it is the only
+ *     place on the homepage a designer gets its own ground;
+ *   - the frames sit in a plain grid, not a carousel. Nothing moves, there are
+ *     no arrows, and nothing is behind a swipe;
+ *   - it stands on raised paper with the tiles on plain, the reverse of the
+ *     deck above it.
  *
  * Which houses appear is a tick against each brand in the admin, never a list
  * in this file. The shop changes who it is pushing far more often than anyone
@@ -44,19 +53,27 @@ const FRAMES_PER_HOUSE = 3;
  */
 export function DesignerEdit({
   houses,
+  newDays,
   eyebrow,
   heading,
 }: {
   houses: EditHouse[];
+  /** How long a frame wears the New badge. From the admin panel. */
+  newDays?: number;
   eyebrow?: string | null;
   heading?: string | null;
 }) {
+  const [active, setActive] = useState(0);
+
   // Nothing ticked is not an error — it is the section switched off.
   if (houses.length === 0) return null;
 
+  const house = houses[Math.min(active, houses.length - 1)];
+  if (!house) return null;
+
   return (
     <section className="border-b border-line bg-paper-raised">
-      <div className="mx-auto max-w-[1500px] px-5 py-16 lg:px-10 lg:py-24">
+      <div className="mx-auto max-w-[1500px] px-5 py-20 lg:px-10 lg:py-24">
         <EditSpot
           label="This heading"
           keys={[SETTING_KEYS.designerEditEyebrow, SETTING_KEYS.designerEditHeading]}
@@ -69,112 +86,117 @@ export function DesignerEdit({
           />
         </EditSpot>
 
-        {/* Two up on a phone, like every other grid on the site — the shop has
-            said before that it would rather see a short grid than hide stock
-            behind a swipe gesture. */}
-        <ul className="mt-10 grid grid-cols-2 gap-4 lg:mt-14 lg:grid-cols-3 lg:gap-6">
-          {houses.map((house) => (
-            <HouseCard key={house.id} house={house} />
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
+        {/* ── The houses ──
+            Shown by their own marks, as the arrivals deck shows them, because
+            that is how a shopper recognises a designer; the name is the
+            fallback for a house with no file uploaded, not the default.
 
-function HouseCard({ house }: { house: EditHouse }) {
-  // The mark goes on the house's signature colour, falling back to its page
-  // colour and then to the shop's ink. Whether the mark is knocked out to
-  // white is worked out from that colour rather than stored, so a house whose
-  // colour is a pale tan does not get a white logo on it.
-  const fill = house.accentHex?.trim() || house.surfaceHex?.trim() || null;
-  const onDark = prefersLightInk(fill);
-  const frames = house.products.slice(0, FRAMES_PER_HOUSE);
+            The chosen house's tab is painted in the house's colour. Whether
+            its mark is knocked out to white is measured against that colour
+            rather than stored, so a pale tan does not end up carrying a white
+            logo. A house with no colour set falls back to the shop's ink,
+            which reads as "chosen" just as clearly. */}
+        {/* A phone scrolls the row sideways; a desktop wraps it onto a second
+            line instead. The shop can tick a twelfth house without the
+            twelfth tab disappearing off the edge of the screen. */}
+        <div
+          role="tablist"
+          aria-label="Designer houses"
+          className="no-scrollbar -mx-5 mt-9 flex gap-2.5 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0"
+        >
+          {houses.map((h, i) => {
+            const chosen = i === active;
+            const fill = h.accentHex?.trim() || h.surfaceHex?.trim() || NO_COLOUR;
+            const onDark = prefersLightInk(fill);
 
-  return (
-    <li className="group flex flex-col border border-line bg-paper">
-      <Link
-        href={`/brands/${house.slug}`}
-        aria-label={house.name}
-        className="block"
-        style={{ backgroundColor: fill ?? "#2A1F17" }}
-      >
-        <span className="flex h-16 items-center justify-center px-5 lg:h-24">
-          {house.logoUrl ? (
-            <BrandLogo
-              src={house.logoUrl}
-              name={house.name}
-              invert={onDark}
-              className="h-6 w-[72%] lg:h-9"
-            />
-          ) : (
-            <span
-              className={`label truncate text-center ${onDark ? "text-paper" : "text-ink"}`}
-            >
-              {house.name}
-            </span>
-          )}
-        </span>
-      </Link>
-
-      {frames.length > 0 ? (
-        // A fixed band rather than a ratio on each thumbnail: a house with one
-        // frame to its name would otherwise get one picture as wide as the
-        // card and three times as tall as its neighbours', and the grid would
-        // come out ragged. The height is the same for one frame or three, and
-        // object-cover takes the crop.
-        <ul className="flex h-32 border-t border-line lg:h-52">
-          {frames.map((frame, i) => (
-            <li
-              key={frame.id}
-              className={`min-w-0 flex-1 border-l border-line first:border-l-0 ${
-                // The third is a squeeze at half a phone's width.
-                i >= 2 ? "hidden sm:block" : ""
-              }`}
-            >
-              <Link href={`/product/${frame.slug}`} className="block h-full">
-                {frame.images[0] ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={frame.images[0].url}
-                    alt={frame.images[0].alt ?? frame.name}
-                    loading="lazy"
-                    className="h-full w-full bg-paper-sunk object-cover transition-transform duration-700 ease-out hover:scale-105"
+            return (
+              <button
+                key={h.id}
+                role="tab"
+                aria-selected={chosen}
+                // The mark carries no text, so the tab needs its own label.
+                aria-label={h.name}
+                onClick={(e) => {
+                  setActive(i);
+                  // On a phone the row is a sideways scroller, and the tab
+                  // being tapped is often the half-visible one at the edge.
+                  // Pull it fully into view so the chosen house is not the
+                  // one you cannot see. "nearest" on both axes means a tab
+                  // already on screen moves nothing, the page least of all.
+                  e.currentTarget.scrollIntoView({
+                    behavior: "smooth",
+                    inline: "nearest",
+                    block: "nearest",
+                  });
+                }}
+                style={chosen ? { backgroundColor: fill, borderColor: fill } : undefined}
+                className={`group flex h-[4.25rem] shrink-0 items-center justify-center border px-5 transition-colors lg:h-20 lg:px-4 ${
+                  chosen ? "" : "border-line bg-paper hover:border-ink-muted"
+                }`}
+              >
+                {h.logoUrl ? (
+                  <BrandLogo
+                    src={h.logoUrl}
+                    name={h.name}
+                    invert={chosen && onDark}
+                    className={`h-6 w-[7rem] transition-all lg:h-7 ${
+                      chosen ? "opacity-100" : "opacity-45 grayscale group-hover:opacity-80 group-hover:grayscale-0"
+                    }`}
                   />
                 ) : (
-                  <span className="label flex h-full items-center justify-center bg-paper-sunk px-2 text-center text-[0.5rem] text-ink-muted">
-                    <T k="sections.designeredit.no-photo">No photo</T>
+                  // The same 7rem box the mark gets, so a house with no file
+                  // uploaded does not come out as a narrower tab than the
+                  // ones either side of it.
+                  <span
+                    className={`label w-[7rem] truncate text-center transition-colors ${
+                      chosen
+                        ? onDark
+                          ? "text-paper"
+                          : "text-ink"
+                        : "text-ink-muted group-hover:text-ink-soft"
+                    }`}
+                  >
+                    {h.name}
                   </span>
                 )}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        // A house the shop has chosen to show but has nothing listed for. It
-        // keeps its card — being on this band is the shop's decision, not the
-        // stock's — and says plainly where the frames are.
-        <p className="label flex h-32 items-center justify-center border-t border-line px-4 text-center text-[0.5rem] leading-relaxed text-ink-muted lg:h-52">
-          <T k="sections.designeredit.in-store-ask-us">In store — ask us</T>
-        </p>
-      )}
+              </button>
+            );
+          })}
+        </div>
 
-      {/* "Shop the house" rather than the name again: the mark above already
-          says whose card this is, and a house without a logo would otherwise
-          have its name printed twice in one card. */}
-      <Link
-        href={`/shop?brand=${house.slug}`}
-        aria-label={`Shop ${house.name}`}
-        className="mt-auto flex items-center justify-between gap-2 border-t border-line px-3 py-3 lg:px-4"
-      >
-        <span className="label truncate text-[0.55rem] lg:text-[0.6rem]">
-          <T k="sections.designeredit.shop-the-house">Shop the house</T>
-        </span>
-        <ArrowUpRight
-          className="h-3.5 w-3.5 shrink-0 text-ink-muted transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-          strokeWidth={1.5}
-        />
-      </Link>
-    </li>
+        {/* ── The chosen house's frames ──
+            Two up on a phone, four across on a desktop. A grid rather than a
+            rail: the shop has said before that it would rather show a short
+            grid than hide stock behind a gesture people miss. */}
+        {house.products.length > 0 ? (
+          <ul className="mt-10 grid grid-cols-2 gap-5 lg:mt-12 lg:grid-cols-4 lg:gap-7">
+            {house.products.map((product) => (
+              <li key={product.id}>
+                <ProductCard product={product} newDays={newDays} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          // A house the shop has chosen to show but has nothing listed for.
+          // It keeps its tab — being on this band is the shop's decision, not
+          // the stock's — and says plainly where the frames are.
+          <p className="mt-10 border border-line bg-paper px-6 py-14 text-center text-[0.95rem] leading-relaxed text-ink-soft lg:mt-12">
+            <T k="sections.designeredit.these-frames-are-in-the-shop-rather-than-on-the-site">
+              These frames are in the shop rather than on the site — come in, or
+              ask us what is on the shelf.
+            </T>
+          </p>
+        )}
+
+        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3">
+          <Link href={`/shop?brand=${house.slug}`} className="label link-rule text-ink-soft">
+            <T k="sections.designeredit.shop-all">Shop all</T> {house.name} →
+          </Link>
+          <Link href={`/brands/${house.slug}`} className="label text-ink-muted transition-colors hover:text-ink">
+            <T k="sections.designeredit.about-the-house">About the house</T>
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }

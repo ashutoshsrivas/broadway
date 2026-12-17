@@ -138,9 +138,9 @@ export default async function HomePage() {
       },
     }),
     // The designer edit, under For Him / For Her. Each house brings a few of
-    // its own frames; a house with none still gets its card, so the band
-    // stays the list of houses the shop chose rather than a list of what
-    // happens to be in stock this week.
+    // its own frames; a house with none still gets its tab, so the band stays
+    // the list of houses the shop chose rather than a list of what happens to
+    // be in stock this week.
     db.brand.findMany({
       where: { showInDesignerEdit: true },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
@@ -152,16 +152,13 @@ export default async function HomePage() {
         logoUrl: true,
         accentHex: true,
         surfaceHex: true,
+        // Four, because the band lays them out four across on a desktop and
+        // a short row is better than a ragged one.
         products: {
           where: { status: "ACTIVE" },
           orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
-          take: 3,
-          select: {
-            id: true,
-            name: true,
-            slug: true,
-            images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true } },
-          },
+          take: 4,
+          select: productCardSelect,
         },
       },
     }),
@@ -265,6 +262,7 @@ export default async function HomePage() {
       {/* The houses the shop is pushing, each with a few of its frames. */}
       <DesignerEdit
         houses={editHouses}
+        newDays={newDays}
         eyebrow={settings[SETTING_KEYS.designerEditEyebrow]}
         heading={settings[SETTING_KEYS.designerEditHeading]}
       />
