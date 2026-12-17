@@ -51,9 +51,10 @@ export default async function ReturnsPage() {
 
         <h2><T k="page.returns.how-to-start-a-return">How to start a return</T></h2>
         <p>
-          <T k="page.returns.call-us-on-91-11-2341">Call us on +91 11 2341 2345 or email</T>{" "}
-          <a href="mailto:care@broadwayopticals.com"><T k="page.returns.care-broadwayopticals-com">care@broadwayopticals.com</T></a> <T k="page.returns.with-your-order-number-we-ll">with your order
-          number. We&rsquo;ll arrange a pickup where the courier serves, or you can walk into any
+          <T k="page.returns.call-us-on-91-99999-72580">Call us on +91 99999 72580 or
+          +91 135 263 2280, or email</T>{" "}
+          <a href="mailto:info@broadwayopticians.com"><T k="page.returns.info-broadwayopticians-com">info@broadwayopticians.com</T></a> <T k="page.returns.with-your-order-number-we-ll">with your order
+          number. We&rsquo;ll arrange a pickup where the courier serves, or you can walk into the
           Broadway store.</T>
         </p>
 
@@ -68,8 +69,8 @@ export default async function ReturnsPage() {
 
         <h2><T k="page.returns.free-adjustments-forever">Free adjustments, forever</T></h2>
         <p>
-          <T k="page.returns.any-frame-bought-from-broadway-can">Any frame bought from Broadway can be cleaned, tightened and re-fitted free at any of our
-          stores, for as long as you own it. No receipt needed.</T>
+          <T k="page.returns.any-frame-bought-from-broadway-can">Any frame bought from Broadway can be cleaned, tightened and re-fitted free at the shop,
+          for as long as you own it. No receipt needed.</T>
         </p>
       </Prose>
     </>

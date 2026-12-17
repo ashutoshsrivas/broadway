@@ -10,7 +10,7 @@ export default function TermsPage() {
       <PageHeader eyebrow="Terms of Service" title="Terms of service" />
       <Prose>
         <p>
-          <T k="page.terms.these-terms-govern-your-use-of">These terms govern your use of broadwayopticals.com and any purchase you make through it.
+          <T k="page.terms.these-terms-govern-your-use-of">These terms govern your use of broadwayopticians.com and any purchase you make through it.
           By placing an order you accept them.</T>
         </p>
 

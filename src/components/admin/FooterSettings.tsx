@@ -59,7 +59,7 @@ export function FooterSettings({ settings }: { settings: Settings }) {
           {field(SETTING_KEYS.footerHours, "Opening hours", "Open 7 days a week · 10am – 8pm")}
           {field(SETTING_KEYS.footerPhone, "Phone", "+91 135 2632280")}
           {field(SETTING_KEYS.footerPhoneAlt, "Second phone", "+91 99999 72580")}
-          {field(SETTING_KEYS.footerEmail, "Email", "care@broadwayopticals.com")}
+          {field(SETTING_KEYS.footerEmail, "Email", "info@broadwayopticians.com")}
           {field(SETTING_KEYS.footerMapsUrl, "Google Maps link", "https://maps.app.goo.gl/…")}
           {field(SETTING_KEYS.footerInstagram, "Instagram", "https://instagram.com/…")}
           {field(SETTING_KEYS.footerFacebook, "Facebook", "https://facebook.com/…")}

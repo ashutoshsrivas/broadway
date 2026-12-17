@@ -305,7 +305,7 @@ export default async function HomePage() {
 
       <InstagramBand
         posts={instaPosts}
-        handle={settings[SETTING_KEYS.instagramHandle] || "@broadwayopticals"}
+        handle={settings[SETTING_KEYS.instagramHandle] || "@broadwayopticians"}
         profileUrl={settings[SETTING_KEYS.instagramUrl] || "https://instagram.com"}
         heading={settings[SETTING_KEYS.instagramHeading] || "Follow Along"}
       />

@@ -45,7 +45,7 @@ export default function PrivacyPage() {
 
         <h2><T k="page.privacy.your-choices">Your choices</T></h2>
         <p>
-          <T k="page.privacy.write-to">Write to</T> <a href="mailto:care@broadwayopticals.com"><T k="page.privacy.care-broadwayopticals-com">care@broadwayopticals.com</T></a> <T k="page.privacy.to-see-correct-or-delete-the">to see,
+          <T k="page.privacy.write-to">Write to</T> <a href="mailto:info@broadwayopticians.com"><T k="page.privacy.info-broadwayopticians-com">info@broadwayopticians.com</T></a> <T k="page.privacy.to-see-correct-or-delete-the">to see,
           correct or delete the data we hold about you.</T>
         </p>
       </Prose>
